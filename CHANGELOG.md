@@ -9,7 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `ResponseBase` base of `Message` and `Notification` with `criteria` (`RecipientCriteria`) and `relativeSchedule` (`RelativeSchedule`)
+- `CompletionStatus` type and `scheduledAt` on `MessageRecipient` and `NotificationRecipient`
+
 ### Changed
+
+- `Notification` gains `state` and `scheduledAt`
 
 ### Deprecated
 
