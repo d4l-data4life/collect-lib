@@ -1,3 +1,4 @@
+import { DateTime } from 'luxon';
 import { Recording, RecordingSignal } from '../types';
 import { AppIDNamingSystem, RoutineIsPassiveExtension } from './constants';
 import { toFHIRBundleEntries } from './recordingSignal';
@@ -14,6 +15,9 @@ export function generateFHIRRecordingBundle(
   stringTemplater: StringTemplater
 ): fhir5.Bundle {
   const entries = signals.map((signal) => toFHIRBundleEntries(signal)).flat();
+  // Keep the device's offset so the backend can tell the participant's time zone.
+  // toISO() is only null for an invalid DateTime, which now() never is.
+  const now = DateTime.now().toISO() ?? new Date().toISOString();
 
   return {
     id,
@@ -23,14 +27,15 @@ export function generateFHIRRecordingBundle(
       value: id,
     },
     type: 'document',
-    timestamp: new Date().toISOString(),
-    entry: [createFHIRComposition(recording, entries, stringTemplater), ...entries],
+    timestamp: now,
+    entry: [createFHIRComposition(recording, entries, now, stringTemplater), ...entries],
   };
 }
 
 function createFHIRComposition(
   recording: Recording,
   entries: fhir5.BundleEntry<fhir5.Device | fhir5.Observation | fhir5.DocumentReference>[],
+  date: string,
   stringTemplater: StringTemplater
 ): fhir5.BundleEntry<fhir5.Composition> {
   const tagsAsCompositionEvent: fhir5.CompositionEvent[] = recording.tags?.map((tag) => ({
@@ -91,7 +96,7 @@ function createFHIRComposition(
         ],
       },
       author: [{ display: 'unknown' }],
-      date: new Date().toISOString(),
+      date,
       title: 'Complete sensor data recording',
       ...(!!tagsAsCompositionEvent?.length && { event: tagsAsCompositionEvent }),
       section: [

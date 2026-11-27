@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - `Notification` gains `state` and `scheduledAt`
+- Recording Bundle `timestamp` and Composition `date` carry the device's UTC offset
 
 ### Deprecated
 
