@@ -6611,6 +6611,7 @@ var Exports = (() => {
   };
 
   // src/helper/guard.ts
+  var addOffset = (date, offset2, zone) => DateTime.fromJSDate(date, { zone }).plus(offset2);
   var evaluateOperator = (value, operator, operand) => {
     switch (operator) {
       case "exists":
@@ -6687,7 +6688,7 @@ var Exports = (() => {
       if (!fulfilled) {
         return null;
       }
-      const answerDate = DateTime.fromJSDate(multiAnswers[this.surveyName].date).plus(this.offset);
+      const answerDate = addOffset(multiAnswers[this.surveyName].date, this.offset, params.zone);
       return answerDate.toJSDate();
     }
   };
@@ -6727,7 +6728,7 @@ var Exports = (() => {
         if (typeof answer === "string") {
           const jsDate = new Date(answer);
           if (!isNaN(jsDate.getTime())) {
-            const answerDate = DateTime.fromJSDate(jsDate).plus(this.offset);
+            const answerDate = addOffset(jsDate, this.offset, params.zone);
             return answerDate.toJSDate();
           }
         }
@@ -6829,7 +6830,7 @@ var Exports = (() => {
     getFulfillmentDate(params) {
       const fulfillmentDate = this.condition.getFulfillmentDate(params);
       if (fulfillmentDate && !isNaN(fulfillmentDate == null ? void 0 : fulfillmentDate.getTime())) {
-        const answerDate = DateTime.fromJSDate(fulfillmentDate).plus(this.offset);
+        const answerDate = addOffset(fulfillmentDate, this.offset, params.zone);
         return answerDate.toJSDate();
       }
       return null;
@@ -6852,7 +6853,7 @@ var Exports = (() => {
       if (!(consentTimes == null ? void 0 : consentTimes[this.consentKey])) {
         return null;
       }
-      return DateTime.fromJSDate(consentTimes[this.consentKey]).plus(this.offset).toJSDate();
+      return addOffset(consentTimes[this.consentKey], this.offset, params.zone).toJSDate();
     }
   };
   var SurveyGuard = class {
@@ -6878,7 +6879,7 @@ var Exports = (() => {
       if (!date) {
         return null;
       }
-      const answerDate = DateTime.fromJSDate(date).plus(this.offset);
+      const answerDate = addOffset(date, this.offset, params.zone);
       if (!answerDate.isValid) {
         return null;
       }
@@ -6902,7 +6903,7 @@ var Exports = (() => {
       if (!(routineTimes == null ? void 0 : routineTimes[this.routineName])) {
         return null;
       }
-      return DateTime.fromJSDate(routineTimes[this.routineName]).plus(this.offset).toJSDate();
+      return addOffset(routineTimes[this.routineName], this.offset, params.zone).toJSDate();
     }
   };
   var ResponseGuard = class {
@@ -6922,7 +6923,7 @@ var Exports = (() => {
       if (!(responseTimes == null ? void 0 : responseTimes[this.responseName])) {
         return null;
       }
-      return DateTime.fromJSDate(responseTimes[this.responseName]).plus(this.offset).toJSDate();
+      return addOffset(responseTimes[this.responseName], this.offset, params.zone).toJSDate();
     }
   };
   var DateGuard = class {
@@ -6937,8 +6938,8 @@ var Exports = (() => {
     evaluate(_answers) {
       return true;
     }
-    getFulfillmentDate(_params) {
-      return DateTime.fromJSDate(this.date).plus(this.offset).toJSDate();
+    getFulfillmentDate(params) {
+      return addOffset(this.date, this.offset, params.zone).toJSDate();
     }
   };
   var generateStepGuard = (cond) => {

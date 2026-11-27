@@ -1,5 +1,6 @@
 import { Settings } from 'luxon';
 import {
+  dayFormat,
   isBeforeStartDate,
   isNotAfterEndDate,
   isNotBeforeStartDate,
@@ -89,5 +90,35 @@ describe('timezonelessDate', () => {
     const input = '2021-03-01T10:00:00.000-05:00';
     const result = timezonelessDate(input);
     expect(result).toEqual(new Date('2021-03-01T10:00:00.000+01:00'));
+  });
+});
+
+describe('explicit zone', () => {
+  beforeEach(() => {
+    Settings.defaultZone = BLN;
+  });
+
+  it('overwriteTime applies the time in the given zone', () => {
+    const subStartDate = new Date('2021-03-26T12:10:00.000Z');
+    const adjusted = overwriteTime(subStartDate, '2021-03-01T10:00:00.000+01:00', NY);
+    expect(adjusted).toEqual(new Date('2021-03-26T10:00:00.000-04:00'));
+  });
+
+  it('overwriteTime takes the date in the given zone', () => {
+    // 02:00 UTC on the 27th is still the 26th in New York
+    const subStartDate = new Date('2021-03-27T02:00:00.000Z');
+    const adjusted = overwriteTime(subStartDate, '2021-03-01T10:00:00.000+01:00', NY);
+    expect(adjusted).toEqual(new Date('2021-03-26T10:00:00.000-04:00'));
+  });
+
+  it('timezonelessDate reads the wall-clock time in the given zone', () => {
+    expect(timezonelessDate('2021-03-01T10:00:00.000Z', NY)).toEqual(
+      new Date('2021-03-01T10:00:00.000-05:00')
+    );
+    expect(timezonelessDate('2021-03-01T10:00:00', 'UTC+2')).toEqual(new Date('2021-03-01T08:00:00.000Z'));
+  });
+
+  it('dayFormat formats the day in the given zone', () => {
+    expect(dayFormat(new Date('2021-03-27T02:00:00.000Z'), NY)).toEqual('2021-03-26');
   });
 });

@@ -1,5 +1,5 @@
 import { DateTime, DateTimeUnit } from 'luxon';
-import { FrequencySubset, TimeWindow } from './types';
+import { FrequencySubset, TimeWindow, TimeZone } from './types';
 import { dayFormat, overwriteTime } from './utils';
 
 /**
@@ -7,27 +7,28 @@ import { dayFormat, overwriteTime } from './utils';
  * Can be used with task.frequency and an optional overwrite for the startDate
  * @param parameters subset of task frequency
  * @param startDate startDate as a means to overwrite date part of the frequency start
+ * @param zone zone the windows are calculated in, luxon's default zone if undefined
  * @returns
  */
-export const getTimeFuncs = (parameters: FrequencySubset, startDate?: Date): TimeFuncs => {
+export const getTimeFuncs = (parameters: FrequencySubset, startDate?: Date, zone?: TimeZone): TimeFuncs => {
   const { type } = parameters;
-  const overrideStart = overwriteTime(startDate, parameters.start);
+  const overrideStart = overwriteTime(startDate, parameters.start, zone);
   const params = overrideStart
     ? {
         ...parameters,
         // Use DateTime ISO string to retain proper time when converting to ISO (JS date automatically converts to UTC)
-        start: DateTime.fromJSDate(overrideStart).toISO() ?? parameters.start,
+        start: DateTime.fromJSDate(overrideStart, { zone }).toISO() ?? parameters.start,
       }
     : parameters;
   switch (type) {
     case 'daily':
-      return new DayFuncs(params);
+      return new DayFuncs(params, zone);
     case 'weekly':
-      return new WeekFuncs(params);
+      return new WeekFuncs(params, zone);
     case 'monthly':
-      return new MonthFuncs(params);
+      return new MonthFuncs(params, zone);
     default:
-      return new DayFuncs(params);
+      return new DayFuncs(params, zone);
   }
 };
 
@@ -38,8 +39,10 @@ export abstract class TimeFuncs {
   abstract unit: DateTimeUnit;
   public factor: number = 1;
   public start?: string;
+  public zone?: TimeZone;
 
-  constructor(parameters?: { factor?: number; start?: string }) {
+  constructor(parameters?: { factor?: number; start?: string }, zone?: TimeZone) {
+    this.zone = zone;
     if (parameters) {
       if (parameters.factor !== undefined && parameters.factor > 1) {
         this.factor = parameters.factor;
@@ -48,6 +51,10 @@ export abstract class TimeFuncs {
         this.start = parameters.start;
       }
     }
+  }
+
+  protected toLuxon(date: Date): DateTime {
+    return DateTime.fromJSDate(date, { zone: this.zone });
   }
 
   abstract addFunc(base: Date, x: number): Date;
@@ -70,12 +77,14 @@ export abstract class TimeFuncs {
   }
 
   private startOfUnit(date: Date): Date {
-    let luxonDate = DateTime.fromJSDate(date);
-    return overwriteTime(luxonDate.startOf(this.unit).toJSDate(), this.start) ?? luxonDate.toJSDate();
+    let luxonDate = this.toLuxon(date);
+    return (
+      overwriteTime(luxonDate.startOf(this.unit).toJSDate(), this.start, this.zone) ?? luxonDate.toJSDate()
+    );
   }
 
   private endOfUnit(date: Date): Date {
-    let luxonDate = DateTime.fromJSDate(date);
+    let luxonDate = this.toLuxon(date);
     return luxonDate.endOf(this.unit).toJSDate();
   }
 
@@ -98,28 +107,28 @@ export abstract class TimeFuncs {
 
 class DayFuncs extends TimeFuncs {
   unit = 'day' as DateTimeUnit;
-  addFunc = (base: Date, x: number): Date => DateTime.fromJSDate(base).plus({ days: x }).toJSDate();
+  addFunc = (base: Date, x: number): Date => this.toLuxon(base).plus({ days: x }).toJSDate();
   diffFunc = (later: Date, earlier: Date): number =>
-    DateTime.fromJSDate(later).diff(DateTime.fromJSDate(earlier), 'days').days;
-  formatFunc = dayFormat;
+    this.toLuxon(later).diff(this.toLuxon(earlier), 'days').days;
+  formatFunc = (date: Date) => dayFormat(date, this.zone);
 }
 
 class WeekFuncs extends TimeFuncs {
   unit = 'week' as DateTimeUnit;
-  addFunc = (base: Date, x: number): Date => DateTime.fromJSDate(base).plus({ weeks: x }).toJSDate();
+  addFunc = (base: Date, x: number): Date => this.toLuxon(base).plus({ weeks: x }).toJSDate();
   diffFunc = (later: Date, earlier: Date): number =>
-    DateTime.fromJSDate(later).diff(DateTime.fromJSDate(earlier), 'weeks').weeks;
-  formatFunc = dayFormat;
+    this.toLuxon(later).diff(this.toLuxon(earlier), 'weeks').weeks;
+  formatFunc = (date: Date) => dayFormat(date, this.zone);
   public group(date: Date): string {
     const week = this.window(date);
-    return `${dayFormat(week.start)}|${dayFormat(week.end)}`;
+    return `${dayFormat(week.start, this.zone)}|${dayFormat(week.end, this.zone)}`;
   }
 }
 
 class MonthFuncs extends TimeFuncs {
   unit = 'month' as DateTimeUnit;
-  addFunc = (base: Date, x: number): Date => DateTime.fromJSDate(base).plus({ months: x }).toJSDate();
+  addFunc = (base: Date, x: number): Date => this.toLuxon(base).plus({ months: x }).toJSDate();
   diffFunc = (later: Date, earlier: Date): number =>
-    DateTime.fromJSDate(later).diff(DateTime.fromJSDate(earlier), 'months').months;
-  formatFunc = (date: Date) => DateTime.fromJSDate(date).toFormat('yyyy-MM');
+    this.toLuxon(later).diff(this.toLuxon(earlier), 'months').months;
+  formatFunc = (date: Date) => this.toLuxon(date).toFormat('yyyy-MM');
 }

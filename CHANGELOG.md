@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `ResponseBase` base of `Message` and `Notification` with `criteria` (`RecipientCriteria`) and `relativeSchedule` (`RelativeSchedule`)
 - `CompletionStatus` type and `scheduledAt` on `MessageRecipient` and `NotificationRecipient`
+- `calculateCompletion`, `compileTaskMap`, `TaskEngine` and `getConditionalDates`, moved from the research studio
+- `participantZone` and an optional `zone` for time functions and guard parameters
+- Completion types `SubjectCompletion`, `CompletionStatistics`, `WindowResult` and `TimeZone`
 
 ### Changed
 

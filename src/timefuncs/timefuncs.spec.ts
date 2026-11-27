@@ -483,3 +483,40 @@ describe('timeFuncs', () => {
     });
   });
 });
+
+describe('getTimeFuncs with an explicit zone', () => {
+  beforeEach(() => {
+    Settings.defaultZone = BLN;
+  });
+
+  it('builds daily windows in the given zone', () => {
+    const funcs = getTimeFuncs({ type: 'daily', start: frequencyStart }, undefined, NY);
+    expect(funcs.window(new Date(baseDateNY))).toEqual(dayWindowNY);
+  });
+
+  it('keeps the wall-clock start across a DST change in the given zone', () => {
+    const funcs = getTimeFuncs({ type: 'daily', start: '2021-03-01T10:00:00.000Z' }, undefined, NY);
+    // New York switches to daylight saving time on 2021-03-14
+    const before = funcs.window(new Date('2021-03-13T16:00:00.000Z')).start;
+    expect(before).toEqual(new Date('2021-03-13T10:00:00.000-05:00'));
+    expect(funcs.add(before, 1)).toEqual(new Date('2021-03-14T10:00:00.000-04:00'));
+    expect(funcs.diff(new Date('2021-03-14T10:00:00.000-04:00'), before)).toEqual(1);
+  });
+
+  it('groups by the day in the given zone', () => {
+    const funcs = getTimeFuncs({ type: 'daily', start: frequencyStart }, undefined, NY);
+    expect(funcs.group(new Date('2020-07-02T02:00:00.000Z'))).toEqual('2020-07-01');
+  });
+
+  it('applies a start date override in the given zone', () => {
+    const funcs = getTimeFuncs(
+      { type: 'daily', factor: 3, start: frequencyStart },
+      new Date('2020-07-02T02:00:00.000Z'),
+      NY
+    );
+    expect(funcs.window(new Date('2020-07-02T12:00:00.000-04:00'))).toEqual({
+      start: new Date('2020-07-01T10:00:00.000-04:00'),
+      end: new Date('2020-07-03T23:59:59.999-04:00'),
+    });
+  });
+});

@@ -1,6 +1,7 @@
 // Type-only import: the main barrel and the Go guard bundle must not load grpc-modules at runtime.
 import type { EnableWhen } from '@d4l/grpc-modules/research-pillars';
 import { DateTime, Duration } from 'luxon';
+import type { TimeZone } from '../timefuncs/types';
 import {
   Answers,
   ConditionOperatorType,
@@ -19,6 +20,8 @@ export type GuardParameters = {
   consentTimes?: ConsentTimes;
   routineTimes?: RoutineTimes;
   responseTimes?: ResponseTimes;
+  // Zone that day, week and month offsets are added in, luxon's default zone if undefined
+  zone?: TimeZone;
 };
 
 export type GuardContext = {
@@ -47,6 +50,10 @@ export interface Guard {
    */
   getFulfillmentDate(params: GuardParameters): Date | null;
 }
+
+// Adds the offset in the zone, so day, week and month offsets keep the wall-clock time across DST changes
+const addOffset = (date: Date, offset: Duration, zone: TimeZone | undefined): DateTime =>
+  DateTime.fromJSDate(date, { zone }).plus(offset);
 
 const evaluateOperator = <T>(value: T, operator: ConditionOperatorType, operand: T): boolean => {
   switch (operator) {
@@ -138,7 +145,7 @@ export class AnswerCodeGuard implements Guard {
     if (!fulfilled) {
       return null;
     }
-    const answerDate = DateTime.fromJSDate(multiAnswers[this.surveyName].date!).plus(this.offset);
+    const answerDate = addOffset(multiAnswers[this.surveyName].date!, this.offset, params.zone);
     return answerDate.toJSDate();
   }
 }
@@ -198,7 +205,7 @@ export class AnswerDateGuard implements Guard {
       if (typeof answer === 'string') {
         const jsDate = new Date(answer);
         if (!isNaN(jsDate.getTime())) {
-          const answerDate = DateTime.fromJSDate(jsDate).plus(this.offset);
+          const answerDate = addOffset(jsDate, this.offset, params.zone);
           return answerDate.toJSDate();
         }
       }
@@ -421,7 +428,7 @@ export class Offset implements Guard {
   getFulfillmentDate(params: GuardParameters): Date | null {
     const fulfillmentDate = this.condition.getFulfillmentDate(params);
     if (fulfillmentDate && !isNaN(fulfillmentDate?.getTime())) {
-      const answerDate = DateTime.fromJSDate(fulfillmentDate).plus(this.offset);
+      const answerDate = addOffset(fulfillmentDate, this.offset, params.zone);
       return answerDate.toJSDate();
     }
     return null;
@@ -451,7 +458,7 @@ export class ConsentGuard implements Guard {
       return null;
     }
 
-    return DateTime.fromJSDate(consentTimes[this.consentKey]!).plus(this.offset).toJSDate();
+    return addOffset(consentTimes[this.consentKey]!, this.offset, params.zone).toJSDate();
   }
 }
 
@@ -483,7 +490,7 @@ export class SurveyGuard implements Guard {
     if (!date) {
       return null;
     }
-    const answerDate = DateTime.fromJSDate(date).plus(this.offset);
+    const answerDate = addOffset(date, this.offset, params.zone);
     if (!answerDate.isValid) {
       return null;
     }
@@ -517,7 +524,7 @@ export class RoutineGuard implements Guard {
       return null;
     }
 
-    return DateTime.fromJSDate(routineTimes[this.routineName]!).plus(this.offset).toJSDate();
+    return addOffset(routineTimes[this.routineName]!, this.offset, params.zone).toJSDate();
   }
 }
 
@@ -547,7 +554,7 @@ export class ResponseGuard implements Guard {
       return null;
     }
 
-    return DateTime.fromJSDate(responseTimes[this.responseName]!).plus(this.offset).toJSDate();
+    return addOffset(responseTimes[this.responseName]!, this.offset, params.zone).toJSDate();
   }
 }
 
@@ -571,8 +578,8 @@ export class DateGuard implements Guard {
     return true;
   }
 
-  getFulfillmentDate(_params: GuardParameters): Date | null {
-    return DateTime.fromJSDate(this.date).plus(this.offset).toJSDate();
+  getFulfillmentDate(params: GuardParameters): Date | null {
+    return addOffset(this.date, this.offset, params.zone).toJSDate();
   }
 }
 
