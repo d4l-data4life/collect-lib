@@ -80,6 +80,9 @@ class TypeDocsGenerator {
       ...this.readTypesFile('survey'),
       ...this.readTypesFile('routine'),
       ...this.readTypesFile('display'),
+      ...this.readTypesFile('response'),
+      ...this.readTypesFile('message'),
+      ...this.readTypesFile('notification'),
     ];
     const elements = this.getElements(commentLines);
     const markdownContent = elements
@@ -94,7 +97,9 @@ class TypeDocsGenerator {
           return element.title + NEWLINE;
         }
       })
-      .join(NEWLINE);
+      .join(NEWLINE)
+      // GitHub heading anchors are lowercase and matched case-sensitively
+      .replace(/\]\(#([^)]+)\)/g, (_, anchor: string) => `](#${anchor.toLowerCase()})`);
 
     this.readmeContent = await format(
       this.readmeContent.replace(this.PlaceholderRegex, `$1${markdownContent}`),

@@ -20,7 +20,7 @@ export type Program = {
   languages: string[];
   // type | true | `study` or `sensor` | `sensor` is the new research-studio type, `study` is from the study-builder (and older)
   type: ProgramType;
-  // phases | true | [ProgramStep](#ProgramStep)[][] | Defines the flow of the program as an array of `phases`. `phases` consist of arrays of `steps`. `phases` are worked through sequentially and `steps` within a single `phase` are parallel.
+  // phases | true | [ProgramStep](#ProgramSteps)[][] | Defines the flow of the program as an array of `phases`. `phases` consist of arrays of `steps`. `phases` are worked through sequentially and `steps` within a single `phase` are parallel.
   phases: ProgramStep[][];
   // donation | true | [ProgramDonation](#ProgramDonation) | Donation settings handle which resources are donated, where they are donated to, and how the donation is regulated
   donation: ProgramDonation;
@@ -215,7 +215,7 @@ export type ComparisonOperator = 'exists' | 'eq' | 'neq' | 'gt' | 'lt' | 'gteq' 
 export type ProgramSensorStep = ProgramStepBase & {
   // type | true | `sensor` | Step that sets up passive data collection
   type: 'sensor';
-  // devices | true | [ProgramDevices](#ProgramDevices)[] | List of supported devices including their configuration for passive data collection
+  // devices | true | [ProgramDevice](#ProgramDevice)[] | List of supported devices including their configuration for passive data collection
   devices: ProgramDevice[];
 };
 
@@ -349,15 +349,26 @@ export type OffsetCondition = StepConditionBase & {
   item: StepCondition;
 };
 
+// #### ConditionType
+// Type | Description
 export type ConditionType =
+  // date | [DateCondition](#DateCondition)
   | 'date'
+  // question | [CodeQuestionCondition](#CodeQuestionCondition) or [DateQuestionCondition](#DateQuestionCondition)
   | 'question'
+  // survey | [SurveyCondition](#SurveyCondition)
   | 'survey'
+  // routine | [RoutineCondition](#RoutineCondition)
   | 'routine'
+  // and | [AndCondition](#AndCondition)
   | 'and'
+  // or | [OrCondition](#OrCondition)
   | 'or'
+  // offset | [OffsetCondition](#OffsetCondition)
   | 'offset'
+  // consent | [ConsentCondition](#ConsentCondition)
   | 'consent'
+  // response | [ResponseCondition](#ResponseCondition)
   | 'response';
 
 export type ConditionQuestionType = 'coding' | 'date';

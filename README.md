@@ -47,17 +47,17 @@ Update the types by running `yarn run readme:update`.
 | tenantID    | true     | string                                      | Tenant the program belongs to                                                                                                                                                                                                                  |
 | languages   | true     | string[]                                    | Language codes that the program is available in. Primary language is listed first. Example: `['en', 'de']`                                                                                                                                     |
 | type        | true     | `study` or `sensor`                         | `sensor` is the new research-studio type, `study` is from the study-builder (and older)                                                                                                                                                        |
-| phases      | true     | [ProgramStep](#ProgramStep)[][]             | Defines the flow of the program as an array of `phases`. `phases` consist of arrays of `steps`. `phases` are worked through sequentially and `steps` within a single `phase` are parallel.                                                     |
-| donation    | true     | [ProgramDonation](#ProgramDonation)         | Donation settings handle which resources are donated, where they are donated to, and how the donation is regulated                                                                                                                             |
-| content     | true     | [ProgramContent](#ProgramContent)           | Contains all the relevant content properties of the program.                                                                                                                                                                                   |
+| phases      | true     | [ProgramStep](#programsteps)[][]            | Defines the flow of the program as an array of `phases`. `phases` consist of arrays of `steps`. `phases` are worked through sequentially and `steps` within a single `phase` are parallel.                                                     |
+| donation    | true     | [ProgramDonation](#programdonation)         | Donation settings handle which resources are donated, where they are donated to, and how the donation is regulated                                                                                                                             |
+| content     | true     | [ProgramContent](#programcontent)           | Contains all the relevant content properties of the program.                                                                                                                                                                                   |
 | endDate     | false    | ISO 8601 date with timezone                 | Date the program should finish for all users.                                                                                                                                                                                                  |
-| tags        | false    | [ProgramTag](#ProgramTag)[]                 | List of supported tags including their configuration                                                                                                                                                                                           |
+| tags        | false    | [ProgramTag](#programtag)[]                 | List of supported tags including their configuration                                                                                                                                                                                           |
 | publishedAt | false    | ISO 8601 date with timezone                 | Date the program was published (used to determine program state).                                                                                                                                                                              |
-| featured    | true     | [ProgramFeatured](#ProgramFeatured)         | Describes the featured state of the program.                                                                                                                                                                                                   |
+| featured    | true     | [ProgramFeatured](#programfeatured)         | Describes the featured state of the program.                                                                                                                                                                                                   |
 | theme       | false    | 'D4L', 'GREEN', 'PURPLE', 'OLIVE' or 'BLUE' | The theme to be used for the program in the app                                                                                                                                                                                                |
 | appVersion  | false    | object                                      | Minimum smartphone app version required to run this program. When the installed app is below `version`, the program update is withheld and the user is asked to update. `version` and `androidVersionCode` must describe the same app release. |
-| tracking    | false    | [ProgramTracking](#ProgramTracking)         | BI event tracking configuration. When absent, tracking is off.                                                                                                                                                                                 |
-| byod        | false    | [ProgramSensorByod](#ProgramSensorByod)     | Whether participants can self-select which of their own compatible devices they want to use for the study. When absent, BYOD is off.                                                                                                           |
+| tracking    | false    | [ProgramTracking](#programtracking)         | BI event tracking configuration. When absent, tracking is off.                                                                                                                                                                                 |
+| byod        | false    | [ProgramSensorByod](#programsensorbyod)     | Whether participants can self-select which of their own compatible devices they want to use for the study. When absent, BYOD is off.                                                                                                           |
 
 #### ProgramTracking
 
@@ -105,9 +105,9 @@ Minimum app version a program requires. `version` (semver / versionName) drives 
 | ----------------- | -------- | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | type              | true     | string                          | Defines the type of the step (determines which other attributes are applicable)                                                          |
 | required          | true     | boolean                         | Defines if the step needs to be completed for the containing phase to count as completed                                                 |
-| start             | false    | [StepCondition](#StepCondition) | Defines condition that starts the step. Using this condition with a survey means there will be an indiviual starting date for each user. |
-| end               | false    | [StepCondition](#StepCondition) | Defines condition that ends the step. Using this condition with a survey means there will be an indiviual ending date for each user.     |
-| requiredCondition | false    | [StepCondition](#StepCondition) | Defines condition that overwrites the required property with the evaluation result.                                                      |
+| start             | false    | [StepCondition](#stepcondition) | Defines condition that starts the step. Using this condition with a survey means there will be an indiviual starting date for each user. |
+| end               | false    | [StepCondition](#stepcondition) | Defines condition that ends the step. Using this condition with a survey means there will be an indiviual ending date for each user.     |
+| requiredCondition | false    | [StepCondition](#stepcondition) | Defines condition that overwrites the required property with the evaluation result.                                                      |
 
 #### Consent Step
 
@@ -153,7 +153,7 @@ Minimum app version a program requires. `version` (semver / versionName) drives 
 | ---------- | -------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------ |
 | type       | true     | `eligbility`            | Step that requires an eligibility test to be passed                                                                |
 | surveyName | true     | string                  | Identifies which survey is asked for eligibility determination                                                     |
-| threshold  | true     | [Threshold](#Threshold) | required for type `eligibility` - Defines the score condition that must be fulfilled to pass the eligibility test. |
+| threshold  | true     | [Threshold](#threshold) | required for type `eligibility` - Defines the score condition that must be fulfilled to pass the eligibility test. |
 | standalone | false    | boolean                 | Denotes if the survey for this eligbility step is one that does not belong to this program specifically.           |
 
 ##### Threshold
@@ -165,10 +165,10 @@ Minimum app version a program requires. `version` (semver / versionName) drives 
 
 #### Sensor Step
 
-| Properties | Required | Type                                | Description                                                                         |
-| ---------- | -------- | ----------------------------------- | ----------------------------------------------------------------------------------- |
-| type       | true     | `sensor`                            | Step that sets up passive data collection                                           |
-| devices    | true     | [ProgramDevices](#ProgramDevices)[] | List of supported devices including their configuration for passive data collection |
+| Properties | Required | Type                              | Description                                                                         |
+| ---------- | -------- | --------------------------------- | ----------------------------------------------------------------------------------- |
+| type       | true     | `sensor`                          | Step that sets up passive data collection                                           |
+| devices    | true     | [ProgramDevice](#programdevice)[] | List of supported devices including their configuration for passive data collection |
 
 ### StepCondition
 
@@ -176,7 +176,7 @@ Minimum app version a program requires. `version` (semver / versionName) drives 
 
 | Properties | Required | Type                            | Description                                                                   |
 | ---------- | -------- | ------------------------------- | ----------------------------------------------------------------------------- |
-| type       | true     | [ConditionType](#ConditionType) | Type of the condition (determines which other attributes are applicable)      |
+| type       | true     | [ConditionType](#conditiontype) | Type of the condition (determines which other attributes are applicable)      |
 | offset     | false    | ISO 8601 duration string        | Adds additional offset duration to conditions outcome. (e.g. x plus two days) |
 
 #### DateCondition
@@ -258,6 +258,20 @@ Minimum app version a program requires. `version` (semver / versionName) drives 
 | offset     | true     | ISO 8601 duration string | Offset as duration, can be negative.                                                |
 | item       | true     | StepCondition            | Condition to apply the additional offset to.                                        |
 
+#### ConditionType
+
+| Type     | Description                                                                                        |
+| -------- | -------------------------------------------------------------------------------------------------- |
+| date     | [DateCondition](#datecondition)                                                                    |
+| question | [CodeQuestionCondition](#codequestioncondition) or [DateQuestionCondition](#datequestioncondition) |
+| survey   | [SurveyCondition](#surveycondition)                                                                |
+| routine  | [RoutineCondition](#routinecondition)                                                              |
+| and      | [AndCondition](#andcondition)                                                                      |
+| or       | [OrCondition](#orcondition)                                                                        |
+| offset   | [OffsetCondition](#offsetcondition)                                                                |
+| consent  | [ConsentCondition](#consentcondition)                                                              |
+| response | [ResponseCondition](#responsecondition)                                                            |
+
 ### ProgramDonation
 
 | Properties             | Required | Type                                          | Description                                                                                     |
@@ -265,7 +279,7 @@ Minimum app version a program requires. `version` (semver / versionName) drives 
 | donation.consentKey    | false    | string                                        | The consent key identifying the consent the user has to sign for data donation in this program. |
 | donation.delay         | true     | number                                        | The number of days after which a resource can be donated.                                       |
 | donation.revocation    | true     | `delete`, `anonymize`                         | Determines what happens to the data after donation was revoked. Defaults to `delete`.           |
-| donation.anonymization | false    | [ProgramAnonymization](#ProgramAnonymization) | The set of the anonymization functions which should be applied to all resources of the program. |
+| donation.anonymization | false    | [ProgramAnonymization](#programanonymization) | The set of the anonymization functions which should be applied to all resources of the program. |
 | donation.target        | true     | string                                        | The target which should be used for data donation.                                              |
 
 #### ProgramAnonymization
@@ -273,8 +287,8 @@ Minimum app version a program requires. `version` (semver / versionName) drives 
 | Properties    | Required | Type                                          | Description                                                                                                            |
 | ------------- | -------- | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
 | blur          | false    | object                                        | The set of blurring settings that should be applied to the resource.                                                   |
-| blur.authored | false    | [DateBlurringFunction](#DateBlurringFunction) | The name of the default blurring function which is used to blur the authored timestamp of every QuestionnaireResponse. |
-| blur.authored | false    | [DateBlurringFunction](#DateBlurringFunction) | The name of the default blurring function which is used to blur the period start and end of every ResearchSubject.     |
+| blur.authored | false    | [DateBlurringFunction](#dateblurringfunction) | The name of the default blurring function which is used to blur the authored timestamp of every QuestionnaireResponse. |
+| blur.authored | false    | [DateBlurringFunction](#dateblurringfunction) | The name of the default blurring function which is used to blur the period start and end of every ResearchSubject.     |
 
 #### DateBlurringFunction
 
@@ -294,7 +308,7 @@ Minimum app version a program requires. `version` (semver / versionName) drives 
 | title                    | true     | {language: string}                | Display title of the program.                            |
 | description              | true     | {language: string}                | Display description of the program.                      |
 | contact                  | true     | {language: string}                | Contact information to display for the user.             |
-| contactInfo              | true     | [ProgramContact](#ProgramContact) | Contact information to display for the user.             |
+| contactInfo              | true     | [ProgramContact](#programcontact) | Contact information to display for the user.             |
 | image                    | false    | string                            | Image of the program                                     |
 | institute                | false    | object                            | requires `name` if `image` is set                        |
 | privacyPolicy            | false    | object                            | requires `text`                                          |
@@ -322,12 +336,12 @@ Minimum app version a program requires. `version` (semver / versionName) drives 
 | -------------- | -------- | ----------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
 | name           | true     | string                              | Primary identifier. Assumption: survey and routine names are collectively unique                                      |
 | programName    | true     | string                              | The name of the program the survey belongs to                                                                         |
-| frequency      | true     | [TaskFrequency](#TaskFrequency)     | Defines in which frequency the questionnaire occurs                                                                   |
-| scoring        | true     | [SurveyScoring](#SurveyScoring)     | Defines the texts, images and icons that need to be displayed for the survey                                          |
-| content        | true     | [SurveyContent](#SurveyContent)     | Defines the texts, images and icons that need to be displayed for the survey                                          |
+| frequency      | true     | [TaskFrequency](#taskfrequency)     | Defines in which frequency the questionnaire occurs                                                                   |
+| scoring        | true     | [SurveyScoring](#surveyscoring)     | Defines the texts, images and icons that need to be displayed for the survey                                          |
+| content        | true     | [SurveyContent](#surveycontent)     | Defines the texts, images and icons that need to be displayed for the survey                                          |
 | template       | false    | string                              | Name of the template used for the questionnaire (templated surveys don't allow questions to be changed)               |
 | publishedAt    | false    | ISO 8601 date with timezone         | Date the survey was published.                                                                                        |
-| multiplex      | false    | [SurveyMultiplex](#SurveyMultiplex) | Configures that this survey will be answered multiple times per window based on the answers of another questionnaire. |
+| multiplex      | false    | [SurveyMultiplex](#surveymultiplex) | Configures that this survey will be answered multiple times per window based on the answers of another questionnaire. |
 | copyrightLabel | false    | CopyrightLabel                      | Optional copyright/trademark text shown on questionnaire screens                                                      |
 | withheld       | true     | boolean                             | If true, the survey will not be published yet                                                                         |
 
@@ -335,7 +349,7 @@ Minimum app version a program requires. `version` (semver / versionName) drives 
 
 | Properties           | Required | Type                            | Description                                                                                                                                                                                                                                                                                                  |
 | -------------------- | -------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| type                 | true     | [FrequencyType](#FrequencyType) | Defines how often and when a questionnaire is triggered/added for the survey                                                                                                                                                                                                                                 |
+| type                 | true     | [FrequencyType](#frequencytype) | Defines how often and when a questionnaire is triggered/added for the survey                                                                                                                                                                                                                                 |
 | start                | true     | ISO 8601 date with timezone     | Determines the global starting date of the survey. The time component is also used for when the events should be available on the day they become available.                                                                                                                                                 |
 | end                  | false    | ISO 8601 date with timezone     | Determines the global ending date of the survey.                                                                                                                                                                                                                                                             |
 | factor               | false    | integer                         | For `daily`, `weekly` and `monthly` this factor is used to manipulate the cycle length, e.g. `daily` with a factor of 7 makes it a survey that is repeated every week, but doesn't necessarily start on monday.                                                                                              |
@@ -352,7 +366,7 @@ Minimum app version a program requires. `version` (semver / versionName) drives 
 | eligibility     | false    | boolean                                       | Indicates if the scoring is suitable for eligibility.                              |
 | scores          | true     | object                                        | Defines how the questions will be scored                                           |
 | scores.valueset | false    | {valuesetURL: {answerCode: score}}            | For questions that use valuesets scores are assigned to each code of the valuesets |
-| scores.number   | false    | {linkId: [ScoreThreshold](#ScoreThreshold)[]} | For numeric questions we define scoring conditions per question                    |
+| scores.number   | false    | {linkId: [ScoreThreshold](#scorethreshold)[]} | For numeric questions we define scoring conditions per question                    |
 
 #### ScoreThreshold
 
@@ -398,8 +412,8 @@ Minimum app version a program requires. `version` (semver / versionName) drives 
 | ----------- | ------------------------ | ----------------------------------- | -------------------------------------------------------------------------------- |
 | name        | true                     | string                              | Primary identifier. Assumption: survey and routine names are collectively unique |
 | programName | true                     | string                              | The name of the program the routine belongs to                                   |
-| frequency   | true                     | [TaskFrequency](#TaskFrequency)     | Defines in which frequency the questionnaire occurs                              |
-| content     | true                     | [RoutineContent](#RoutineContent)   | Defines the texts, images and icons that need to be displayed for the routine    |
+| frequency   | true                     | [TaskFrequency](#taskfrequency)     | Defines in which frequency the questionnaire occurs                              |
+| content     | true                     | [RoutineContent](#routinecontent)   | Defines the texts, images and icons that need to be displayed for the routine    |
 | devices     | true                     | string[]                            | Lists the devices used in the routine                                            |
 | duration    | ISO 8601 duration String | Defines the duration of the routine |
 | publishedAt | false                    | ISO 8601 date with timezone         | Date the routine was published.                                                  |
@@ -409,14 +423,125 @@ Minimum app version a program requires. `version` (semver / versionName) drives 
 
 | Properties    | Required | Type                                                | Description                                                                                                                       |
 | ------------- | -------- | --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| type          | true     | [ProgramDeviceType](#ProgramDeviceType)             | Device identifier                                                                                                                 |
-| dataTypes     | true     | [ProgramDevicesDataType](#ProgramDevicesDataType)[] | List of data types to collect                                                                                                     |
-| labels        | true     | [ProgramDevicesLabel](#ProgramDevicesLabel)[]       | List of labels                                                                                                                    |
+| type          | true     | [ProgramDeviceType](#programdevicetype)             | Device identifier                                                                                                                 |
+| dataTypes     | true     | [ProgramDevicesDataType](#programdevicesdatatype)[] | List of data types to collect                                                                                                     |
+| labels        | false    | {name, [language]: text}[]                          | Names the devices when several of this Bluetooth device type are used, e.g. several DOT sensors                                   |
 | outputRate    | false    | number                                              | Sampling rate in hz                                                                                                               |
 | sensorDelay   | false    | number                                              | Sensor delay as per Android constants https://developer.android.com/reference/android/hardware/SensorManager#SENSOR_DELAY_FASTEST |
 | streamingMode | false    | string                                              | Device specific streaming mode to use for data types                                                                              |
 | clientID      | false    | string                                              | ClientID required to request data via API                                                                                         |
 | clientTarget  | false    | `prod`/`sandbox`                                    | Identifier which URL set to use for API communication. Defaults to prod if unset                                                  |
+
+#### ProgramDeviceType
+
+| Type          | Description                                     |
+| ------------- | ----------------------------------------------- |
+| EstimoteUWB   | Estimote UWB beacon (Bluetooth)                 |
+| DEXCOM        | Dexcom continuous glucose monitor (API)         |
+| DOT           | Movella DOT motion sensor (Bluetooth)           |
+| H10           | Polar H10 chest strap (Bluetooth)               |
+| OH1           | Polar OH1 optical heart rate sensor (Bluetooth) |
+| INTERNAL      | Sensors of the phone                            |
+| FITBIT        | Fitbit (API)                                    |
+| GOOGLE_HEALTH | Google Health (API)                             |
+| OURA          | Oura ring (API)                                 |
+| GARMIN        | Garmin (API)                                    |
+| LINE_SYSTEMS  | Line Systems glucose and insulin data (API)     |
+| GalaxyWatch6  | Samsung Galaxy Watch (Wear OS companion app)    |
+| PixelWatch    | Google Pixel Watch (Wear OS companion app)      |
+| AppleHealth   | Apple Health on the phone (SDK)                 |
+| HealthConnect | Health Connect on the phone (SDK)               |
+
+#### ProgramDevicesDataType
+
+Data types and the [ProgramDeviceType](#programdevicetype)s that collect them.
+
+| Type                        | Devices                                                                              |
+| --------------------------- | ------------------------------------------------------------------------------------ |
+| distance                    | EstimoteUWB, GOOGLE_HEALTH, AppleHealth                                              |
+| rssi                        | EstimoteUWB                                                                          |
+| eulerAngles                 | DOT                                                                                  |
+| freeAcceleration            | DOT                                                                                  |
+| angularVelocity             | DOT                                                                                  |
+| heartRate                   | H10, OH1, GalaxyWatch6, PixelWatch, FITBIT, GOOGLE_HEALTH, OURA, GARMIN, AppleHealth |
+| restingHeartRate            | GOOGLE_HEALTH, GARMIN, AppleHealth                                                   |
+| hrv                         | FITBIT                                                                               |
+| hrvRmssd                    | GOOGLE_HEALTH, OURA, GARMIN                                                          |
+| hrvSdnn                     | AppleHealth                                                                          |
+| internal_gyroscope          | INTERNAL                                                                             |
+| internal_accelerometer      | INTERNAL                                                                             |
+| internal_magnetometer       | INTERNAL                                                                             |
+| internal_beacon_sensing     | INTERNAL                                                                             |
+| acceleration                | DOT, GalaxyWatch6, PixelWatch                                                        |
+| angularSpeed                | GalaxyWatch6, PixelWatch                                                             |
+| magneticField               | GalaxyWatch6, PixelWatch                                                             |
+| stepsTotal                  | GalaxyWatch6, PixelWatch                                                             |
+| caloriesTotal               | GalaxyWatch6, PixelWatch                                                             |
+| distanceTotal               | GalaxyWatch6, PixelWatch                                                             |
+| floorsTotal                 | GalaxyWatch6, PixelWatch                                                             |
+| absoluteElevation           | GalaxyWatch6, PixelWatch                                                             |
+| positiveElevationTotal      | GalaxyWatch6, PixelWatch                                                             |
+| negativeElevationTotal      | GalaxyWatch6, PixelWatch                                                             |
+| minSpeed                    | GalaxyWatch6, PixelWatch                                                             |
+| maxSpeed                    | GalaxyWatch6, PixelWatch                                                             |
+| averageSpeed                | GalaxyWatch6, PixelWatch                                                             |
+| speed                       | GalaxyWatch6, PixelWatch, HealthConnect                                              |
+| power                       | HealthConnect                                                                        |
+| vo2max                      | GalaxyWatch6, PixelWatch, GOOGLE_HEALTH, GARMIN, HealthConnect                       |
+| motionCadence               | GalaxyWatch6, PixelWatch                                                             |
+| minMotionCadence            | GalaxyWatch6, PixelWatch                                                             |
+| maxMotionCadence            | GalaxyWatch6, PixelWatch                                                             |
+| averageMotionCadence        | GalaxyWatch6, PixelWatch                                                             |
+| dailySteps                  | GARMIN, GalaxyWatch6, PixelWatch                                                     |
+| dailyStepsTotal             | OURA                                                                                 |
+| dailyDistance               | GARMIN, GalaxyWatch6, PixelWatch                                                     |
+| dailyCalories               | GARMIN, GalaxyWatch6, PixelWatch                                                     |
+| dailyFloors                 | GARMIN, GalaxyWatch6, PixelWatch                                                     |
+| activityDetection           | GalaxyWatch6, PixelWatch                                                             |
+| egvs                        | DEXCOM                                                                               |
+| samsungSdkHeartRate         | GalaxyWatch6                                                                         |
+| interbeatInterval           | GalaxyWatch6                                                                         |
+| skinTemperature             | FITBIT, GalaxyWatch6, AppleHealth                                                    |
+| skinTemperatureDeviation    | GOOGLE_HEALTH, OURA, GARMIN                                                          |
+| ppgGreen                    | GalaxyWatch6                                                                         |
+| ppgRed                      | GalaxyWatch6                                                                         |
+| ppgInfrared                 | GalaxyWatch6                                                                         |
+| samsungSdkAcceleration      | GalaxyWatch6                                                                         |
+| samsungSdkInterbeatInterval | GalaxyWatch6                                                                         |
+| ecg                         | GalaxyWatch6                                                                         |
+| spo2                        | GalaxyWatch6, FITBIT, GOOGLE_HEALTH, OURA, GARMIN, AppleHealth, HealthConnect        |
+| steps                       | FITBIT, GOOGLE_HEALTH, AppleHealth, HealthConnect                                    |
+| calories                    | FITBIT                                                                               |
+| sleep                       | FITBIT, GOOGLE_HEALTH, OURA, GARMIN, HealthConnect                                   |
+| respiratoryRate             | FITBIT, GOOGLE_HEALTH, OURA, GARMIN, AppleHealth                                     |
+| activeCalories              | GOOGLE_HEALTH, AppleHealth                                                           |
+| dailyCaloriesTotal          | OURA                                                                                 |
+| sleepAnalysis               | AppleHealth                                                                          |
+| stress                      | OURA, GARMIN                                                                         |
+| workout                     | OURA, AppleHealth                                                                    |
+| standHours                  | AppleHealth                                                                          |
+| activitySummary             | AppleHealth                                                                          |
+| contraceptive               | AppleHealth                                                                          |
+| pregnancy                   | AppleHealth                                                                          |
+| lactation                   | AppleHealth                                                                          |
+| tag                         | OURA                                                                                 |
+| cardiovascularAge           | OURA                                                                                 |
+| activity                    | GOOGLE_HEALTH, OURA, GARMIN                                                          |
+| activeZoneMinutes           | GOOGLE_HEALTH                                                                        |
+| floors                      | GOOGLE_HEALTH                                                                        |
+| elevationGain               | GOOGLE_HEALTH                                                                        |
+| menstrualCycle              | GARMIN, AppleHealth                                                                  |
+| bodyBattery                 | GARMIN                                                                               |
+| sleepScore                  | GARMIN                                                                               |
+| bodyComposition             | GARMIN                                                                               |
+| bloodPressure               | GARMIN                                                                               |
+| exercise                    | HealthConnect                                                                        |
+| batteryLevel                | OURA                                                                                 |
+| cgm                         | LINE_SYSTEMS                                                                         |
+| bolus                       | LINE_SYSTEMS                                                                         |
+| basal                       | LINE_SYSTEMS                                                                         |
+| bgm                         | LINE_SYSTEMS                                                                         |
+| deviceEvents                | LINE_SYSTEMS                                                                         |
 
 #### RoutineContent
 
@@ -424,7 +549,7 @@ Minimum app version a program requires. `version` (semver / versionName) drives 
 | ------------- | -------- | ------------------------------------------- | ------------------------------------------- |
 | default       | true     | object                                      | Default values for routine texts and images |
 | default.title | true     | {[language]: text}                          | Routine title in available languages        |
-| steps         | true     | [RoutineContentStep[]](#RoutineContentStep) | Routine steps                               |
+| steps         | true     | [RoutineContentStep[]](#routinecontentstep) | Routine steps                               |
 
 #### RoutineContentStep
 
@@ -440,8 +565,8 @@ Minimum app version a program requires. `version` (semver / versionName) drives 
 | name        | true     | string                                                    | Primary identifier. Assumption: survey and display names are collectively unique |
 | programName | true     | string                                                    | The name of the program the display belongs to                                   |
 | displayType | true     | 'report' / 'recommendation'                               | The type of the display (report or recommendation)                               |
-| frequency   | true     | [TaskFrequency](#TaskFrequency)                           | Defines in which frequency the questionnaire occurs                              |
-| content     | true     | [DisplayContent](#DisplayContent)                         | Defines the texts, images and icons that need to be displayed for the display    |
+| frequency   | true     | [TaskFrequency](#taskfrequency)                           | Defines in which frequency the questionnaire occurs                              |
+| content     | true     | [DisplayContent](#displaycontent)                         | Defines the texts, images and icons that need to be displayed for the display    |
 | charts      | false    | { [key in ProgramDeviceType]?: ProgramDevicesDataType[] } | List of devices and their data types that are relevant for the display           |
 | publishedAt | false    | ISO 8601 date with timezone                               | Date the display was published.                                                  |
 | withheld    | true     | boolean                                                   | If true, the survey will not be published yet                                    |
@@ -453,7 +578,7 @@ Minimum app version a program requires. `version` (semver / versionName) drives 
 | default         | true     | object                          | Default values for display texts and images |
 | default.title   | true     | {[language]: text}              | Display title in available languages        |
 | default.message | true     | {[language]: text}              | Display message in available languages      |
-| blocks          | false    | [ContentBlock](#ContentBlock)[] | Content blocks for the display              |
+| blocks          | false    | [ContentBlock](#contentblock)[] | Content blocks for the display              |
 
 #### ContentBlock
 
@@ -463,3 +588,72 @@ Minimum app version a program requires. `version` (semver / versionName) drives 
 | image.src  | true     | string             | Image source URL                              |
 | image.alt  | false    | {[language]: text} | Alt text for the image in available languages |
 | text       | true     | {[language]: text} | Block text in available languages             |
+
+### ResponseBase
+
+Common base of [Message](#message) and [Notification](#notification).
+
+`relativeSchedule` and `scheduledAt` exclude each other: set at most one of them.
+
+| Properties       | Required | Type                                    | Description                                                                                            |
+| ---------------- | -------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| name             | true     | string                                  | Primary identifier                                                                                     |
+| programName      | true     | string                                  | The name of the program the item belongs to                                                            |
+| recipients       | false    | string[]                                | List of subject Ids to receive the item. Ignored and filled by the server when `criteria` is set.      |
+| fileName         | false    | string                                  | File used to upload recipients.                                                                        |
+| createdAt        | false    | string                                  | ISO Date string when the item was created                                                              |
+| updatedAt        | false    | string                                  | ISO Date string when the item was last updated                                                         |
+| sentAt           | false    | string                                  | ISO Date string when the item was sent                                                                 |
+| state            | false    | 'draft' / 'scheduled' / 'sent'          | Lifecycle state, set by the server                                                                     |
+| scheduledAt      | false    | string                                  | ISO Date string (UTC) when the item should be released. Excludes `relativeSchedule`.                   |
+| criteria         | false    | [RecipientCriteria](#recipientcriteria) | Selects recipients by Completion Status instead of `recipients`                                        |
+| relativeSchedule | false    | [RelativeSchedule](#relativeschedule)   | Release time per recipient relative to their Task Window. Requires `criteria`, excludes `scheduledAt`. |
+
+### RecipientCriteria
+
+A participant matches when the Completion Status of their Latest Window for the Task equals `status`.
+
+| Properties | Required | Type                                  | Description                                              |
+| ---------- | -------- | ------------------------------------- | -------------------------------------------------------- |
+| taskType   | true     | 'questionnaire' / 'routine'           | Type of the Task                                         |
+| taskName   | true     | string                                | Name of the questionnaire or routine                     |
+| status     | true     | [CompletionStatus](#completionstatus) | Completion Status to match. `skipped` only for routines. |
+
+#### CompletionStatus
+
+Completion Status of one Task Window for one participant.
+
+| Type      | Description                                                       |
+| --------- | ----------------------------------------------------------------- |
+| completed | The participant completed the Task in the window                  |
+| skipped   | The participant skipped the routine in the window. Routines only. |
+| pending   | The window is still open and has no result yet                    |
+| missed    | The window closed without a result                                |
+
+### RelativeSchedule
+
+Release time of each recipient: `amount` `unit` since the Beginning or before the Expiration of their Latest Window.
+
+| Properties | Required | Type                       | Description                                                             |
+| ---------- | -------- | -------------------------- | ----------------------------------------------------------------------- |
+| amount     | true     | number                     | Number of `unit`s, greater than 0                                       |
+| unit       | true     | 'hours' / 'days'           | Unit of `amount`                                                        |
+| anchor     | true     | 'beginning' / 'expiration' | Count since the Beginning or before the Expiration of the Latest Window |
+
+### Message
+
+Extends [ResponseBase](#responsebase).
+
+| Properties | Required | Type                            | Description                                                                                          |
+| ---------- | -------- | ------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| recipients | true     | string[]                        | List of subject Ids to receive the message. Ignored and filled by the server when `criteria` is set. |
+| subject    | true     | {[language]: text}              | Message subject in available languages                                                               |
+| blocks     | false    | [ContentBlock](#contentblock)[] | Content blocks for the display                                                                       |
+
+### Notification
+
+Extends [ResponseBase](#responsebase). Empty `recipients` without `criteria` means everyone.
+
+| Properties      | Required | Type   | Description                                |
+| --------------- | -------- | ------ | ------------------------------------------ |
+| notificationKey | true     | string | notification key to be displayed by device |
