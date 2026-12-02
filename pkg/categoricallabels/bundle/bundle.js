@@ -171,6 +171,15 @@ var Exports = (() => {
     1: "active",
     2: "highly_active"
   };
+  var GARMIN_ACTIVITY_TYPE_LABELS = {
+    0: "sedentary",
+    1: "walking",
+    2: "running",
+    3: "wheelchair_push",
+    4: "generic",
+    5: "sleep",
+    255: "unknown"
+  };
   var APPLE_HEALTH_MENSTRUAL_STATE_LABELS = {
     1: "unspecified",
     2: "light",
@@ -385,6 +394,7 @@ var Exports = (() => {
       activityLevel: { activityLevel: OURA_ACTIVITY_LEVEL_LABELS }
     },
     [DEVICE_KEY_TO_NAME.GARMIN.fullName]: {
+      activityType: { activityType: GARMIN_ACTIVITY_TYPE_LABELS },
       activityLevel: { activityLevel: GARMIN_ACTIVITY_LEVEL_LABELS },
       menstrualCycle: { phase: MENSTRUAL_CYCLE_PHASE_LABELS }
     },
