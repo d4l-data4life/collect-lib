@@ -9,7 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `GARMIN_ACTIVITY_TYPE_LABELS` for the Garmin epoch `activityType` codes
+- Garmin per-epoch `steps`, `distance` and `activeCalories` (with window `duration`), next to the daily totals
+- `DEVICE_ANNOTATION_DATA_TYPE_GARMIN`, the annotation data types Garmin uses, like `DEVICE_ANNOTATION_DATA_TYPE_APPLE`
+
 ### Changed
+
+- **Breaking:** Garmin `activity` has one item per epoch record with `activityType`, `activeTime` and window `duration`
 
 ### Deprecated
 

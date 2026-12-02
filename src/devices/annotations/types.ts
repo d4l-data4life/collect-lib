@@ -75,12 +75,9 @@ export type DEVICE_ANNOTATION_DATA_TYPE =
   | 'activityLevel'
   | 'batteryLevel'
   | 'skinTemperatureDeviation'
-  | 'menstrualCycle'
   | 'menstrualFlow'
-  | 'bodyBattery'
-  | 'sleepScore'
-  | 'bodyComposition'
-  | 'bloodPressure'
+  // Garmin types
+  | DEVICE_ANNOTATION_DATA_TYPE_GARMIN
   // Health Connect types
   | 'sleepStage'
   | 'exerciseType'
@@ -144,6 +141,39 @@ export type DEVICE_ANNOTATION_DATA_TYPE_APPLE =
   | 'contraceptiveType'
   | 'pregnancyState'
   | 'lactationState';
+
+export type DEVICE_ANNOTATION_DATA_TYPE_GARMIN =
+  // Vitals
+  | 'heartRate'
+  | 'restingHeartRate'
+  | 'hrvRmssd'
+  | 'spo2'
+  | 'respiratoryRate'
+  | 'skinTemperatureDeviation'
+  | 'stress'
+  | 'bodyBattery'
+  | 'vo2max'
+  // Sleep (sleepLevel + shared duration channel)
+  | 'sleepLevel'
+  | 'duration'
+  | 'sleepScore'
+  // Daily totals (/dailies)
+  | 'dailySteps'
+  | 'dailyDistance'
+  | 'dailyCalories'
+  | 'dailyFloors'
+  // 15-minute epochs (/epochs)
+  | 'steps'
+  | 'distance'
+  | 'activeCalories'
+  | 'activityType'
+  | 'activityLevel'
+  | 'averageMetabolicEquivalent'
+  | 'activeTime'
+  // Measurements and cycle
+  | 'bodyComposition'
+  | 'bloodPressure'
+  | 'menstrualCycle';
 
 export type DEVICE_ANNOTATION_DATA_FORMAT =
   | 'bitmask'

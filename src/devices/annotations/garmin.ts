@@ -1,15 +1,21 @@
 import { DEVICE_SIGNAL_TYPE } from '../types';
 import {
   DEVICE_ANNOTATION_HRV_RMSSD,
+  DEVICE_ANNOTATION_ITEM_ACTIVE_CALORIES,
   DEVICE_ANNOTATION_ITEM_RESTING_HEART_RATE,
   DEVICE_ANNOTATION_SKIN_TEMPERATURE_DEVIATION,
 } from './base';
 import {
+  FITBIT_ANNOTATION_ITEM_STEPS,
   FITBIT_BREATHING_RATE_ANNOTATION,
   FITBIT_HEART_RATE_ANNOTATION,
   FITBIT_SLEEP_ANNOTATION,
   FITBIT_SPO2_ANNOTATION,
 } from './fitbit';
+import {
+  GOOGLE_HEALTH_ANNOTATION_ITEM_DISTANCE,
+  GOOGLE_HEALTH_ANNOTATION_ITEM_DURATION,
+} from './google-health';
 import { MENSTRUAL_CYCLE_ANNOTATION } from './menstrual';
 import { OURA_STRESS_ANNOTATION } from './oura';
 import { DEVICE_ANNOTATION, DEVICE_ANNOTATION_ITEM } from './types';
@@ -85,10 +91,15 @@ export const GARMIN_ANNOTATION_ITEM_BLOOD_PRESSURE: DEVICE_ANNOTATION_ITEM = {
 };
 export const GARMIN_BLOOD_PRESSURE_ANNOTATION: DEVICE_ANNOTATION = [GARMIN_ANNOTATION_ITEM_BLOOD_PRESSURE];
 
-// Activity epochs (/epochs): 15-minute monitoring windows, one item per epoch,
-// anchored at the epoch start. A window split across activity types arrives as one
-// epoch per type (same timestamp, own active time). The level uses Garmin's own
-// 3-step intensity — deliberately not Oura's 0-5 scale; each device documents its own.
+// Activity epochs (/epochs): 15-minute windows. Garmin sends one record per activity type
+// in a window (same start time), so the activity signal has one item per record, while
+// steps, distance and active calories hold the sum over all records of a window.
+export const GARMIN_ANNOTATION_ITEM_ACTIVITY_TYPE: DEVICE_ANNOTATION_ITEM = {
+  type: 'activityType',
+  size: 1,
+  format: 'unsignedInt',
+  note: '0=sedentary, 1=walking, 2=running, 3=wheelchair push, 4=generic, 5=sleep, 255=unknown (Garmin epoch activity type)',
+};
 export const GARMIN_ANNOTATION_ITEM_ACTIVITY_LEVEL: DEVICE_ANNOTATION_ITEM = {
   type: 'activityLevel',
   size: 1,
@@ -101,20 +112,35 @@ export const GARMIN_ANNOTATION_ITEM_ACTIVITY_METS: DEVICE_ANNOTATION_ITEM = {
   format: 'float32',
   littleEndian: true,
   unit: 'MET',
-  note: 'average METs over the epoch; 0 when Garmin sent none',
+  note: 'average METs over the active time of this activity type; 0 when Garmin sent none',
 };
 export const GARMIN_ANNOTATION_ITEM_ACTIVITY_ACTIVE_TIME: DEVICE_ANNOTATION_ITEM = {
-  type: 'duration',
+  type: 'activeTime',
   size: 2,
   format: 'unsignedInt',
   littleEndian: true,
   unit: 's',
-  note: 'active seconds within the 15-minute epoch',
+  note: 'seconds of the window spent in this activity type',
 };
 export const GARMIN_ACTIVITY_ANNOTATION: DEVICE_ANNOTATION = [
+  GARMIN_ANNOTATION_ITEM_ACTIVITY_TYPE,
   GARMIN_ANNOTATION_ITEM_ACTIVITY_LEVEL,
   GARMIN_ANNOTATION_ITEM_ACTIVITY_METS,
   GARMIN_ANNOTATION_ITEM_ACTIVITY_ACTIVE_TIME,
+  GOOGLE_HEALTH_ANNOTATION_ITEM_DURATION,
+];
+export const GARMIN_STEPS_ANNOTATION: DEVICE_ANNOTATION = [
+  FITBIT_ANNOTATION_ITEM_STEPS,
+  GOOGLE_HEALTH_ANNOTATION_ITEM_DURATION,
+];
+export const GARMIN_DISTANCE_ANNOTATION: DEVICE_ANNOTATION = [
+  GOOGLE_HEALTH_ANNOTATION_ITEM_DISTANCE,
+  GOOGLE_HEALTH_ANNOTATION_ITEM_DURATION,
+];
+// Epoch active kilocalories exclude the resting (BMR) burn.
+export const GARMIN_ACTIVE_CALORIES_ANNOTATION: DEVICE_ANNOTATION = [
+  DEVICE_ANNOTATION_ITEM_ACTIVE_CALORIES,
+  GOOGLE_HEALTH_ANNOTATION_ITEM_DURATION,
 ];
 
 // Garmin Health API metrics re-use the shared Fitbit buffer encodings so a study can
@@ -131,6 +157,10 @@ export const GARMIN_SIGNAL_TYPE_ANNOTATIONS: {
   dailySteps: [BLE_CPMS_ANNOTATION_ITEM_DAILY_STEPS],
   // Running day total of activeKilocalories + bmrKilocalories, i.e. total burn.
   dailyCalories: [BLE_CPMS_ANNOTATION_ITEM_DAILY_CALORIES],
+  // Per 15-minute epoch from /epochs: the sum over all activity records of the window.
+  steps: GARMIN_STEPS_ANNOTATION,
+  distance: GARMIN_DISTANCE_ANNOTATION,
+  activeCalories: GARMIN_ACTIVE_CALORIES_ANNOTATION,
   respiratoryRate: FITBIT_BREATHING_RATE_ANNOTATION,
   skinTemperatureDeviation: DEVICE_ANNOTATION_SKIN_TEMPERATURE_DEVIATION,
   stress: OURA_STRESS_ANNOTATION,
