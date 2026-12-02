@@ -76,6 +76,26 @@ export const GARMIN_ACTIVITY_LEVEL_LABELS: Record<number, GarminActivityLevelTyp
   2: 'highly_active',
 };
 
+// source: garmin.ts GARMIN_ANNOTATION_ITEM_ACTIVITY_TYPE (Garmin Health API epoch activityType)
+export type GarminActivityTypeTypes =
+  | 'sedentary'
+  | 'walking'
+  | 'running'
+  | 'wheelchair_push'
+  | 'generic'
+  | 'sleep'
+  | 'unknown';
+
+export const GARMIN_ACTIVITY_TYPE_LABELS: Record<number, GarminActivityTypeTypes> = {
+  0: 'sedentary',
+  1: 'walking',
+  2: 'running',
+  3: 'wheelchair_push',
+  4: 'generic',
+  5: 'sleep',
+  255: 'unknown',
+};
+
 // source: phoenix/node_modules/@kingstinct/react-native-healthkit@14.0.2/lib/typescript/generated/
 // healthkit.generated.d.ts, `enum CategoryValueMenstrualFlow`
 export type AppleHealthMenstrualStateTypes = 'unspecified' | 'light' | 'medium' | 'heavy' | 'none';
@@ -520,6 +540,7 @@ export const CATEGORICAL_LABELS: CategoricalLabelRegistry = {
     activityLevel: { activityLevel: OURA_ACTIVITY_LEVEL_LABELS },
   },
   [DEVICE_KEY_TO_NAME.GARMIN.fullName]: {
+    activityType: { activityType: GARMIN_ACTIVITY_TYPE_LABELS },
     activityLevel: { activityLevel: GARMIN_ACTIVITY_LEVEL_LABELS },
     menstrualCycle: { phase: MENSTRUAL_CYCLE_PHASE_LABELS },
   },
