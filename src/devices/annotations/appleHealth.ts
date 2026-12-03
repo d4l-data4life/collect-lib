@@ -3,7 +3,9 @@ import {
   DEVICE_ANNOTATION_ITEM_ACTIVE_CALORIES,
   DEVICE_ANNOTATION_ITEM_DATA_SOURCE,
   DEVICE_ANNOTATION_ITEM_DISTANCE,
+  DEVICE_ANNOTATION_ITEM_INTERVAL_DURATION,
   DEVICE_ANNOTATION_ITEM_RESTING_HEART_RATE,
+  DEVICE_ANNOTATION_ITEM_SLEEP_LEVEL_DURATION,
 } from './base';
 import { DEVICE_ANNOTATION, DEVICE_ANNOTATION_ITEM } from './types';
 
@@ -17,6 +19,7 @@ export const APPLE_HEALTH_ANNOTATION_ITEM_STEPS: DEVICE_ANNOTATION_ITEM = {
 
 export const APPLE_HEALTH_ANNOTATION_STEPS: DEVICE_ANNOTATION = [
   APPLE_HEALTH_ANNOTATION_ITEM_STEPS,
+  DEVICE_ANNOTATION_ITEM_INTERVAL_DURATION,
   DEVICE_ANNOTATION_ITEM_DATA_SOURCE,
 ];
 // #endregion
@@ -24,6 +27,7 @@ export const APPLE_HEALTH_ANNOTATION_STEPS: DEVICE_ANNOTATION = [
 // #region Distance (HealthKit walking and running distance)
 export const APPLE_HEALTH_ANNOTATION_DISTANCE: DEVICE_ANNOTATION = [
   DEVICE_ANNOTATION_ITEM_DISTANCE,
+  DEVICE_ANNOTATION_ITEM_INTERVAL_DURATION,
   DEVICE_ANNOTATION_ITEM_DATA_SOURCE,
 ];
 // #endregion
@@ -31,6 +35,7 @@ export const APPLE_HEALTH_ANNOTATION_DISTANCE: DEVICE_ANNOTATION = [
 // #region Active Calories (HealthKit active energy burned)
 export const APPLE_HEALTH_ANNOTATION_ACTIVE_CALORIES: DEVICE_ANNOTATION = [
   DEVICE_ANNOTATION_ITEM_ACTIVE_CALORIES,
+  DEVICE_ANNOTATION_ITEM_INTERVAL_DURATION,
   DEVICE_ANNOTATION_ITEM_DATA_SOURCE,
 ];
 // #endregion
@@ -60,17 +65,9 @@ export const APPLE_HEALTH_ANNOTATION_ITEM_SLEEP_STATE: DEVICE_ANNOTATION_ITEM = 
   littleEndian: true,
 };
 
-export const APPLE_HEALTH_ANNOTATION_ITEM_SLEEP_DURATION: DEVICE_ANNOTATION_ITEM = {
-  type: 'duration',
-  size: 2,
-  format: 'unsignedInt',
-  littleEndian: true,
-  unit: 's',
-};
-
 export const APPLE_HEALTH_ANNOTATION_SLEEP_ANALYSIS: DEVICE_ANNOTATION = [
   APPLE_HEALTH_ANNOTATION_ITEM_SLEEP_STATE,
-  APPLE_HEALTH_ANNOTATION_ITEM_SLEEP_DURATION,
+  DEVICE_ANNOTATION_ITEM_SLEEP_LEVEL_DURATION,
   DEVICE_ANNOTATION_ITEM_DATA_SOURCE,
 ];
 // #endregion
@@ -161,21 +158,23 @@ export const APPLE_HEALTH_ANNOTATION_SKIN_TEMPERATURE: DEVICE_ANNOTATION = [
 ];
 // #endregion
 
-// #region Workout (HKWorkout — activity type, duration, optional system-estimated effort)
-// All channels are unsigned 32-bit. `activityType` is HKWorkoutActivityType; `duration` is
-// seconds; `effort` is 1–10 when available, else 0.
+// #region Workout (HKWorkout — activity type, active duration, optional system-estimated effort)
+// All channels are signed 32-bit. `activityType` is HKWorkoutActivityType; `activeDuration_s` is
+// HealthKit's active duration in seconds, pauses excluded, unlike the `duration` item (end minus
+// start); `effort` is 1–10 when available, else -1.
 export const APPLE_HEALTH_ANNOTATION_ITEM_WORKOUT: DEVICE_ANNOTATION_ITEM = {
   type: 'workout',
   size: 12,
   channels: 3,
-  channelLabels: ['activityType', 'duration', 'effort'],
-  format: 'unsignedInt',
+  channelLabels: ['activityType', 'activeDuration_s', 'effort'],
+  format: 'signedInt',
   littleEndian: true,
-  note: 'activityType is HKWorkoutActivityType; duration in s; effort 0 when not provided (1–10)',
+  note: 'activityType is HKWorkoutActivityType; activeDuration_s excludes pauses; effort -1 when not provided (1–10)',
 };
 
 export const APPLE_HEALTH_ANNOTATION_WORKOUT: DEVICE_ANNOTATION = [
   APPLE_HEALTH_ANNOTATION_ITEM_WORKOUT,
+  DEVICE_ANNOTATION_ITEM_INTERVAL_DURATION,
   DEVICE_ANNOTATION_ITEM_DATA_SOURCE,
 ];
 // #endregion
@@ -192,6 +191,7 @@ export const APPLE_HEALTH_ANNOTATION_ITEM_STAND_HOUR_STATE: DEVICE_ANNOTATION_IT
 
 export const APPLE_HEALTH_ANNOTATION_STAND_HOURS: DEVICE_ANNOTATION = [
   APPLE_HEALTH_ANNOTATION_ITEM_STAND_HOUR_STATE,
+  DEVICE_ANNOTATION_ITEM_INTERVAL_DURATION,
   DEVICE_ANNOTATION_ITEM_DATA_SOURCE,
 ];
 // #endregion

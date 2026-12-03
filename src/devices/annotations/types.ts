@@ -109,7 +109,7 @@ export type DEVICE_ANNOTATION_DATA_TYPE_APPLE =
   | 'workout'
   | 'stoodDuringHour'
   | 'activitySummary'
-  // Sleep (sleepState + shared duration channel)
+  // Sleep (sleepState + duration) and the interval signals' duration
   | 'sleepState'
   | 'duration'
   // Reproductive health
@@ -201,7 +201,7 @@ export type DEVICE_ANNOTATION_DATA_TYPE_HEALTH_CONNECT =
   | 'vo2max'
   | 'vo2maxMeasurementMethod'
   | 'exerciseType'
-  // Sleep (sleepStage + shared duration channel)
+  // Sleep (sleepStage + duration) and the interval signals' duration
   | 'sleepStage'
   | 'duration';
 
