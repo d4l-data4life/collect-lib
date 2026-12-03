@@ -9,11 +9,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `duration` item (seconds) in the Apple Health steps, distance, active calories, workout and stand hours annotations and the Health Connect steps annotation, for samples stamped at their start (`APPLE_HEALTH_ANNOTATION_ITEM_DURATION`, `HEALTH_CONNECT_ANNOTATION_ITEM_DURATION`)
+
 ### Changed
+
+- Apple Health workout channel `duration` is renamed to `activeDuration_s`, and the workout item is `signedInt` so `effort` can be `-1` when there is no score
 
 ### Deprecated
 
 ### Removed
+
+- `APPLE_HEALTH_ANNOTATION_ITEM_SLEEP_DURATION` and `HEALTH_CONNECT_ANNOTATION_ITEM_SLEEP_DURATION`; use `APPLE_HEALTH_ANNOTATION_ITEM_DURATION` and `HEALTH_CONNECT_ANNOTATION_ITEM_DURATION`
 
 ### Fixed
 

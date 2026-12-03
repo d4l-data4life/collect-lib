@@ -2,6 +2,15 @@ import { DEVICE_SIGNAL_TYPE } from '../types';
 import { DEVICE_ANNOTATION_ITEM_DATA_SOURCE } from './base';
 import { DEVICE_ANNOTATION, DEVICE_ANNOTATION_ITEM } from './types';
 
+// The length of an interval signal's record; the item's timestamp is the record start.
+export const HEALTH_CONNECT_ANNOTATION_ITEM_DURATION: DEVICE_ANNOTATION_ITEM = {
+  type: 'duration',
+  size: 2,
+  format: 'unsignedInt',
+  littleEndian: true,
+  unit: 's',
+};
+
 // #region Steps
 export const HEALTH_CONNECT_ANNOTATION_ITEM_STEPS: DEVICE_ANNOTATION_ITEM = {
   type: 'steps',
@@ -12,6 +21,7 @@ export const HEALTH_CONNECT_ANNOTATION_ITEM_STEPS: DEVICE_ANNOTATION_ITEM = {
 
 export const HEALTH_CONNECT_STEPS_ANNOTATION: DEVICE_ANNOTATION = [
   HEALTH_CONNECT_ANNOTATION_ITEM_STEPS,
+  HEALTH_CONNECT_ANNOTATION_ITEM_DURATION,
   DEVICE_ANNOTATION_ITEM_DATA_SOURCE,
 ];
 // #endregion
@@ -46,17 +56,9 @@ export const HEALTH_CONNECT_ANNOTATION_ITEM_SLEEP_STAGE: DEVICE_ANNOTATION_ITEM 
   littleEndian: true,
 };
 
-export const HEALTH_CONNECT_ANNOTATION_ITEM_SLEEP_DURATION: DEVICE_ANNOTATION_ITEM = {
-  type: 'duration',
-  size: 2,
-  format: 'unsignedInt',
-  littleEndian: true,
-  unit: 's',
-};
-
 export const HEALTH_CONNECT_SLEEP_ANNOTATION: DEVICE_ANNOTATION = [
   HEALTH_CONNECT_ANNOTATION_ITEM_SLEEP_STAGE,
-  HEALTH_CONNECT_ANNOTATION_ITEM_SLEEP_DURATION,
+  HEALTH_CONNECT_ANNOTATION_ITEM_DURATION,
   DEVICE_ANNOTATION_ITEM_DATA_SOURCE,
 ];
 // #endregion
