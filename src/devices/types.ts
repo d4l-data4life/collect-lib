@@ -103,6 +103,7 @@ export type DEVICE_SIGNAL_TYPE =
   | 'gyroscope'
   | 'magnetometer'
   | 'egvs'
+  | 'ecg'
   // Fitbit types
   | 'hrv'
   | 'hrvRmssd'
