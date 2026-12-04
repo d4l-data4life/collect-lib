@@ -23,16 +23,17 @@ export const DEVICE_TYPES_BY_BYOD_DEVICE: Record<ByodDevice, ProgramDeviceType[]
 
 const BYOD_DEVICES = Object.keys(DEVICE_TYPES_BY_BYOD_DEVICE) as ByodDevice[];
 
-const isByodDevice = (value: string): value is ByodDevice => (BYOD_DEVICES as string[]).includes(value);
+export const isByodDevice = (value: string): value is ByodDevice =>
+  (BYOD_DEVICES as string[]).includes(value);
 
 export const getOfferedByodDevices = (configured: ProgramDeviceType[]): ByodDevice[] =>
   BYOD_DEVICES.filter((device) =>
     DEVICE_TYPES_BY_BYOD_DEVICE[device].some((type) => configured.includes(type))
   );
 
-export const getGatingByodDevices = (type: string): ByodDevice[] =>
+export const getByodDevicesEnabling = (type: string): ByodDevice[] =>
   BYOD_DEVICES.filter((device) => (DEVICE_TYPES_BY_BYOD_DEVICE[device] as string[]).includes(type));
 
-export const getEnabledDeviceTypes = (answers: string[]): ProgramDeviceType[] => [
+export const getDeviceTypesEnabledBy = (answers: string[]): ProgramDeviceType[] => [
   ...new Set(answers.filter(isByodDevice).flatMap((device) => DEVICE_TYPES_BY_BYOD_DEVICE[device])),
 ];

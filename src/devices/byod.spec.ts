@@ -1,4 +1,4 @@
-import { getEnabledDeviceTypes, getGatingByodDevices, getOfferedByodDevices } from './byod';
+import { getByodDevicesEnabling, getDeviceTypesEnabledBy, getOfferedByodDevices } from './byod';
 
 describe('getOfferedByodDevices', () => {
   it('offers a BYOD device when one of its device types is configured', () => {
@@ -13,7 +13,7 @@ describe('getOfferedByodDevices', () => {
     expect(getOfferedByodDevices(['GalaxyWatch6', 'HealthConnect'])).toEqual(['GALAXY_WATCH']);
   });
 
-  it('never offers device types no answer covers', () => {
+  it('ignores configured types no BYOD device enables', () => {
     expect(getOfferedByodDevices(['INTERNAL', 'OURA'])).toEqual(['OURA_RING']);
   });
 
@@ -25,34 +25,34 @@ describe('getOfferedByodDevices', () => {
   });
 });
 
-describe('getEnabledDeviceTypes', () => {
+describe('getDeviceTypesEnabledBy', () => {
   it('enables every device type behind a selected BYOD device', () => {
-    expect(getEnabledDeviceTypes(['GALAXY_WATCH'])).toEqual(['GalaxyWatch6', 'HealthConnect']);
+    expect(getDeviceTypesEnabledBy(['GALAXY_WATCH'])).toEqual(['GalaxyWatch6', 'HealthConnect']);
   });
 
   it('lists a device type once when several answers enable it', () => {
-    expect(getEnabledDeviceTypes(['PIXEL_WATCH', 'FITBIT_DEVICE'])).toEqual([
+    expect(getDeviceTypesEnabledBy(['PIXEL_WATCH', 'FITBIT_DEVICE'])).toEqual([
       'PixelWatch',
       'GOOGLE_HEALTH',
       'FITBIT',
     ]);
   });
 
-  it('ignores answers that are not BYOD devices', () => {
-    expect(getEnabledDeviceTypes(['none', 'OURA'])).toEqual([]);
+  it('ignores "none" and old answers that were device-type codes', () => {
+    expect(getDeviceTypesEnabledBy(['none', 'OURA'])).toEqual([]);
   });
 });
 
-describe('getGatingByodDevices', () => {
+describe('getByodDevicesEnabling', () => {
   it('lists the one BYOD device that enables the type', () => {
-    expect(getGatingByodDevices('HealthConnect')).toEqual(['GALAXY_WATCH']);
+    expect(getByodDevicesEnabling('HealthConnect')).toEqual(['GALAXY_WATCH']);
   });
 
   it('lists every BYOD device that enables the type', () => {
-    expect(getGatingByodDevices('GOOGLE_HEALTH')).toEqual(['PIXEL_WATCH', 'FITBIT_DEVICE']);
+    expect(getByodDevicesEnabling('GOOGLE_HEALTH')).toEqual(['PIXEL_WATCH', 'FITBIT_DEVICE']);
   });
 
   it('lists nothing for active-recording devices', () => {
-    expect(getGatingByodDevices('DOT')).toEqual([]);
+    expect(getByodDevicesEnabling('DOT')).toEqual([]);
   });
 });
