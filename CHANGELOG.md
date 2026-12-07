@@ -23,7 +23,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- BYOD device mapping
 - `'ecg'` device signal type and POLAR_H10 annotations
 
 ## [v1.64.1] - 2026-12-07
