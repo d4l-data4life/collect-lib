@@ -10,8 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - BYOD device mapping
-- `'ecg'` device signal type for the Polar H10 raw ECG stream
-- `POLAR_H10_ECG_ANNOTATION` (int64 unix ms timestamp, int32 µV) with its item `POLAR_H10_ANNOTATION_ITEM_ECG`, and `POLAR_H10_SIGNAL_TYPE_ANNOTATIONS` for the H10 heart rate and ECG signals
+- `'ecg'` device signal type and POLAR_H10 annotations
 
 ### Changed
 
