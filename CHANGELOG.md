@@ -19,7 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
-## [v1.64.2] - 2026-12-07
+## [v1.65.0] - 2026-12-07
 
 ### Added
 
@@ -717,8 +717,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - FHIR generation module
 - Donation SDK including encryption protocols
 
-[Unreleased]: https://github.com/gesundheitscloud/collect-lib/compare/v1.64.2...HEAD
-[v1.64.2]: https://github.com/gesundheitscloud/collect-lib/compare/v1.64.1...v1.64.2
+[Unreleased]: https://github.com/gesundheitscloud/collect-lib/compare/v1.65.0...HEAD
+[v1.65.0]: https://github.com/gesundheitscloud/collect-lib/compare/v1.64.1...v1.65.0
 [v1.64.1]: https://github.com/gesundheitscloud/collect-lib/compare/v1.64.0...v1.64.1
 [v1.64.0]: https://github.com/gesundheitscloud/collect-lib/compare/v1.63.2...v1.64.0
 [v1.63.2]: https://github.com/gesundheitscloud/collect-lib/compare/v1.63.1...v1.63.2
