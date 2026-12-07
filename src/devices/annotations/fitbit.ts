@@ -1,4 +1,5 @@
 import { DEVICE_SIGNAL_TYPE } from '../types';
+import { DEVICE_ANNOTATION_HEART_RATE } from './base';
 import { DEVICE_ANNOTATION, DEVICE_ANNOTATION_ITEM } from './types';
 
 // #region Calories
@@ -21,18 +22,6 @@ export const FITBIT_ANNOTATION_ITEM_STEPS: DEVICE_ANNOTATION_ITEM = {
 };
 
 export const FITBIT_STEPS_ANNOTATION: DEVICE_ANNOTATION = [FITBIT_ANNOTATION_ITEM_STEPS];
-// #endregion
-
-// #region Heart Rate
-export const FITBIT_ANNOTATION_ITEM_HEART_RATE: DEVICE_ANNOTATION_ITEM = {
-  type: 'heartRate',
-  size: 1,
-  format: 'unsignedInt',
-  littleEndian: true,
-  unit: 'bpm',
-};
-
-export const FITBIT_HEART_RATE_ANNOTATION: DEVICE_ANNOTATION = [FITBIT_ANNOTATION_ITEM_HEART_RATE];
 // #endregion
 
 // #region Heart Rate Variability
@@ -143,7 +132,7 @@ export const FITBIT_SPO2_ANNOTATION: DEVICE_ANNOTATION = [FITBIT_ANNOTATION_ITEM
 export const FITBIT_SIGNAL_TYPE_ANNOTATIONS: { [key in DEVICE_SIGNAL_TYPE]?: DEVICE_ANNOTATION } = {
   calories: FITBIT_CALORIES_ANNOTATION,
   steps: FITBIT_STEPS_ANNOTATION,
-  heartRate: FITBIT_HEART_RATE_ANNOTATION,
+  heartRate: DEVICE_ANNOTATION_HEART_RATE,
   hrv: FITBIT_HEART_RATE_VARIABILITY_ANNOTATION,
   respiratoryRate: FITBIT_BREATHING_RATE_ANNOTATION,
   skinTemperature: FITBIT_SKIN_TEMPERATURE_ANNOTATION,

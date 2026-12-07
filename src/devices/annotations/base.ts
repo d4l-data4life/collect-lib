@@ -130,14 +130,15 @@ export const DEVICE_ANNOTATION_ITEM_EGVS: DEVICE_ANNOTATION_ITEM = {
   unit: 'mg/dL',
 };
 
-export const DEVICE_ANNOTATION_ITEM_HEARTRATE: DEVICE_ANNOTATION_ITEM = {
+export const DEVICE_ANNOTATION_ITEM_HEART_RATE: DEVICE_ANNOTATION_ITEM = {
   type: 'heartRate',
   size: 1,
   format: 'unsignedInt',
+  littleEndian: true,
   unit: 'bpm',
 };
 
-export const DEVICE_ANNOTATION_HEARTRATE: DEVICE_ANNOTATION = [DEVICE_ANNOTATION_ITEM_HEARTRATE];
+export const DEVICE_ANNOTATION_HEART_RATE: DEVICE_ANNOTATION = [DEVICE_ANNOTATION_ITEM_HEART_RATE];
 
 // Skin temperature expressed as a deviation from the wearer's baseline (°C), not an
 // absolute temperature. Generic on purpose: any source that reports a relative skin

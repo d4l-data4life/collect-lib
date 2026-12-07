@@ -1,6 +1,6 @@
 import { DEVICE_SIGNAL_TYPE } from '../types';
 import {
-  DEVICE_ANNOTATION_HEARTRATE,
+  DEVICE_ANNOTATION_HEART_RATE,
   DEVICE_ANNOTATION_ITEM_ACCELERATION,
   DEVICE_ANNOTATION_ITEM_ANGULAR_SPEED,
   DEVICE_ANNOTATION_ITEM_MAGNETIC_FIELD,
@@ -455,7 +455,7 @@ export const PSMSIBIAnnotation: DEVICE_ANNOTATION = [
 
 export const WearOS3AnnotationMap: { [key in DEVICE_SIGNAL_TYPE]?: DEVICE_ANNOTATION[] } = {
   imu: [IMUAnnotation],
-  heartRate: [DEVICE_ANNOTATION_HEARTRATE],
+  heartRate: [DEVICE_ANNOTATION_HEART_RATE],
   physicalActivityMonitoring: [
     PAMSGeneralActivityInstantaneousAnnotation,
     PAMSGeneralActivitySummaryAnnotation,

@@ -55,6 +55,7 @@ export type DEVICE_ANNOTATION_DATA_TYPE =
   | DEVICE_ANNOTATION_DATA_TYPE_GARMIN
   | DEVICE_ANNOTATION_DATA_TYPE_HEALTH_CONNECT
   | DEVICE_ANNOTATION_DATA_TYPE_LINE_SYSTEMS
+  | DEVICE_ANNOTATION_DATA_TYPE_POLAR
   // Common types for SDK sources
   | 'dataSource'
 
@@ -214,6 +215,8 @@ export type DEVICE_ANNOTATION_DATA_TYPE_LINE_SYSTEMS =
   | 'insulinOrigin'
   | 'deviceEventType'
   | 'deviceEventSource';
+
+export type DEVICE_ANNOTATION_DATA_TYPE_POLAR = 'heartRate' | 'ecg';
 
 export type DEVICE_ANNOTATION_DATA_FORMAT =
   | 'bitmask'
