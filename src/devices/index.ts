@@ -15,5 +15,6 @@ export * from './annotations/lineSystems';
 export * from './annotations/menstrual';
 export * from './annotations/movella';
 export * from './annotations/oura';
+export * from './annotations/polar';
 export * from './annotations/types';
 export * from './annotations/wearOS3';
