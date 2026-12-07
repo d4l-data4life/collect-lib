@@ -46,8 +46,8 @@ export const DEVICE_ANNOTATION_ITEM_DAILY_STEPS_TOTAL: DEVICE_ANNOTATION_ITEM = 
   littleEndian: true,
 };
 
-// Resting heart rate in bpm. Provider-neutral: Apple Health pairs it with a data source
-// (HealthKit merges several devices), Garmin stores it alone.
+// Resting heart rate in bpm. Provider-neutral: Apple Health and Google Health pair it with a
+// data source (both merge several devices), Garmin stores it alone.
 export const DEVICE_ANNOTATION_ITEM_RESTING_HEART_RATE: DEVICE_ANNOTATION_ITEM = {
   type: 'restingHeartRate',
   size: 1,
