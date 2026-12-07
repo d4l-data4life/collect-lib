@@ -1,4 +1,4 @@
-import { getByodDevicesEnabling, getDeviceTypesEnabledBy, getOfferedByodDevices } from './byod';
+import { getByodDevicesEnabling, getOfferedByodDevices, isByodDevice } from './byod';
 
 describe('getOfferedByodDevices', () => {
   it('offers a BYOD device when one of its device types is configured', () => {
@@ -25,21 +25,14 @@ describe('getOfferedByodDevices', () => {
   });
 });
 
-describe('getDeviceTypesEnabledBy', () => {
-  it('enables every device type behind a selected BYOD device', () => {
-    expect(getDeviceTypesEnabledBy(['GALAXY_WATCH'])).toEqual(['GalaxyWatch6', 'HealthConnect']);
+describe('isByodDevice', () => {
+  it('accepts BYOD device codes', () => {
+    expect(isByodDevice('GALAXY_WATCH')).toBe(true);
   });
 
-  it('lists a device type once when several answers enable it', () => {
-    expect(getDeviceTypesEnabledBy(['PIXEL_WATCH', 'FITBIT_DEVICE'])).toEqual([
-      'PixelWatch',
-      'GOOGLE_HEALTH',
-      'FITBIT',
-    ]);
-  });
-
-  it('ignores "none" and old answers that were device-type codes', () => {
-    expect(getDeviceTypesEnabledBy(['none', 'OURA'])).toEqual([]);
+  it('rejects "none" and old answers that were device-type codes', () => {
+    expect(isByodDevice('none')).toBe(false);
+    expect(isByodDevice('OURA')).toBe(false);
   });
 });
 

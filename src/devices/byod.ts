@@ -33,7 +33,3 @@ export const getOfferedByodDevices = (configured: ProgramDeviceType[]): ByodDevi
 
 export const getByodDevicesEnabling = (type: string): ByodDevice[] =>
   BYOD_DEVICES.filter((device) => (DEVICE_TYPES_BY_BYOD_DEVICE[device] as string[]).includes(type));
-
-export const getDeviceTypesEnabledBy = (answers: string[]): ProgramDeviceType[] => [
-  ...new Set(answers.filter(isByodDevice).flatMap((device) => DEVICE_TYPES_BY_BYOD_DEVICE[device])),
-];
