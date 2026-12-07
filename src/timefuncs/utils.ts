@@ -37,7 +37,7 @@ export const isBeforeStartDate = (start: string | Date | undefined, date: Date) 
  * Overwrite the time of a date with a given timestamp (ignoring timezone information)
  * @param date the date the time should be applied to
  * @param timeComponent ISO 8601 timestamp string to take the time from
- * @param zone zone of the wall-clock date and time, luxon's default zone if undefined
+ * @param zone zone of the local date and time, luxon's default zone if undefined
  * @returns
  */
 export const overwriteTime = (
@@ -66,7 +66,7 @@ export const overwriteTime = (
  * Converts a ISO 8601 timestamp string to a Date ignoring the timezone
  * Uses luxon for date parsing (allows setting default timezone in tests)
  * @param input
- * @param zone zone to read the wall-clock time in, luxon's default zone if undefined
+ * @param zone zone to read the local time in, luxon's default zone if undefined
  * @returns timestamp without timezone information
  */
 export const timezonelessDate = (input: string, zone?: TimeZone): Date => {

@@ -111,7 +111,7 @@ describe('explicit zone', () => {
     expect(adjusted).toEqual(new Date('2021-03-26T10:00:00.000-04:00'));
   });
 
-  it('timezonelessDate reads the wall-clock time in the given zone', () => {
+  it('timezonelessDate reads the local time in the given zone', () => {
     expect(timezonelessDate('2021-03-01T10:00:00.000Z', NY)).toEqual(
       new Date('2021-03-01T10:00:00.000-05:00')
     );

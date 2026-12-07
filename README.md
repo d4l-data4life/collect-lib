@@ -617,7 +617,7 @@ A participant matches when the Completion Status of their Latest Window for the 
 | ---------- | -------- | ------------------------------------- | -------------------------------------------------------- |
 | taskType   | true     | 'questionnaire' / 'routine'           | Type of the Task                                         |
 | taskName   | true     | string                                | Name of the questionnaire or routine                     |
-| status     | true     | [CompletionStatus](#completionstatus) | Completion Status to match. `skipped` only for routines. |
+| status     | true     | [CompletionStatus](#completionstatus) | Completion Status to match. |
 
 #### CompletionStatus
 

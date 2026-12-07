@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `calculateCompletion`, `compileTaskMap`, `TaskEngine` and `getConditionalDates`, moved from the research studio
 - `participantZone` and an optional `zone` for time functions and guard parameters
 - Completion types `SubjectCompletion`, `CompletionStatistics`, `WindowResult` and `TimeZone`
+- `evaluateCriteria`, `getLatestWindow`, `plannedReleaseTime`, `relativeScheduleRange`, `criteriaStatuses`, `findTaskStep`, `createTaskEngine` and `TaskEngine.windowExpiration` for Recipient Criteria and Relative Schedules
 
 ### Changed
 

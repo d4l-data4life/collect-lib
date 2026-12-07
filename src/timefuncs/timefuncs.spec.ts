@@ -494,7 +494,7 @@ describe('getTimeFuncs with an explicit zone', () => {
     expect(funcs.window(new Date(baseDateNY))).toEqual(dayWindowNY);
   });
 
-  it('keeps the wall-clock start across a DST change in the given zone', () => {
+  it('keeps the local start across a DST change in the given zone', () => {
     const funcs = getTimeFuncs({ type: 'daily', start: '2021-03-01T10:00:00.000Z' }, undefined, NY);
     // New York switches to daylight saving time on 2021-03-14
     const before = funcs.window(new Date('2021-03-13T16:00:00.000Z')).start;

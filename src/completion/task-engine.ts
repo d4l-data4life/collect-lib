@@ -92,6 +92,28 @@ export class TaskEngine {
     return end && end < slotEnd ? end : slotEnd;
   }
 
+  /**
+   * Expiration of the Task Window that begins at `beginning`: the first of the end of its calendar
+   * window (recurring Tasks, e.g. midnight for daily), the end of its availability slot and the schedule end.
+   * Results are sorted into windows by calendar window, so this keeps Expiration and Completion Status in line.
+   * Undefined when none is known, e.g. for on-demand Tasks.
+   */
+  windowExpiration(beginning: Date): Date | undefined {
+    const { frequency } = this;
+    if (frequency.type === 'onDemand') {
+      return undefined;
+    }
+    const ends = [this.availabilitySlotEnd(beginning), this.effectiveEndDate];
+    if (frequency.type !== 'single') {
+      const timeFuncs = getTimeFuncs(frequency, this.startDate, this.zone);
+      // The calendar window ends at its last millisecond, e.g. 23:59:59.999
+      ends.push(new Date(timeFuncs.window(beginning).end.getTime() + 1));
+    }
+    return ends
+      .filter((end): end is Date => end !== undefined)
+      .reduce<Date | undefined>((a, b) => (a && a < b ? a : b), undefined);
+  }
+
   private formatWindow(date: Date): string {
     return DateTime.fromJSDate(date, { zone: this.zone }).toISO()!;
   }
@@ -120,14 +142,14 @@ export class TaskEngine {
       return [];
     }
     if (taskResults.length < 1) {
-      const slotEnd = this.availabilitySlotEnd(this.effectiveStartDate);
+      const expiration = this.windowExpiration(this.effectiveStartDate);
       return [
         {
           id: '',
           window: this.formatWindow(this.effectiveStartDate),
           time: '',
-          // Once the availability slot has passed the participant can no longer act -> missed
-          status: slotEnd && isAfter(this.now, slotEnd) ? 'missed' : 'pending',
+          // Once the availability slot or the schedule has ended the participant can no longer act -> missed
+          status: isNotAfterEndDate(expiration, this.now) ? 'pending' : 'missed',
         },
       ];
     }

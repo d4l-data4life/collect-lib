@@ -51,7 +51,7 @@ export interface Guard {
   getFulfillmentDate(params: GuardParameters): Date | null;
 }
 
-// Adds the offset in the zone, so day, week and month offsets keep the wall-clock time across DST changes
+// Adds the offset in the zone, so day, week and month offsets keep the local time across DST changes
 const addOffset = (date: Date, offset: Duration, zone: TimeZone | undefined): DateTime =>
   DateTime.fromJSDate(date, { zone }).plus(offset);
 

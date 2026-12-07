@@ -1,7 +1,7 @@
 import { ProgramStep, Survey } from '../types';
 import { getConditionalDates } from './conditional-dates';
 import { TaskEngine } from './task-engine';
-import { CompletionMap, CompletionStatistics, TaskMap, TaskType } from './types';
+import { CompletionMap, CompletionStatistics, SubjectCompletion, TaskMap, TaskType } from './types';
 import { participantZone } from './zone';
 
 /** The fields of a questionnaire or routine the completion calculation needs. */
@@ -33,6 +33,13 @@ const stepTaskName = (step: ProgramStep, taskType: TaskType): string | undefined
   return undefined;
 };
 
+/** The step that assigns the Task of the type with the name. */
+export const findTaskStep = (
+  steps: ProgramStep[],
+  taskType: TaskType,
+  name: string
+): ProgramStep | undefined => steps.find((step) => stepTaskName(step, taskType) === name);
+
 /**
  * Maps each Task of the type to its index among the steps of that type.
  * Leaves out unpublished Tasks unless `includePreview` is set.
@@ -57,6 +64,30 @@ export const compileTaskMap = (
 };
 
 /**
+ * The Task engine of one participant for one Task, in the participant's time zone,
+ * with the participant's start of the Task's step.
+ * Undefined while the step has not started for the participant.
+ */
+export const createTaskEngine = (
+  subject: SubjectCompletion,
+  taskType: TaskType,
+  task: CompletionTask,
+  step: ProgramStep,
+  now?: Date
+): { engine: TaskEngine; startDate: Date } | undefined => {
+  const zone = participantZone(subject);
+  const results =
+    (taskType === 'questionnaire' ? subject.questionnaires : subject.routines)?.[task.name] ?? [];
+  const { startDate, endDate } = getConditionalDates(step, task.frequency, subject, zone);
+  if (!startDate) {
+    return undefined;
+  }
+  const enrollmentDate = new Date(subject.startDate);
+  const engine = new TaskEngine(task.frequency, results, enrollmentDate, startDate, endDate, now, zone);
+  return { engine, startDate };
+};
+
+/**
  * Calculates the Task Windows and their Completion Status for every participant and every Task in `taskMap`,
  * each participant in their own time zone.
  * Participants whose step has not started are left out of `taskData` and `participantData`.
@@ -74,27 +105,16 @@ export const calculateCompletion = ({
   const participantCodes: { [subjectID: string]: string } = {};
   for (const subject of Object.values(statistics)) {
     participantCodes[subject.subjectID] = subject.participantCode;
-    const zone = participantZone(subject);
-    const results = taskType === 'questionnaire' ? subject.questionnaires : subject.routines;
     for (const name of Object.keys(taskMap)) {
       const task = tasks[name];
-      const step = steps.find((el) => stepTaskName(el, taskType) === name);
+      const step = findTaskStep(steps, taskType, name);
       if (!task || !step) {
         continue;
       }
-      const { startDate, endDate } = getConditionalDates(step, task.frequency, subject, zone);
-      if (!startDate) {
+      const { engine, startDate } = createTaskEngine(subject, taskType, task, step, now) ?? {};
+      if (!engine || !startDate) {
         continue;
       }
-      const engine = new TaskEngine(
-        task.frequency,
-        results?.[name] ?? [],
-        new Date(subject.startDate),
-        startDate,
-        endDate,
-        now,
-        zone
-      );
       const data = engine.process();
       taskData[name] = { ...taskData[name], [subject.subjectID]: { data, startDate } };
       participantData[subject.subjectID] = {

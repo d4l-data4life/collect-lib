@@ -5,7 +5,7 @@ import { TaskEngine } from './task-engine';
 describe('TaskEngine in a participant time zone', () => {
   const defaultZone = Settings.defaultZone;
   const zone = 'America/New_York';
-  // Wall-clock start 10:00; New York switches to daylight saving time on 2021-03-14
+  // Local start 10:00; New York switches to daylight saving time on 2021-03-14
   const frequency: TaskFrequency = { type: 'daily', start: '2021-03-01T10:00:00.000Z' };
   const enrollmentDate = new Date('2021-03-12T10:00:00.000-05:00');
   const now = new Date('2021-03-15T12:00:00.000-04:00');
@@ -19,7 +19,7 @@ describe('TaskEngine in a participant time zone', () => {
     Settings.defaultZone = defaultZone;
   });
 
-  it('keeps the wall-clock window start across a DST change', () => {
+  it('keeps the local window start across a DST change', () => {
     const result = new TaskEngine(
       frequency,
       [{ id: 'r1', time: '2021-03-14T14:30:00.000Z', skipped: false }],
@@ -64,7 +64,7 @@ describe('TaskEngine in a participant time zone', () => {
     ]);
   });
 
-  it('opens a single task at the wall-clock start in the zone', () => {
+  it('opens a single task at the local start in the zone', () => {
     const single: TaskFrequency = { type: 'single', start: '2021-03-01T10:00:00.000Z' };
     const start = new Date('2021-03-14T00:30:00.000-05:00');
 

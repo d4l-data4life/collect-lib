@@ -37,7 +37,7 @@ export interface RecipientCriteria {
   taskType: 'questionnaire' | 'routine';
   // taskName | true | string | Name of the questionnaire or routine
   taskName: string;
-  // status | true | [CompletionStatus](#CompletionStatus) | Completion Status to match. `skipped` only for routines.
+  // status | true | [CompletionStatus](#CompletionStatus) | Completion Status to match.
   status: CompletionStatus;
 }
 
