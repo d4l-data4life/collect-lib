@@ -125,15 +125,6 @@ var Exports = (() => {
     luteal: 4,
     pregnancy: 5
   };
-  var MENSTRUAL_FLOW = {
-    unknown: -1,
-    none: 0,
-    unspecified: 1,
-    spotting: 2,
-    light: 3,
-    medium: 4,
-    heavy: 5
-  };
 
   // src/devices/annotations/categoricalLabels.ts
   function invertLabelMap(map) {
@@ -157,7 +148,6 @@ var Exports = (() => {
     3: "asleep"
   };
   var MENSTRUAL_CYCLE_PHASE_LABELS = invertLabelMap(MENSTRUAL_CYCLE_PHASE);
-  var MENSTRUAL_FLOW_LABELS = invertLabelMap(MENSTRUAL_FLOW);
   var OURA_ACTIVITY_LEVEL_LABELS = {
     0: "non_wear",
     1: "rest",

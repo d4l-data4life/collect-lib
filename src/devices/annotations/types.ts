@@ -48,22 +48,13 @@ export type DEVICE_ANNOTATION_DATA_TYPE =
   | 'samsungSdkAcceleration'
   | 'samsungSdkInterbeatInterval'
   | 'samsungSdkIbiStatus'
-  // Fitbit types
   | DEVICE_ANNOTATION_DATA_TYPE_FITBIT
-  // Google Health types
   | DEVICE_ANNOTATION_DATA_TYPE_GOOGLE_HEALTH
-  // Apple Health types
   | DEVICE_ANNOTATION_DATA_TYPE_APPLE
-  // Oura types
   | DEVICE_ANNOTATION_DATA_TYPE_OURA
-  // Garmin types
   | DEVICE_ANNOTATION_DATA_TYPE_GARMIN
-  // Health Connect types
   | DEVICE_ANNOTATION_DATA_TYPE_HEALTH_CONNECT
-  // Line Systems (Line Portal) types
   | DEVICE_ANNOTATION_DATA_TYPE_LINE_SYSTEMS
-  // Platform-neutral, not yet used by a provider (see menstrual.ts)
-  | 'menstrualFlow'
   // Common types for SDK sources
   | 'dataSource'
 

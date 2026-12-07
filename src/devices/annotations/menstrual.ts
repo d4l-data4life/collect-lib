@@ -1,17 +1,13 @@
 import { DEVICE_ANNOTATION, DEVICE_ANNOTATION_ITEM } from './types';
 
-// Platform-neutral menstrual-health encodings. Vendors expose two distinct data
-// species, so there are two annotation types:
+// Shared encoding for computed per-day cycle-state snapshots (`menstrualCycle`). Garmin MCT
+// delivers this today; Oura's announced cycle-phase data fits the same shape (fill absent
+// channels with -1). Mappers translate vendor codes to MENSTRUAL_CYCLE_PHASE (same pattern
+// as the shared sleep-level codes); never store vendor enums verbatim.
 //
-// - `menstrualCycle`: a computed per-day cycle-state snapshot. Garmin MCT delivers
-//   this today; Oura's announced cycle-phase data fits the same shape (fill absent
-//   channels with -1).
-// - `menstrualFlow`: user-logged per-day observations. Apple HealthKit
-//   (HKCategoryTypeIdentifierMenstrualFlow) and Health Connect
-//   (MenstruationFlowRecord / MenstruationPeriodRecord) deliver these.
-//
-// Mappers translate vendor codes to the canonical enums below (same pattern as the
-// shared sleep-level codes); never store vendor enums verbatim.
+// `menstrualCycle` is provider-dependent: Apple Health uses the same type for user-logged
+// flow with its own layout (APPLE_HEALTH_ANNOTATION_ITEM_MENSTRUAL_CYCLE in appleHealth.ts).
+// Decode it per provider, never by type alone.
 
 /** Canonical cycle phase. Garmin `currentPhaseType` / Oura phases map onto this. */
 export const MENSTRUAL_CYCLE_PHASE = {
@@ -21,17 +17,6 @@ export const MENSTRUAL_CYCLE_PHASE = {
   ovulation: 3,
   luteal: 4,
   pregnancy: 5,
-} as const;
-
-/** Canonical flow strength. Apple/Health Connect flow values map onto this. */
-export const MENSTRUAL_FLOW = {
-  unknown: -1,
-  none: 0,
-  unspecified: 1,
-  spotting: 2,
-  light: 3,
-  medium: 4,
-  heavy: 5,
 } as const;
 
 // One snapshot per calendar day describing the cycle state on that day. All
@@ -58,18 +43,3 @@ export const MENSTRUAL_CYCLE_ANNOTATION_ITEM: DEVICE_ANNOTATION_ITEM = {
 };
 
 export const MENSTRUAL_CYCLE_ANNOTATION: DEVICE_ANNOTATION = [MENSTRUAL_CYCLE_ANNOTATION_ITEM];
-
-// One user-logged observation per day. `flow` uses MENSTRUAL_FLOW; `isCycleStart`
-// is 1 on the first day of a period (Apple's HKMetadataKeyMenstrualCycleStart,
-// Health Connect's MenstruationPeriodRecord start), 0 otherwise, -1 unknown.
-export const MENSTRUAL_FLOW_ANNOTATION_ITEM: DEVICE_ANNOTATION_ITEM = {
-  type: 'menstrualFlow',
-  size: 4,
-  channels: 2,
-  channelLabels: ['flow', 'isCycleStart'],
-  format: 'signedInt',
-  littleEndian: true,
-  note: '-1 means not provided; flow per MENSTRUAL_FLOW',
-};
-
-export const MENSTRUAL_FLOW_ANNOTATION: DEVICE_ANNOTATION = [MENSTRUAL_FLOW_ANNOTATION_ITEM];

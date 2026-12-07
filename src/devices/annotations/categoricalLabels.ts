@@ -10,7 +10,7 @@ import {
   GoogleHealthHeartRateZone,
 } from './google-health';
 import { HEALTH_CONNECT_SLEEP_STAGE_MAP, HealthConnectSleepStages } from './healthConnect';
-import { MENSTRUAL_CYCLE_PHASE, MENSTRUAL_FLOW } from './menstrual';
+import { MENSTRUAL_CYCLE_PHASE } from './menstrual';
 
 // CATEGORICAL_LABELS (bottom of this file) is exported to Go as pkg/categoricallabels (see
 // README_GO.md), which data-receiver uses to write labels instead of codes into its CSV export.
@@ -47,13 +47,9 @@ export const ACTIVITY_DETECTION_LABELS: Record<number, ActivityDetectionTypes> =
   3: 'asleep',
 };
 
-// source: menstrual.ts:17 (MENSTRUAL_CYCLE_PHASE)
+// source: menstrual.ts:13 (MENSTRUAL_CYCLE_PHASE)
 export const MENSTRUAL_CYCLE_PHASE_LABELS: Record<number, keyof typeof MENSTRUAL_CYCLE_PHASE> =
   invertLabelMap(MENSTRUAL_CYCLE_PHASE);
-
-// source: menstrual.ts:27 (MENSTRUAL_FLOW)
-export const MENSTRUAL_FLOW_LABELS: Record<number, keyof typeof MENSTRUAL_FLOW> =
-  invertLabelMap(MENSTRUAL_FLOW);
 
 // source: oura.ts:77 (note field)
 export type OuraActivityLevelTypes = 'non_wear' | 'rest' | 'inactive' | 'low' | 'medium' | 'high';
