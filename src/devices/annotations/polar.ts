@@ -1,7 +1,6 @@
 import { DEVICE_SIGNAL_TYPE } from '../types';
-import { DEVICE_ANNOTATION_HEART_RATE } from './base';
+import { DEVICE_ANNOTATION_HEART_RATE, DEVICE_ANNOTATION_ITEM_UNIX_TIMESTAMP_INT64 } from './base';
 import { DEVICE_ANNOTATION, DEVICE_ANNOTATION_ITEM } from './types';
-import { DEVICE_D4L_COMPANION_ANNOTATION_ITEM_TIMESTAMP } from './wearOS3';
 
 // #region ECG
 // The H10 streams ECG over the Polar Measurement Data (PMD) service at 130 Hz, 14 bit.
@@ -19,7 +18,7 @@ export const POLAR_H10_ANNOTATION_ITEM_ECG: DEVICE_ANNOTATION_ITEM = {
 // samples and the phone clock anchors the stream, since the strap clock resets with its battery.
 // Same timestamp item as the Wear OS companion ECG, but the value is the strap's integer µV, not float32.
 export const POLAR_H10_ECG_ANNOTATION: DEVICE_ANNOTATION = [
-  DEVICE_D4L_COMPANION_ANNOTATION_ITEM_TIMESTAMP,
+  DEVICE_ANNOTATION_ITEM_UNIX_TIMESTAMP_INT64,
   POLAR_H10_ANNOTATION_ITEM_ECG,
 ];
 // #endregion

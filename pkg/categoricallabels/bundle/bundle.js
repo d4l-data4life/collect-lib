@@ -61,16 +61,8 @@ var Exports = (() => {
     HealthConnect: { shortName: "Health Connect", fullName: "Android Health Connect" }
   };
 
-  // src/devices/annotations/appleHealth.ts
-  var APPLE_HEALTH_SLEEP_STATE_MAP = {
-    awake: 0,
-    rem: 1,
-    core: 2,
-    deep: 3
-  };
-
-  // src/devices/annotations/fitbit.ts
-  var FITBIT_SLEEP_LEVEL_MAP = {
+  // src/devices/annotations/base.ts
+  var SLEEP_LEVEL_MAP = {
     //stages
     wake: 0,
     rem: 1,
@@ -80,6 +72,14 @@ var Exports = (() => {
     awake: 10,
     restless: 11,
     asleep: 12
+  };
+
+  // src/devices/annotations/appleHealth.ts
+  var APPLE_HEALTH_SLEEP_STATE_MAP = {
+    awake: 0,
+    rem: 1,
+    core: 2,
+    deep: 3
   };
 
   // src/devices/annotations/google-health.ts
@@ -134,7 +134,7 @@ var Exports = (() => {
     });
     return inverted;
   }
-  var SLEEP_LEVEL_LABELS = invertLabelMap(FITBIT_SLEEP_LEVEL_MAP);
+  var SLEEP_LEVEL_LABELS = invertLabelMap(SLEEP_LEVEL_MAP);
   var APPLE_HEALTH_SLEEP_STATE_LABELS = invertLabelMap(
     APPLE_HEALTH_SLEEP_STATE_MAP
   );

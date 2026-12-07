@@ -4,22 +4,13 @@ import {
   DEVICE_ANNOTATION_HRV_RMSSD,
   DEVICE_ANNOTATION_ITEM_DAILY_CALORIES_TOTAL,
   DEVICE_ANNOTATION_ITEM_DAILY_STEPS_TOTAL,
+  DEVICE_ANNOTATION_RESPIRATORY_RATE,
   DEVICE_ANNOTATION_SKIN_TEMPERATURE_DEVIATION,
+  DEVICE_ANNOTATION_SLEEP,
+  DEVICE_ANNOTATION_SPO2,
+  DEVICE_ANNOTATION_STRESS,
 } from './base';
-import { FITBIT_BREATHING_RATE_ANNOTATION, FITBIT_SLEEP_ANNOTATION, FITBIT_SPO2_ANNOTATION } from './fitbit';
 import { DEVICE_ANNOTATION, DEVICE_ANNOTATION_ITEM } from './types';
-
-// #region Stress
-export const OURA_ANNOTATION_ITEM_STRESS: DEVICE_ANNOTATION_ITEM = {
-  type: 'stress',
-  size: 4,
-  format: 'float32',
-  littleEndian: true,
-  unit: 'level',
-};
-
-export const OURA_STRESS_ANNOTATION: DEVICE_ANNOTATION = [OURA_ANNOTATION_ITEM_STRESS];
-// #endregion
 
 // #region Workout (single duration field; full payload kept in FHIR pipeline)
 export const OURA_ANNOTATION_ITEM_WORKOUT: DEVICE_ANNOTATION_ITEM = {
@@ -89,7 +80,7 @@ export const OURA_ANNOTATION_ITEM_BATTERY_LEVEL: DEVICE_ANNOTATION_ITEM = {
 export const OURA_BATTERY_LEVEL_ANNOTATION: DEVICE_ANNOTATION = [OURA_ANNOTATION_ITEM_BATTERY_LEVEL];
 // #endregion
 
-// Overlapping signals re-use Fitbit's buffer encoding so a study can ingest data
+// Overlapping signals re-use the shared buffer encodings (base.ts) so a study can ingest data
 // from Fitbit, Google Health and Oura through the same FHIR pipeline.
 export const OURA_SIGNAL_TYPE_ANNOTATIONS: {
   [key in DEVICE_SIGNAL_TYPE]?: DEVICE_ANNOTATION;
@@ -99,11 +90,11 @@ export const OURA_SIGNAL_TYPE_ANNOTATIONS: {
   dailyStepsTotal: [DEVICE_ANNOTATION_ITEM_DAILY_STEPS_TOTAL],
   heartRate: DEVICE_ANNOTATION_HEART_RATE,
   hrvRmssd: DEVICE_ANNOTATION_HRV_RMSSD,
-  respiratoryRate: FITBIT_BREATHING_RATE_ANNOTATION,
+  respiratoryRate: DEVICE_ANNOTATION_RESPIRATORY_RATE,
   skinTemperatureDeviation: DEVICE_ANNOTATION_SKIN_TEMPERATURE_DEVIATION,
-  sleep: FITBIT_SLEEP_ANNOTATION,
-  spo2: FITBIT_SPO2_ANNOTATION,
-  stress: OURA_STRESS_ANNOTATION,
+  sleep: DEVICE_ANNOTATION_SLEEP,
+  spo2: DEVICE_ANNOTATION_SPO2,
+  stress: DEVICE_ANNOTATION_STRESS,
   workout: OURA_WORKOUT_ANNOTATION,
   tag: OURA_TAG_ANNOTATION,
   cardiovascularAge: OURA_CARDIOVASCULAR_AGE_ANNOTATION,

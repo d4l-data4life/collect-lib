@@ -1,6 +1,6 @@
 import { DEVICE_KEY_TO_NAME } from '../types';
 import { APPLE_HEALTH_SLEEP_STATE_MAP, AppleHealthSleepStates } from './appleHealth';
-import { FITBIT_SLEEP_LEVEL_MAP, FitbitSleepLevelTypes } from './fitbit';
+import { SLEEP_LEVEL_MAP, SleepLevelTypes } from './base';
 import {
   GOOGLE_HEALTH_ACTIVITY_LEVEL_MAP,
   GOOGLE_HEALTH_CARDIO_FITNESS_LEVEL_MAP,
@@ -23,9 +23,8 @@ function invertLabelMap<Label extends string>(map: Record<Label, number>): Recor
   return inverted;
 }
 
-// source: src/devices/annotations/fitbit.ts:100 (FITBIT_SLEEP_LEVEL_MAP)
-export const SLEEP_LEVEL_LABELS: Record<number, FitbitSleepLevelTypes> =
-  invertLabelMap(FITBIT_SLEEP_LEVEL_MAP);
+// source: src/devices/annotations/base.ts:243 (SLEEP_LEVEL_MAP)
+export const SLEEP_LEVEL_LABELS: Record<number, SleepLevelTypes> = invertLabelMap(SLEEP_LEVEL_MAP);
 
 // source: src/devices/annotations/appleHealth.ts:61 (APPLE_HEALTH_SLEEP_STATE_MAP)
 export const APPLE_HEALTH_SLEEP_STATE_LABELS: Record<number, AppleHealthSleepStates> = invertLabelMap(
