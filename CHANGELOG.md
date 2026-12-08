@@ -9,22 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- `ResponseBase` base of `Message` and `Notification` with `criteria` (`RecipientCriteria`) and `relativeSchedule` (`RelativeSchedule`)
-- `CompletionStatus` type and `scheduledAt` on `MessageRecipient` and `NotificationRecipient`
-- `calculateCompletion`, `compileTaskMap`, `TaskEngine` and `getConditionalDates`, moved from the research studio
-- `participantZone` and an optional `zone` for time functions and guard parameters
-- Completion types `SubjectCompletion`, `CompletionStatistics`, `WindowResult` and `TimeZone`
-- `evaluateCriteria`, `getLatestWindow`, `plannedReleaseTime`, `relativeScheduleRange`, `criteriaStatuses`, `findTaskStep`, `createTaskEngine` and `TaskEngine.windowExpiration` for Recipient Criteria and Relative Schedules
-- Go package `pkg/completion` with `EvaluateCriteria`, in participant IANA zones loaded by Go
-- `TaskEngine.latestWindow`, the Latest Window without calculating earlier windows
+- Recipient Criteria and Relative Schedules on `Message` and `Notification`
+- Task completion calculation, moved from the research studio, in the participant's time zone
+- `evaluateCriteria` and helpers for Recipient Criteria and Relative Schedules
+- Go package `pkg/completion` with `EvaluateCriteria`
 - `timeOverwriter` time function
 
 ### Changed
 
-- Go bundles target ES2020 instead of ES2017, about 25% faster in goja
-- `Notification` gains `state` and `scheduledAt`
-- `TaskEngine` ignores results at or after the end of the Task or its step
-- Recording Bundle `timestamp` and Composition `date` carry the device's UTC offset
+- `state` and `scheduledAt` on `Notification`, `scheduledAt` on recipients
+- `TaskEngine` ignores results after the end of the Task or its step
+- Recording timestamps carry the device's UTC offset
+- Go bundles target ES2020, about 25% faster
 
 ### Deprecated
 
