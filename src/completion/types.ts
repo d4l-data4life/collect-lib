@@ -36,6 +36,13 @@ export type WindowResult = {
   status: CompletionStatus;
 };
 
+/** A participant's Latest Window for a Task: its Beginning, Expiration if known, and Completion Status. */
+export type LatestWindow = {
+  beginning: Date;
+  expiration?: Date;
+  status: CompletionStatus;
+};
+
 export type CompletionData = { [inner: string]: { data: WindowResult[]; startDate: Date } };
 export type CompletionMap = { [outer: string]: CompletionData };
 

@@ -6,6 +6,7 @@ const goBundles: Record<string, string> = {
   fhirquestionnaire: 'src/go/fhirquestionnaire.ts',
   guard: 'src/go/guard.ts',
   categoricallabels: 'src/go/categoricalLabels.ts',
+  completion: 'src/go/completion.ts',
 };
 
 // goja has no module system, so each bundle is a self-contained IIFE that exposes its exports

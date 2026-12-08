@@ -1,14 +1,14 @@
 import { addDays } from 'date-fns';
-import { DateTime } from 'luxon';
+import { DateTime, Settings } from 'luxon';
 import {
   FrequencySubset,
   getTimeFuncs as getZonelessTimeFuncs,
   overwriteTime as overwriteZonelessTime,
   TimeFuncs,
 } from '../timefuncs';
-import { CompletionStatus, TaskFrequency } from '../types';
+import { CompletionStatus, FrequencyType, TaskFrequency } from '../types';
 import { TaskEngine as ZonelessTaskEngine } from './task-engine';
-import { ResourceCompletion, WindowResult } from './types';
+import { LatestWindow, ResourceCompletion, WindowResult } from './types';
 
 // Moved from the studio, where it ran in the local zone. Runs in UTC here.
 const ZONE = 'UTC';
@@ -218,5 +218,255 @@ describe('Task-Engine', () => {
         expect(closed.some((w) => w.status === 'pending')).toBe(false);
       });
     });
+  });
+});
+
+describe('TaskEngine in a participant time zone', () => {
+  const defaultZone = Settings.defaultZone;
+  const zone = 'America/New_York';
+  // Local start 10:00; New York switches to daylight saving time on 2021-03-14
+  const frequency: TaskFrequency = { type: 'daily', start: '2021-03-01T10:00:00.000Z' };
+  const enrollmentDate = new Date('2021-03-12T10:00:00.000-05:00');
+  const now = new Date('2021-03-15T12:00:00.000-04:00');
+
+  beforeEach(() => {
+    // Differs from the participant's zone, so the test fails if any step ignores the zone
+    Settings.defaultZone = 'Europe/Berlin';
+  });
+
+  afterEach(() => {
+    Settings.defaultZone = defaultZone;
+  });
+
+  it('keeps the local window start across a DST change', () => {
+    const result = new ZonelessTaskEngine(
+      frequency,
+      [{ id: 'r1', time: '2021-03-14T14:30:00.000Z', skipped: false }],
+      enrollmentDate,
+      enrollmentDate,
+      undefined,
+      now,
+      zone
+    ).process();
+
+    expect(result).toEqual([
+      { id: '', window: '2021-03-12T10:00:00.000-05:00', time: '', status: 'missed' },
+      { id: '', window: '2021-03-13T10:00:00.000-05:00', time: '', status: 'missed' },
+      {
+        id: 'r1',
+        window: '2021-03-14T10:00:00.000-04:00',
+        time: '2021-03-14T14:30:00.000Z',
+        status: 'completed',
+      },
+      { id: '', window: '2021-03-15T10:00:00.000-04:00', time: '', status: 'pending' },
+    ]);
+  });
+
+  it('assigns a result to the window of its local day', () => {
+    // 03:00 UTC on the 13th is 22:00 on the 12th in New York
+    const time = '2021-03-13T03:00:00.000Z';
+    const result = new ZonelessTaskEngine(
+      frequency,
+      [{ id: 'r1', time, skipped: false }],
+      enrollmentDate,
+      enrollmentDate,
+      undefined,
+      now,
+      zone
+    ).process();
+
+    expect(result.map((w) => [w.window, w.status])).toEqual([
+      ['2021-03-12T10:00:00.000-05:00', 'completed'],
+      ['2021-03-13T10:00:00.000-05:00', 'missed'],
+      ['2021-03-14T10:00:00.000-04:00', 'missed'],
+      ['2021-03-15T10:00:00.000-04:00', 'pending'],
+    ]);
+  });
+
+  it('opens a single task at the local start in the zone', () => {
+    const single: TaskFrequency = { type: 'single', start: '2021-03-01T10:00:00.000Z' };
+    const start = new Date('2021-03-14T00:30:00.000-05:00');
+
+    const before = new ZonelessTaskEngine(
+      single,
+      [],
+      start,
+      start,
+      undefined,
+      new Date('2021-03-14T09:59:00.000-04:00'),
+      zone
+    ).process();
+    expect(before).toEqual([]);
+
+    const after = new ZonelessTaskEngine(
+      single,
+      [],
+      start,
+      start,
+      undefined,
+      new Date('2021-03-14T10:00:00.000-04:00'),
+      zone
+    ).process();
+    expect(after).toEqual([{ id: '', window: '2021-03-14T10:00:00.000-04:00', time: '', status: 'pending' }]);
+  });
+
+  it('does not reorder the given results', () => {
+    const taskResults = [
+      { id: 'b', time: '2021-03-14T14:30:00.000Z', skipped: false },
+      { id: 'a', time: '2021-03-13T14:30:00.000Z', skipped: false },
+    ];
+    new ZonelessTaskEngine(
+      frequency,
+      taskResults,
+      enrollmentDate,
+      enrollmentDate,
+      undefined,
+      now,
+      zone
+    ).process();
+    expect(taskResults.map((r) => r.id)).toEqual(['b', 'a']);
+  });
+});
+
+// latestWindow() must give exactly the window process() gives with the latest Beginning not after now,
+// with the Expiration windowExpiration() gives for it.
+// process() is the reference: it calculates every window, latestWindow() only the ones it needs.
+const referenceLatestWindow = (engine: ZonelessTaskEngine): LatestWindow | undefined => {
+  // Before the start a recurring Task has no Latest Window
+  const recurring = engine.frequency.type !== 'single' && engine.frequency.type !== 'onDemand';
+  if (recurring && engine.now < startTime(engine)) {
+    return undefined;
+  }
+  const latest = engine
+    .process()
+    .filter((result) => new Date(result.window).getTime() <= engine.now.getTime())
+    .reduce<WindowResult | undefined>(
+      (a, b) => (!a || new Date(b.window).getTime() > new Date(a.window).getTime() ? b : a),
+      undefined
+    );
+  if (!latest) {
+    return undefined;
+  }
+  const beginning = new Date(latest.window);
+  const expiration = engine.windowExpiration(beginning);
+  return { beginning, ...(expiration && { expiration }), status: latest.status };
+};
+
+// When windows start for the participant: the later of enrollment and the effective start
+const startTime = (engine: ZonelessTaskEngine): Date =>
+  engine.enrollmentDate > engine.effectiveStartDate ? engine.enrollmentDate : engine.effectiveStartDate;
+
+// Deterministic pseudo-random numbers, so a failure can be reproduced from its seed
+const random = (seed: number) => {
+  let state = seed;
+  return () => {
+    state = (state * 1103515245 + 12345) % 2147483648;
+    return state / 2147483648;
+  };
+};
+
+const DAY = 24 * 3600 * 1000;
+const base = Date.UTC(2026, 0, 1);
+
+const scenario = (seed: number) => {
+  const next = random(seed);
+  const pick = <T>(values: T[]): T => values[Math.floor(next() * values.length)];
+  const at = (fromDay: number, toDay: number) =>
+    new Date(base + (fromDay + next() * (toDay - fromDay)) * DAY);
+  const type = pick<FrequencyType>(['daily', 'daily', 'weekly', 'monthly', 'single', 'onDemand']);
+  const hour = pick(['00', '07', '09', '23']);
+  const frequency: TaskFrequency = {
+    type,
+    start: `2026-01-0${pick([1, 3, 5])}T${hour}:${pick(['00', '30'])}:00.000Z`,
+    ...(next() < 0.4 && { factor: pick([2, 3]) }),
+    ...(next() < 0.3 && { skipFirst: true }),
+    ...(next() < 0.3 && { availabilityDuration: pick(['PT2H', 'PT20H', 'P1D', 'P3D']) }),
+    ...(next() < 0.2 && { end: `2026-0${pick([3, 4, 6])}-15T12:00:00.000Z` }),
+  };
+  const enrollment = at(0, 60);
+  const startDate = next() < 0.8 ? new Date(enrollment.getTime() + next() * 10 * DAY) : enrollment;
+  const endDate = next() < 0.3 ? at(30, 200) : undefined;
+  const now = at(-5, 300);
+  const zone = pick(['UTC', 'Europe/Berlin', 'America/New_York', 'UTC+5:30']);
+  // Results from the participant's start on; earlier ones only exist in generated data
+  const start = startTime(new ZonelessTaskEngine(frequency, [], enrollment, startDate, endDate, now, zone));
+  const results: ResourceCompletion[] = Array.from({ length: Math.floor(next() * 12) }, (_, index) => ({
+    id: `r${index}`,
+    time: new Date(start.getTime() + next() * 330 * DAY).toISOString(),
+    skipped: next() < 0.3,
+  }));
+  return new ZonelessTaskEngine(frequency, results, enrollment, startDate, endDate, now, zone);
+};
+
+describe('TaskEngine.latestWindow', () => {
+  it.each(Array.from({ length: 500 }, (_, seed) => seed + 1))(
+    'agrees with process() for generated scenario %i',
+    (seed) => {
+      const engine = scenario(seed);
+      expect(engine.latestWindow()).toEqual(referenceLatestWindow(engine));
+    }
+  );
+
+  it('ignores results at or after the end', () => {
+    const frequency: TaskFrequency = { type: 'daily', start: '2026-01-01T09:00:00.000Z' };
+    const enrollment = new Date('2026-03-01T12:00:00.000Z');
+    const results = [
+      { id: 'late', time: '2026-03-10T13:00:00.000Z', skipped: false },
+      { id: 'after', time: '2026-03-12T10:00:00.000Z', skipped: false },
+    ];
+    const engine = new ZonelessTaskEngine(
+      frequency,
+      results,
+      enrollment,
+      enrollment,
+      new Date('2026-03-10T12:00:00.000Z'),
+      new Date('2026-03-15T12:00:00.000Z'),
+      'UTC'
+    );
+    expect(engine.process().filter((window) => window.status === 'completed')).toEqual([]);
+    expect(engine.latestWindow()).toEqual({
+      beginning: new Date('2026-03-10T09:00:00.000Z'),
+      expiration: new Date('2026-03-10T12:00:00.000Z'),
+      status: 'missed',
+    });
+  });
+
+  it('has no Latest Window before the start, also with results from generated data', () => {
+    const frequency: TaskFrequency = { type: 'daily', start: '2026-01-01T09:00:00.000Z' };
+    const enrollment = new Date('2026-03-10T12:00:00.000Z');
+    const results = [{ id: 'generated', time: '2026-03-09T10:00:00.000Z', skipped: false }];
+    const engine = new ZonelessTaskEngine(
+      frequency,
+      results,
+      enrollment,
+      enrollment,
+      undefined,
+      new Date('2026-03-09T12:00:00.000Z'),
+      'UTC'
+    );
+    expect(engine.process().map((window) => window.status)).toEqual(['completed']);
+    expect(engine.latestWindow()).toBeUndefined();
+  });
+
+  it('calculates few windows for a participant enrolled long ago', () => {
+    const frequency: TaskFrequency = { type: 'daily', start: '2026-01-01T09:00:00.000Z' };
+    const enrollment = new Date('2026-01-01T12:00:00.000Z');
+    const results = [{ id: 'r1', time: '2026-03-10T10:00:00.000Z', skipped: false }];
+    const engine = new ZonelessTaskEngine(
+      frequency,
+      results,
+      enrollment,
+      enrollment,
+      undefined,
+      new Date('2026-12-31T12:00:00.000Z'),
+      'Europe/Berlin'
+    );
+    const process = jest.spyOn(engine, 'process');
+    expect(engine.latestWindow()).toEqual({
+      beginning: new Date('2026-12-31T09:00:00.000+01:00'),
+      expiration: new Date('2027-01-01T00:00:00.000+01:00'),
+      status: 'pending',
+    });
+    expect(process).not.toHaveBeenCalled();
   });
 });

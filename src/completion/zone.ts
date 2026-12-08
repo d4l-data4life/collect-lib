@@ -1,14 +1,16 @@
-import { FixedOffsetZone, IANAZone, Zone } from 'luxon';
+import { FixedOffsetZone, Zone } from 'luxon';
+import { resolveIANAZone } from './iana-zone';
 import { SubjectCompletion } from './types';
 
 /**
  * The zone a participant's Task Windows are calculated in: their IANA time zone if valid,
  * else their fixed UTC offset, else UTC.
- * Without `Intl` (e.g. in goja) no IANA zone is valid, so the offset is used.
+ * Without `Intl` no IANA zone is valid, so the offset is used; the Go export resolves IANA zones in Go instead.
  */
 export const participantZone = (subject: Pick<SubjectCompletion, 'timeZone' | 'utcOffset'>): Zone => {
-  if (subject.timeZone && IANAZone.isValidZone(subject.timeZone)) {
-    return IANAZone.create(subject.timeZone);
+  const ianaZone = subject.timeZone ? resolveIANAZone(subject.timeZone) : undefined;
+  if (ianaZone) {
+    return ianaZone;
   }
   const offsetMinutes = parseUTCOffset(subject.utcOffset);
   if (offsetMinutes !== undefined) {

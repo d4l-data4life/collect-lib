@@ -1,0 +1,34 @@
+// The fixture shared by pkg/completion/completion_test.go, completion.test.ts and completion.luxon.test.ts.
+// Participants carry their own zone, so the results don't depend on the machine's time zone.
+import { readFileSync } from 'fs';
+import { join } from 'path';
+import { CompletionStatistics, CompletionTask } from '../completion';
+import { ProgramStep, RecipientCriteria, RelativeSchedule } from '../types';
+
+type CriteriaCase = {
+  name: string;
+  criteria: RecipientCriteria;
+  relativeSchedule?: RelativeSchedule;
+  now: string;
+  expected: unknown;
+};
+
+export const fixture: {
+  tasks: { [taskType: string]: { [name: string]: CompletionTask } };
+  steps: ProgramStep[];
+  statistics: CompletionStatistics;
+  cases: CriteriaCase[];
+} = JSON.parse(readFileSync(join(__dirname, 'fixtures/criteria.json'), 'utf8'));
+
+/** The input of a case, with `now` as ISO string as Go sends it. */
+export const caseInput = ({ criteria, relativeSchedule, now }: CriteriaCase) => ({
+  statistics: fixture.statistics,
+  criteria,
+  relativeSchedule,
+  tasks: fixture.tasks[criteria.taskType],
+  steps: fixture.steps,
+  now,
+});
+
+/** What crosses the boundary to Go: dates become ISO strings. */
+export const asJSON = (value: unknown) => JSON.parse(JSON.stringify(value));

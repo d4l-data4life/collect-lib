@@ -15,10 +15,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `participantZone` and an optional `zone` for time functions and guard parameters
 - Completion types `SubjectCompletion`, `CompletionStatistics`, `WindowResult` and `TimeZone`
 - `evaluateCriteria`, `getLatestWindow`, `plannedReleaseTime`, `relativeScheduleRange`, `criteriaStatuses`, `findTaskStep`, `createTaskEngine` and `TaskEngine.windowExpiration` for Recipient Criteria and Relative Schedules
+- Go package `pkg/completion` with `EvaluateCriteria`, in participant IANA zones loaded by Go
+- `TaskEngine.latestWindow`, the Latest Window without calculating earlier windows
+- `timeOverwriter` time function
 
 ### Changed
 
 - `Notification` gains `state` and `scheduledAt`
+- `TaskEngine` ignores results at or after the end of the Task or its step
 - Recording Bundle `timestamp` and Composition `date` carry the device's UTC offset
 
 ### Deprecated

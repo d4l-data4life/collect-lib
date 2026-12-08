@@ -1,6 +1,6 @@
 import { DateTime, DateTimeUnit } from 'luxon';
 import { FrequencySubset, TimeWindow, TimeZone } from './types';
-import { dayFormat, overwriteTime } from './utils';
+import { dayFormat, overwriteTime, timeOverwriter } from './utils';
 
 /**
  * Returns the timeFuncs for the given parameters.
@@ -40,6 +40,8 @@ export abstract class TimeFuncs {
   public factor: number = 1;
   public start?: string;
   public zone?: TimeZone;
+  // Sets the time of day of `start`; undefined without a start
+  private readonly setStartTime: (date: Date) => Date | undefined;
 
   constructor(parameters?: { factor?: number; start?: string }, zone?: TimeZone) {
     this.zone = zone;
@@ -51,6 +53,14 @@ export abstract class TimeFuncs {
         this.start = parameters.start;
       }
     }
+    const { start } = this;
+    // With a zone the start time is parsed once, as windows are calculated many times.
+    // Without one it is applied per call, in luxon's default zone at that time like everything else here.
+    this.setStartTime = !start
+      ? () => undefined
+      : zone !== undefined
+        ? timeOverwriter(start, zone)
+        : (date) => overwriteTime(date, start);
   }
 
   protected toLuxon(date: Date): DateTime {
@@ -78,9 +88,7 @@ export abstract class TimeFuncs {
 
   private startOfUnit(date: Date): Date {
     let luxonDate = this.toLuxon(date);
-    return (
-      overwriteTime(luxonDate.startOf(this.unit).toJSDate(), this.start, this.zone) ?? luxonDate.toJSDate()
-    );
+    return this.setStartTime(luxonDate.startOf(this.unit).toJSDate()) ?? luxonDate.toJSDate();
   }
 
   private endOfUnit(date: Date): Date {

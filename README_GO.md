@@ -31,6 +31,7 @@ Tags from before the move to d4l-data4life declare the old module path and don't
 | `pkg/fhirquestionnaire` | `generateFHIRQuestionnaire`, `parseFHIRQuestionnaire` (`src/fhir/questionnaire`) | `Generate(*Questionnaire, Options)`, `Parse(map[string]fhir5.Questionnaire)` |
 | `pkg/guard`             | `generateStepGuard` (`src/helper/guard.ts`)                                      | `FulfillmentDate(StepCondition, Params)`                                     |
 | `pkg/categoricallabels` | `CATEGORICAL_LABELS` (`src/devices/annotations/categoricalLabels.ts`)            | `Label(deviceName, annotationType, column, code)`                            |
+| `pkg/completion`        | `evaluateCriteria` (`src/completion/criteria.ts`)                                | `EvaluateCriteria(CriteriaInput)`                                            |
 
 ### pkg/fhirquestionnaire
 
@@ -103,6 +104,36 @@ when, err := guard.FulfillmentDate(cond, guard.Params{
   time zone (see [Limits](#limits)).
 - **Speed:** under 1 ms per call.
 
+### pkg/completion
+
+Evaluates Recipient Criteria the same way the studio does: per participant their Latest Window of a Task (Beginning, Expiration, Completion Status), whether it has the criteria's status, and for a match with a Relative Schedule the planned release time.
+
+```go
+import "github.com/d4l-data4life/collect-lib/pkg/completion"
+
+results, err := completion.EvaluateCriteria(completion.CriteriaInput{
+	Statistics:       statistics, // data-receiver completion statistics plus notificationTimes, by subject ID
+	Criteria:         completion.Criteria{TaskType: completion.TaskTypeQuestionnaire, TaskName: "q3", Status: completion.StatusPending},
+	RelativeSchedule: &completion.RelativeSchedule{Amount: 1, Unit: completion.UnitDays, Anchor: completion.AnchorExpiration},
+	Tasks:            questionnaires, // the Tasks of the criteria's Task type, by name
+	Steps:            steps,          // the program's steps, all phases
+	Now:              time.Now(),
+})
+// results["subject-id"].Matches, .LatestWindow, .PlannedReleaseTime
+```
+
+- **Input:** `Task`, `ProgramStep` and `SubjectCompletion` hold only the fields the calculation needs, so the survey, routine and program payloads and data-receiver's statistics can be decoded into them.
+  Step conditions are `guard.StepCondition`.
+- **Time zones:** windows are calculated in each participant's zone, as in the studio, not in the service's.
+  luxon has no IANA zones without `Intl`, so the bundle takes their offsets from Go's `time.LoadLocation` through a Go function defined with `jsbundle.WithGlobal`.
+  Time zone data is embedded (`time/tzdata`), so zones load in images without it.
+  A zone Go cannot load falls back to the participant's UTC offset, which drifts by an hour across DST changes.
+- **Errors:** input the TS code can't process (e.g. an `and` condition without `items`) returns `ErrInvalidInput`.
+  A missing Task or step is not an error: nobody matches.
+- **Speed:** about 4 ms per participant on an Apple M-series laptop (under 2 s for 500), however long they have been in the study.
+  Call it once per item and release run, not per participant.
+- **Concurrency:** safe to call from many goroutines.
+
 ### pkg/categoricallabels
 
 Turns the codes collect-lib writes for categorical values (sleep stages, activity levels,
@@ -154,6 +185,7 @@ src/…/*.ts ──yarn build (tsup)──▶ pkg/<package>/bundle/bundle.js ─
    and the Go package decodes them with `encoding/json` or `protojson`. Passing Go values to
    goja directly is avoided: goja would wrap them through reflection, with Go field names and
    wrapper objects instead of plain JS objects.
+   The exception are Go functions the bundle calls back, defined with `jsbundle.WithGlobal`: they take and return only numbers, strings and null.
 5. **Errors.** An error thrown by the JS function comes back wrapped in `jsbundle.ErrThrown`.
    Packages translate it into their own input-error sentinel, e.g.
    `fhirquestionnaire.ErrInvalidQuestionnaire`. Every other error is a bug.
@@ -229,6 +261,7 @@ data:
 4. **Concurrency.** Call the function from several goroutines, and run the tests with `-race`.
 5. **Time zones,** if dates are involved. Keep fixture dates away from DST changes so the
    fixture passes in every time zone. Pin time-zone behaviour in a separate Go test.
+   Dates calculated in a zone given with the input, like a participant's in `pkg/completion`, don't depend on the machine's zone, so their fixture should cross DST changes.
 
 ## Maintenance
 
@@ -256,6 +289,7 @@ committed is still part of the downloaded module (about 4 MB), but Go only compi
 - **Time zone:** JS `Date` in goja uses the Go process's local time zone (`TZ`). Offsets in
   days or months therefore follow the server's zone, while in Phoenix they follow the user's.
   Across a DST change, `P1D` can be 23 or 25 hours in one and 24 in the other.
+  `pkg/completion` is the exception: it calculates in each participant's zone, with IANA zones from Go.
 - **Speed:** goja interprets JavaScript, so expect it to be roughly 10–20× slower than Node.
   That's milliseconds for questionnaire-sized input, but it doesn't fit hot loops over large
   data.

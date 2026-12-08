@@ -2,7 +2,7 @@ import { DateTime, Duration } from 'luxon';
 import { TimeZone } from '../timefuncs';
 import { CompletionStatus, ProgramStep, RecipientCriteria, RelativeSchedule, TaskFrequency } from '../types';
 import { CompletionTask, createTaskEngine, findTaskStep } from './completion';
-import { CompletionStatistics, SubjectCompletion, TaskType } from './types';
+import { CompletionStatistics, LatestWindow, SubjectCompletion, TaskType } from './types';
 import { participantZone } from './zone';
 
 /**
@@ -11,13 +11,6 @@ import { participantZone } from './zone';
  */
 export const criteriaStatuses = (frequency: TaskFrequency): CompletionStatus[] =>
   frequency.type === 'onDemand' ? [] : ['completed', 'skipped', 'pending', 'missed'];
-
-/** A participant's Latest Window for a Task: its Beginning, Expiration if known, and Completion Status. */
-export type LatestWindow = {
-  beginning: Date;
-  expiration?: Date;
-  status: CompletionStatus;
-};
 
 export type LatestWindowInput = {
   subject: SubjectCompletion;
@@ -39,19 +32,7 @@ export const getLatestWindow = ({
   now = new Date(),
 }: LatestWindowInput): LatestWindow | undefined => {
   const { engine } = createTaskEngine(subject, taskType, task, step, now) ?? {};
-  if (!engine) {
-    return undefined;
-  }
-  const windows = engine
-    .process()
-    .map((result) => ({ ...result, beginning: new Date(result.window) }))
-    .filter(({ beginning }) => beginning.getTime() <= now.getTime());
-  if (windows.length === 0) {
-    return undefined;
-  }
-  const latest = windows.reduce((a, b) => (b.beginning.getTime() > a.beginning.getTime() ? b : a));
-  const expiration = engine.windowExpiration(latest.beginning);
-  return { beginning: latest.beginning, ...(expiration && { expiration }), status: latest.status };
+  return engine?.latestWindow();
 };
 
 /**

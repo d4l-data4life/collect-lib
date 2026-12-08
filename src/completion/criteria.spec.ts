@@ -4,11 +4,10 @@ import {
   criteriaStatuses,
   evaluateCriteria,
   getLatestWindow,
-  LatestWindow,
   plannedReleaseTime,
   relativeScheduleRange,
 } from './criteria';
-import { SubjectCompletion } from './types';
+import { LatestWindow, SubjectCompletion } from './types';
 
 const subject = (extra: Partial<SubjectCompletion> = {}): SubjectCompletion => ({
   subjectID: 's1',

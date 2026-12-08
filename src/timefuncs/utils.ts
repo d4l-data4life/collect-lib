@@ -48,18 +48,23 @@ export const overwriteTime = (
   if (!date || !timeComponent) {
     return undefined;
   }
-  const baseDate = timezonelessDate(timeComponent, zone);
-  if (!baseDate) {
-    return undefined;
-  }
-  const baseLuxon = DateTime.fromJSDate(baseDate, { zone });
-  const startLuxon = DateTime.fromJSDate(date, { zone });
-  const mergedLuxon = baseLuxon.set({
-    year: startLuxon.get('year'),
-    month: startLuxon.get('month'),
-    day: startLuxon.get('day'),
-  });
-  return mergedLuxon.toJSDate();
+  return timeOverwriter(timeComponent, zone)(date);
+};
+
+/**
+ * `overwriteTime` with a fixed time component, parsed once for many dates
+ * @param timeComponent ISO 8601 timestamp string to take the time from
+ * @param zone zone of the local date and time, luxon's default zone if undefined
+ * @returns a function that sets the time of a date to the time of `timeComponent`
+ */
+export const timeOverwriter = (timeComponent: string, zone?: TimeZone): ((date: Date) => Date) => {
+  const baseLuxon = DateTime.fromJSDate(timezonelessDate(timeComponent, zone), { zone });
+  return (date) => {
+    const startLuxon = DateTime.fromJSDate(date, { zone });
+    return baseLuxon
+      .set({ year: startLuxon.get('year'), month: startLuxon.get('month'), day: startLuxon.get('day') })
+      .toJSDate();
+  };
 };
 
 /**
@@ -70,11 +75,7 @@ export const overwriteTime = (
  * @returns timestamp without timezone information
  */
 export const timezonelessDate = (input: string, zone?: TimeZone): Date => {
-  const test = DateTime.fromISO(input, { zone });
   const timezoneIndex = input.search(/[+-]\d{2}:\d{2}|Z$/);
-  if (timezoneIndex > 0) {
-    const withoutTimezone = input.substring(0, timezoneIndex);
-    return DateTime.fromISO(withoutTimezone, { zone }).toJSDate();
-  }
-  return test.toJSDate();
+  const withoutTimezone = timezoneIndex > 0 ? input.substring(0, timezoneIndex) : input;
+  return DateTime.fromISO(withoutTimezone, { zone }).toJSDate();
 };
