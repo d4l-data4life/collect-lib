@@ -2,38 +2,9 @@
 "use strict";
 var Exports = (() => {
   var __defProp = Object.defineProperty;
-  var __defProps = Object.defineProperties;
   var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
-  var __getOwnPropDescs = Object.getOwnPropertyDescriptors;
   var __getOwnPropNames = Object.getOwnPropertyNames;
-  var __getOwnPropSymbols = Object.getOwnPropertySymbols;
   var __hasOwnProp = Object.prototype.hasOwnProperty;
-  var __propIsEnum = Object.prototype.propertyIsEnumerable;
-  var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
-  var __spreadValues = (a, b) => {
-    for (var prop in b || (b = {}))
-      if (__hasOwnProp.call(b, prop))
-        __defNormalProp(a, prop, b[prop]);
-    if (__getOwnPropSymbols)
-      for (var prop of __getOwnPropSymbols(b)) {
-        if (__propIsEnum.call(b, prop))
-          __defNormalProp(a, prop, b[prop]);
-      }
-    return a;
-  };
-  var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
-  var __objRest = (source, exclude) => {
-    var target = {};
-    for (var prop in source)
-      if (__hasOwnProp.call(source, prop) && exclude.indexOf(prop) < 0)
-        target[prop] = source[prop];
-    if (source != null && __getOwnPropSymbols)
-      for (var prop of __getOwnPropSymbols(source)) {
-        if (exclude.indexOf(prop) < 0 && __propIsEnum.call(source, prop))
-          target[prop] = source[prop];
-      }
-    return target;
-  };
   var __export = (target, all) => {
     for (var name in all)
       __defProp(target, name, { get: all[name], enumerable: true });
@@ -605,7 +576,7 @@ var Exports = (() => {
   }
   var intlRelCache = /* @__PURE__ */ new Map();
   function getCachedRTF(locString, opts = {}) {
-    const _a = opts, { base } = _a, cacheKeyOpts = __objRest(_a, ["base"]);
+    const { base, ...cacheKeyOpts } = opts;
     const key = JSON.stringify([locString, cacheKeyOpts]);
     let inf = intlRelCache.get(key);
     if (inf === void 0) {
@@ -639,7 +610,7 @@ var Exports = (() => {
       const locale = new Intl.Locale(locString);
       data = "getWeekInfo" in locale ? locale.getWeekInfo() : locale.weekInfo;
       if (!("minimalDays" in data)) {
-        data = __spreadValues(__spreadValues({}, fallbackWeekSettings), data);
+        data = { ...fallbackWeekSettings, ...data };
       }
       weekInfoCache.set(locString, data);
     }
@@ -721,9 +692,9 @@ var Exports = (() => {
     constructor(intl, forceSimple, opts) {
       this.padTo = opts.padTo || 0;
       this.floor = opts.floor || false;
-      const _a = opts, { padTo, floor } = _a, otherOpts = __objRest(_a, ["padTo", "floor"]);
+      const { padTo, floor, ...otherOpts } = opts;
       if (!forceSimple || Object.keys(otherOpts).length > 0) {
-        const intlOpts = __spreadValues({ useGrouping: false }, opts);
+        const intlOpts = { useGrouping: false, ...opts };
         if (opts.padTo > 0) intlOpts.minimumIntegerDigits = opts.padTo;
         this.inf = getCachedINF(intl, intlOpts);
       }
@@ -766,7 +737,7 @@ var Exports = (() => {
         this.dt = dt.setZone("UTC").plus({ minutes: dt.offset });
         this.originalZone = dt.zone;
       }
-      const intlOpts = __spreadValues({}, this.opts);
+      const intlOpts = { ...this.opts };
       intlOpts.timeZone = intlOpts.timeZone || z;
       this.dtf = getCachedDTF(intl, intlOpts);
     }
@@ -785,9 +756,10 @@ var Exports = (() => {
               locale: this.dt.locale,
               format: this.opts.timeZoneName
             });
-            return __spreadProps(__spreadValues({}, part), {
+            return {
+              ...part,
               value: offsetName
-            });
+            };
           } else {
             return part;
           }
@@ -801,7 +773,7 @@ var Exports = (() => {
   };
   var PolyRelFormatter = class {
     constructor(intl, isEnglish, opts) {
-      this.opts = __spreadValues({ style: "long" }, opts);
+      this.opts = { style: "long", ...opts };
       if (!isEnglish && hasRelative()) {
         this.rtf = getCachedRTF(intl, opts);
       }
@@ -894,10 +866,10 @@ var Exports = (() => {
       }
     }
     redefaultToEN(alts = {}) {
-      return this.clone(__spreadProps(__spreadValues({}, alts), { defaultToEN: true }));
+      return this.clone({ ...alts, defaultToEN: true });
     }
     redefaultToSystem(alts = {}) {
-      return this.clone(__spreadProps(__spreadValues({}, alts), { defaultToEN: false }));
+      return this.clone({ ...alts, defaultToEN: false });
     }
     months(length, format = false) {
       return listStuff(this, length, months, () => {
@@ -1480,7 +1452,7 @@ var Exports = (() => {
     } else {
       weekYear = year;
     }
-    return __spreadValues({ weekYear, weekNumber, weekday }, timeObject(gregObj));
+    return { weekYear, weekNumber, weekday, ...timeObject(gregObj) };
   }
   function weekToGregorian(weekData, minDaysInFirstWeek = 4, startOfWeek = 1) {
     const { weekYear, weekNumber, weekday } = weekData, weekdayOfJan4 = isoWeekdayToLocal(dayOfWeek(weekYear, 1, minDaysInFirstWeek), startOfWeek), yearInDays = daysInYear(weekYear);
@@ -1495,17 +1467,17 @@ var Exports = (() => {
       year = weekYear;
     }
     const { month, day } = uncomputeOrdinal(year, ordinal);
-    return __spreadValues({ year, month, day }, timeObject(weekData));
+    return { year, month, day, ...timeObject(weekData) };
   }
   function gregorianToOrdinal(gregData) {
     const { year, month, day } = gregData;
     const ordinal = computeOrdinal(year, month, day);
-    return __spreadValues({ year, ordinal }, timeObject(gregData));
+    return { year, ordinal, ...timeObject(gregData) };
   }
   function ordinalToGregorian(ordinalData) {
     const { year, ordinal } = ordinalData;
     const { month, day } = uncomputeOrdinal(year, ordinal);
-    return __spreadValues({ year, month, day }, timeObject(ordinalData));
+    return { year, month, day, ...timeObject(ordinalData) };
   }
   function usesLocalWeekValues(obj, loc) {
     const hasLocaleWeekData = !isUndefined(obj.localWeekday) || !isUndefined(obj.localWeekNumber) || !isUndefined(obj.localWeekYear);
@@ -1760,7 +1732,7 @@ var Exports = (() => {
     if (timeZone) {
       intlOpts.timeZone = timeZone;
     }
-    const modified = __spreadValues({ timeZoneName: offsetFormat }, intlOpts);
+    const modified = { timeZoneName: offsetFormat, ...intlOpts };
     const parsed = new Intl.DateTimeFormat(locale, modified).formatToParts(date).find((m) => m.type.toLowerCase() === "timezonename");
     return parsed ? parsed.value : null;
   }
@@ -2015,11 +1987,11 @@ var Exports = (() => {
       if (this.systemLoc === null) {
         this.systemLoc = this.loc.redefaultToSystem();
       }
-      const df = this.systemLoc.dtFormatter(dt, __spreadValues(__spreadValues({}, this.opts), opts));
+      const df = this.systemLoc.dtFormatter(dt, { ...this.opts, ...opts });
       return df.format();
     }
     dtFormatter(dt, opts = {}) {
-      return this.loc.dtFormatter(dt, __spreadValues(__spreadValues({}, this.opts), opts));
+      return this.loc.dtFormatter(dt, { ...this.opts, ...opts });
     }
     formatDateTime(dt, opts) {
       return this.dtFormatter(dt, opts).format();
@@ -2038,7 +2010,7 @@ var Exports = (() => {
       if (this.opts.forceSimple) {
         return padStart(n2, p);
       }
-      const opts = __spreadValues({}, this.opts);
+      const opts = { ...this.opts };
       if (p > 0) {
         opts.padTo = p;
       }
@@ -2270,7 +2242,7 @@ var Exports = (() => {
     return (m) => extractors.reduce(
       ([mergedVals, mergedZone, cursor], ex) => {
         const [val, zone, next] = ex(m, cursor);
-        return [__spreadValues(__spreadValues({}, mergedVals), val), zone || mergedZone, next];
+        return [{ ...mergedVals, ...val }, zone || mergedZone, next];
       },
       [{}, null, 1]
     ).slice(0, 2);
@@ -2515,7 +2487,7 @@ var Exports = (() => {
     minutes: { seconds: 60, milliseconds: 60 * 1e3 },
     seconds: { milliseconds: 1e3 }
   };
-  var casualMatrix = __spreadValues({
+  var casualMatrix = {
     years: {
       quarters: 4,
       months: 12,
@@ -2542,11 +2514,12 @@ var Exports = (() => {
       minutes: 30 * 24 * 60,
       seconds: 30 * 24 * 60 * 60,
       milliseconds: 30 * 24 * 60 * 60 * 1e3
-    }
-  }, lowOrderMatrix);
+    },
+    ...lowOrderMatrix
+  };
   var daysInYearAccurate = 146097 / 400;
   var daysInMonthAccurate = 146097 / 4800;
-  var accurateMatrix = __spreadValues({
+  var accurateMatrix = {
     years: {
       quarters: 4,
       months: 12,
@@ -2573,8 +2546,9 @@ var Exports = (() => {
       minutes: daysInMonthAccurate * 24 * 60,
       seconds: daysInMonthAccurate * 24 * 60 * 60,
       milliseconds: daysInMonthAccurate * 24 * 60 * 60 * 1e3
-    }
-  }, lowOrderMatrix);
+    },
+    ...lowOrderMatrix
+  };
   var orderedUnits = [
     "years",
     "quarters",
@@ -2589,7 +2563,7 @@ var Exports = (() => {
   var reverseUnits = orderedUnits.slice(0).reverse();
   function clone(dur, alts, clear = false) {
     const conf = {
-      values: clear ? alts.values : __spreadValues(__spreadValues({}, dur.values), alts.values || {}),
+      values: clear ? alts.values : { ...dur.values, ...alts.values || {} },
       loc: dur.loc.clone(alts.loc),
       conversionAccuracy: alts.conversionAccuracy || dur.conversionAccuracy,
       matrix: alts.matrix || dur.matrix
@@ -2597,8 +2571,7 @@ var Exports = (() => {
     return new Duration(conf);
   }
   function durationToMillis(matrix, vals) {
-    var _a;
-    let sum = (_a = vals.milliseconds) != null ? _a : 0;
+    let sum = vals.milliseconds ?? 0;
     for (const unit of reverseUnits.slice(1)) {
       if (vals[unit]) {
         sum += vals[unit] * matrix[unit]["milliseconds"];
@@ -2869,9 +2842,10 @@ var Exports = (() => {
      * @return {string}
      */
     toFormat(fmt, opts = {}) {
-      const fmtOpts = __spreadProps(__spreadValues({}, opts), {
+      const fmtOpts = {
+        ...opts,
         floor: opts.round !== false && opts.floor !== false
-      });
+      };
       return this.isValid ? Formatter.create(this.loc, fmtOpts).formatDurationFromString(this, fmt) : INVALID;
     }
     /**
@@ -2898,9 +2872,9 @@ var Exports = (() => {
         if (isUndefined(val) || val === 0 && !showZeros) {
           return null;
         }
-        return this.loc.numberFormatter(__spreadProps(__spreadValues({ style: "unit", unitDisplay: "long" }, opts), { unit: unit.slice(0, -1) })).format(val);
+        return this.loc.numberFormatter({ style: "unit", unitDisplay: "long", ...opts, unit: unit.slice(0, -1) }).format(val);
       }).filter((n2) => n2);
-      return this.loc.listFormatter(__spreadValues({ type: "conjunction", style: opts.listStyle || "narrow" }, opts)).format(l2);
+      return this.loc.listFormatter({ type: "conjunction", style: opts.listStyle || "narrow", ...opts }).format(l2);
     }
     /**
      * Returns a JavaScript object with this Duration's values.
@@ -2909,7 +2883,7 @@ var Exports = (() => {
      */
     toObject() {
       if (!this.isValid) return {};
-      return __spreadValues({}, this.values);
+      return { ...this.values };
     }
     /**
      * Returns an ISO 8601-compliant string representation of this Duration.
@@ -2957,14 +2931,14 @@ var Exports = (() => {
       if (!this.isValid) return null;
       const millis = this.toMillis();
       if (millis < 0 || millis >= 864e5) return null;
-      opts = __spreadProps(__spreadValues({
+      opts = {
         suppressMilliseconds: false,
         suppressSeconds: false,
         includePrefix: false,
-        format: "extended"
-      }, opts), {
+        format: "extended",
+        ...opts,
         includeOffset: false
-      });
+      };
       const dateTime = DateTime.fromMillis(millis, { zone: "UTC" });
       return dateTime.toISOTime(opts);
     }
@@ -3068,7 +3042,7 @@ var Exports = (() => {
      */
     set(values) {
       if (!this.isValid) return this;
-      const mixed = __spreadValues(__spreadValues({}, this.values), normalizeObject(values, _Duration.normalizeUnit));
+      const mixed = { ...this.values, ...normalizeObject(values, _Duration.normalizeUnit) };
       return clone(this, { values: mixed });
     }
     /**
@@ -3509,7 +3483,7 @@ var Exports = (() => {
       if (!this.isValid) return NaN;
       const start = this.start.startOf(unit, opts);
       let end;
-      if (opts == null ? void 0 : opts.useLocaleWeeks) {
+      if (opts?.useLocaleWeeks) {
         end = this.end.reconfigure({ locale: start.locale });
       } else {
         end = this.end;
@@ -4549,7 +4523,7 @@ var Exports = (() => {
       loc: inst.loc,
       invalid: inst.invalid
     };
-    return new DateTime(__spreadProps(__spreadValues(__spreadValues({}, current), alts), { old: current }));
+    return new DateTime({ ...current, ...alts, old: current });
   }
   function fixOffset(localTS, o, tz) {
     let utcGuess = localTS - o * 60 * 1e3;
@@ -4581,11 +4555,12 @@ var Exports = (() => {
     return fixOffset(objToLocalTS(obj), offset2, zone);
   }
   function adjustTime(inst, dur) {
-    const oPre = inst.o, year = inst.c.year + Math.trunc(dur.years), month = inst.c.month + Math.trunc(dur.months) + Math.trunc(dur.quarters) * 3, c = __spreadProps(__spreadValues({}, inst.c), {
+    const oPre = inst.o, year = inst.c.year + Math.trunc(dur.years), month = inst.c.month + Math.trunc(dur.months) + Math.trunc(dur.quarters) * 3, c = {
+      ...inst.c,
       year,
       month,
       day: Math.min(inst.c.day, daysInMonth(year, month)) + Math.trunc(dur.days) + Math.trunc(dur.weeks) * 7
-    }), millisToAdd = Duration.fromObject({
+    }, millisToAdd = Duration.fromObject({
       years: dur.years - Math.trunc(dur.years),
       quarters: dur.quarters - Math.trunc(dur.quarters),
       months: dur.months - Math.trunc(dur.months),
@@ -4606,10 +4581,11 @@ var Exports = (() => {
   function parseDataToDateTime(parsed, parsedZone, opts, format, text, specificOffset) {
     const { setZone, zone } = opts;
     if (parsed && Object.keys(parsed).length !== 0 || parsedZone) {
-      const interpretationZone = parsedZone || zone, inst = DateTime.fromObject(parsed, __spreadProps(__spreadValues({}, opts), {
+      const interpretationZone = parsedZone || zone, inst = DateTime.fromObject(parsed, {
+        ...opts,
         zone: interpretationZone,
         specificOffset
-      }));
+      });
       return setZone ? inst : inst.setZone(zone);
     } else {
       return DateTime.invalid(
@@ -5765,14 +5741,14 @@ var Exports = (() => {
       let mixed;
       if (settingWeekStuff) {
         mixed = weekToGregorian(
-          __spreadValues(__spreadValues({}, gregorianToWeek(this.c, minDaysInFirstWeek, startOfWeek)), normalized),
+          { ...gregorianToWeek(this.c, minDaysInFirstWeek, startOfWeek), ...normalized },
           minDaysInFirstWeek,
           startOfWeek
         );
       } else if (!isUndefined(normalized.ordinal)) {
-        mixed = ordinalToGregorian(__spreadValues(__spreadValues({}, gregorianToOrdinal(this.c)), normalized));
+        mixed = ordinalToGregorian({ ...gregorianToOrdinal(this.c), ...normalized });
       } else {
-        mixed = __spreadValues(__spreadValues({}, this.toObject()), normalized);
+        mixed = { ...this.toObject(), ...normalized };
         if (isUndefined(normalized.day)) {
           mixed.day = Math.min(daysInMonth(mixed.year, mixed.month), mixed.day);
         }
@@ -6187,7 +6163,7 @@ var Exports = (() => {
      */
     toObject(opts = {}) {
       if (!this.isValid) return {};
-      const base = __spreadValues({}, this.c);
+      const base = { ...this.c };
       if (opts.includeConfig) {
         base.outputCalendar = this.outputCalendar;
         base.numberingSystem = this.loc.numberingSystem;
@@ -6222,7 +6198,7 @@ var Exports = (() => {
       if (!this.isValid || !otherDateTime.isValid) {
         return Duration.invalid("created by diffing an invalid DateTime");
       }
-      const durOpts = __spreadValues({ locale: this.locale, numberingSystem: this.numberingSystem }, opts);
+      const durOpts = { locale: this.locale, numberingSystem: this.numberingSystem, ...opts };
       const units = maybeArray(unit).map(Duration.normalizeUnit), otherIsLater = otherDateTime.valueOf() > this.valueOf(), earlier = otherIsLater ? this : otherDateTime, later = otherIsLater ? otherDateTime : this, diffed = diff_default(earlier, later, units, durOpts);
       return otherIsLater ? diffed.negate() : diffed;
     }
@@ -6300,11 +6276,12 @@ var Exports = (() => {
         units = options.unit;
         unit = void 0;
       }
-      return diffRelative(base, this.plus(padding), __spreadProps(__spreadValues({}, options), {
+      return diffRelative(base, this.plus(padding), {
+        ...options,
         numeric: "always",
         units,
         unit
-      }));
+      });
     }
     /**
      * Returns a string representation of this date relative to today, such as "yesterday" or "next month".
@@ -6321,11 +6298,12 @@ var Exports = (() => {
      */
     toRelativeCalendar(options = {}) {
       if (!this.isValid) return null;
-      return diffRelative(options.base || _DateTime.fromObject({}, { zone: this.zone }), this, __spreadProps(__spreadValues({}, options), {
+      return diffRelative(options.base || _DateTime.fromObject({}, { zone: this.zone }), this, {
+        ...options,
         numeric: "auto",
         units: ["years", "months", "days"],
         calendary: true
-      }));
+      });
     }
     /**
      * Return the min of several date times
@@ -6829,7 +6807,7 @@ var Exports = (() => {
     }
     getFulfillmentDate(params) {
       const fulfillmentDate = this.condition.getFulfillmentDate(params);
-      if (fulfillmentDate && !isNaN(fulfillmentDate == null ? void 0 : fulfillmentDate.getTime())) {
+      if (fulfillmentDate && !isNaN(fulfillmentDate?.getTime())) {
         const answerDate = addOffset(fulfillmentDate, this.offset, params.zone);
         return answerDate.toJSDate();
       }
@@ -6850,7 +6828,7 @@ var Exports = (() => {
     }
     getFulfillmentDate(params) {
       const { consentTimes } = params;
-      if (!(consentTimes == null ? void 0 : consentTimes[this.consentKey])) {
+      if (!consentTimes?.[this.consentKey]) {
         return null;
       }
       return addOffset(consentTimes[this.consentKey], this.offset, params.zone).toJSDate();
@@ -6872,7 +6850,7 @@ var Exports = (() => {
     }
     getFulfillmentDate(params) {
       const { multiAnswers } = params;
-      if (!(multiAnswers == null ? void 0 : multiAnswers[this.surveyName])) {
+      if (!multiAnswers?.[this.surveyName]) {
         return null;
       }
       const date = multiAnswers[this.surveyName].date;
@@ -6900,7 +6878,7 @@ var Exports = (() => {
     }
     getFulfillmentDate(params) {
       const { routineTimes } = params;
-      if (!(routineTimes == null ? void 0 : routineTimes[this.routineName])) {
+      if (!routineTimes?.[this.routineName]) {
         return null;
       }
       return addOffset(routineTimes[this.routineName], this.offset, params.zone).toJSDate();
@@ -6920,7 +6898,7 @@ var Exports = (() => {
     }
     getFulfillmentDate(params) {
       const { responseTimes } = params;
-      if (!(responseTimes == null ? void 0 : responseTimes[this.responseName])) {
+      if (!responseTimes?.[this.responseName]) {
         return null;
       }
       return addOffset(responseTimes[this.responseName], this.offset, params.zone).toJSDate();
@@ -7057,13 +7035,13 @@ var Exports = (() => {
 
   // src/timefuncs/timefuncs.ts
   var getTimeFuncs = (parameters, startDate, zone) => {
-    var _a;
     const { type } = parameters;
     const overrideStart = overwriteTime(startDate, parameters.start, zone);
-    const params = overrideStart ? __spreadProps(__spreadValues({}, parameters), {
+    const params = overrideStart ? {
+      ...parameters,
       // Use DateTime ISO string to retain proper time when converting to ISO (JS date automatically converts to UTC)
-      start: (_a = DateTime.fromJSDate(overrideStart, { zone }).toISO()) != null ? _a : parameters.start
-    }) : parameters;
+      start: DateTime.fromJSDate(overrideStart, { zone }).toISO() ?? parameters.start
+    } : parameters;
     switch (type) {
       case "daily":
         return new DayFuncs(params, zone);
@@ -7083,7 +7061,7 @@ var Exports = (() => {
         if (parameters.factor !== void 0 && parameters.factor > 1) {
           this.factor = parameters.factor;
         }
-        if ((parameters == null ? void 0 : parameters.start) && DateTime.fromISO(parameters.start).isValid) {
+        if (parameters?.start && DateTime.fromISO(parameters.start).isValid) {
           this.start = parameters.start;
         }
       }
@@ -7107,9 +7085,8 @@ var Exports = (() => {
       return this.formatFunc(date);
     }
     startOfUnit(date) {
-      var _a;
       let luxonDate = this.toLuxon(date);
-      return (_a = this.setStartTime(luxonDate.startOf(this.unit).toJSDate())) != null ? _a : luxonDate.toJSDate();
+      return this.setStartTime(luxonDate.startOf(this.unit).toJSDate()) ?? luxonDate.toJSDate();
     }
     endOfUnit(date) {
       let luxonDate = this.toLuxon(date);
@@ -7182,7 +7159,7 @@ var Exports = (() => {
     if (step.end) {
       const endContext = generateStepGuard(step.end);
       const endDate = endContext.guard.getFulfillmentDate(getGuardParams(subject, endContext, zone));
-      if (endDate == null ? void 0 : endDate.getTime()) {
+      if (endDate?.getTime()) {
         result.endDate = endDate;
       }
     }
@@ -7195,23 +7172,22 @@ var Exports = (() => {
     return result;
   };
   function getGuardParams(subject, context, zone) {
-    var _a, _b, _c;
     const multiAnswers = {};
     const routineTimes = {};
     const responseTimes = {};
     for (const surveyName of context.surveyNames || []) {
-      const questionnaireEntries = (_a = subject.questionnaires) == null ? void 0 : _a[surveyName];
+      const questionnaireEntries = subject.questionnaires?.[surveyName];
       multiAnswers[surveyName] = {
         date: questionnaireEntries ? sortDates2(questionnaireEntries.map((el) => new Date(el.time)))[0] : null,
         answers: {}
       };
     }
     for (const routineName of context.routineNames || []) {
-      const routineEntries = (_b = subject.routines) == null ? void 0 : _b[routineName];
+      const routineEntries = subject.routines?.[routineName];
       routineTimes[routineName] = routineEntries ? sortDates2(routineEntries.map((el) => new Date(el.time)))[0] : null;
     }
     for (const responseName of context.responseNames || []) {
-      const sentAt = (_c = subject.notificationTimes) == null ? void 0 : _c[responseName];
+      const sentAt = subject.notificationTimes?.[responseName];
       responseTimes[responseName] = sentAt ? new Date(sentAt) : null;
     }
     return {
@@ -7268,7 +7244,7 @@ var Exports = (() => {
   var TaskEngine = class {
     constructor(frequency, taskResults, enrollmentDate, startDate, endDate, now2, zone) {
       this.zone = zone;
-      this.now = now2 != null ? now2 : /* @__PURE__ */ new Date();
+      this.now = now2 ?? /* @__PURE__ */ new Date();
       this.frequency = frequency;
       this.enrollmentDate = enrollmentDate;
       this.startDate = startDate ? overwriteTime(startDate, frequency.start, zone) : void 0;
@@ -7276,7 +7252,7 @@ var Exports = (() => {
       const taskStart = timezonelessDate(frequency.start, zone);
       this.effectiveStartDate = this.startDate && isAfter(this.startDate, taskStart) ? this.startDate : taskStart;
       const taskEnd = frequency.end !== void 0 ? timezonelessDate(frequency.end, zone) : void 0;
-      this.effectiveEndDate = taskEnd && endDate && endDate < taskEnd ? endDate : taskEnd != null ? taskEnd : endDate;
+      this.effectiveEndDate = taskEnd && endDate && endDate < taskEnd ? endDate : taskEnd ?? endDate;
       const end = this.effectiveEndDate;
       this.taskResults = sortByTime(
         end ? taskResults.filter((result) => new Date(result.time) < end) : taskResults
@@ -7315,7 +7291,7 @@ var Exports = (() => {
         }
         const expiration2 = this.windowExpiration(beginning2);
         const status2 = first ? resultStatus(first) : this.singleWindowStatus(expiration2);
-        return __spreadProps(__spreadValues({ beginning: beginning2 }, expiration2 && { expiration: expiration2 }), { status: status2 });
+        return { beginning: beginning2, ...expiration2 && { expiration: expiration2 }, status: status2 };
       }
       const buckets = this.buckets();
       if (!buckets.started) {
@@ -7344,7 +7320,7 @@ var Exports = (() => {
         this.emptyWindowStatus(beginning, beginning.getTime() === currentWindow.start.getTime(), slotEnd)
       );
       const expiration = this.expiration(slotEnd, window.end);
-      return __spreadProps(__spreadValues({ beginning }, expiration && { expiration }), { status });
+      return { beginning, ...expiration && { expiration }, status };
     }
     handleSingleTask() {
       const { taskResults } = this;
@@ -7401,7 +7377,6 @@ var Exports = (() => {
       const end = this.effectiveEndDate;
       return end && end < slotEnd ? end : slotEnd;
     }
-    // The first of the end of the calendar window (recurring Tasks), `slotEnd` and the schedule end
     expiration(slotEnd, calendarEnd) {
       const ends = [slotEnd, this.effectiveEndDate];
       if (calendarEnd) {
@@ -7409,7 +7384,6 @@ var Exports = (() => {
       }
       return ends.filter((end) => end !== void 0).reduce((a, b) => a && a < b ? a : b, void 0);
     }
-    // Status of a single Task's window without result: once it has expired the participant can no longer act
     singleWindowStatus(expiration) {
       return isNotAfterEndDate(expiration, this.now) ? "pending" : "missed";
     }
@@ -7492,12 +7466,10 @@ var Exports = (() => {
         status: resultStatus(result)
       };
     }
-    // A window without result: none once the schedule has ended
     emptyWindow(window, isCurrentWindow) {
       const status = this.emptyWindowStatus(window, isCurrentWindow, this.availabilitySlotEnd(window));
       return status && { id: "", window: this.formatWindow(window), time: "", status };
     }
-    // Status of a window without result, ending its availability slot at `slotEnd`; undefined once the schedule has ended
     emptyWindowStatus(window, isCurrentWindow, slotEnd) {
       if (!isNotAfterEndDate(this.effectiveEndDate, window)) {
         return void 0;
@@ -7533,7 +7505,7 @@ var Exports = (() => {
     if (offset2 === "Z") {
       return 0;
     }
-    const match2 = offset2 == null ? void 0 : offset2.match(/^([+-])(\d{2}):?(\d{2})$/);
+    const match2 = offset2?.match(/^([+-])(\d{2}):?(\d{2})$/);
     if (!match2) {
       return void 0;
     }
@@ -7553,9 +7525,8 @@ var Exports = (() => {
   };
   var findTaskStep = (steps, taskType, name) => steps.find((step) => stepTaskName(step, taskType) === name);
   var createTaskEngine = (subject, taskType, task, step, now2) => {
-    var _a, _b;
     const zone = participantZone(subject);
-    const results = (_b = (_a = taskType === "questionnaire" ? subject.questionnaires : subject.routines) == null ? void 0 : _a[task.name]) != null ? _b : [];
+    const results = (taskType === "questionnaire" ? subject.questionnaires : subject.routines)?.[task.name] ?? [];
     const { startDate, endDate } = getConditionalDates(step, task.frequency, subject, zone);
     if (!startDate) {
       return void 0;
@@ -7573,9 +7544,8 @@ var Exports = (() => {
     step,
     now: now2 = /* @__PURE__ */ new Date()
   }) => {
-    var _a;
-    const { engine } = (_a = createTaskEngine(subject, taskType, task, step, now2)) != null ? _a : {};
-    return engine == null ? void 0 : engine.latestWindow();
+    const { engine } = createTaskEngine(subject, taskType, task, step, now2) ?? {};
+    return engine?.latestWindow();
   };
   var plannedReleaseTime = (schedule, latestWindow, zone) => {
     const offset2 = { [schedule.unit]: schedule.amount };
@@ -7601,11 +7571,13 @@ var Exports = (() => {
     const results = {};
     for (const subject of Object.values(statistics)) {
       const latestWindow = task && step ? getLatestWindow({ subject, taskType, task, step, now: now2 }) : void 0;
-      const matches = (latestWindow == null ? void 0 : latestWindow.status) === criteria.status;
+      const matches = latestWindow?.status === criteria.status;
       const releaseTime = matches && relativeSchedule && latestWindow ? plannedReleaseTime(relativeSchedule, latestWindow, participantZone(subject)) : void 0;
-      results[subject.subjectID] = __spreadValues(__spreadProps(__spreadValues({}, latestWindow && { latestWindow }), {
-        matches
-      }), releaseTime && { plannedReleaseTime: releaseTime });
+      results[subject.subjectID] = {
+        ...latestWindow && { latestWindow },
+        matches,
+        ...releaseTime && { plannedReleaseTime: releaseTime }
+      };
     }
     return results;
   };
@@ -7636,14 +7608,13 @@ var Exports = (() => {
       return FixedOffsetZone.instance(this.offset(ts)).formatOffset(ts, format);
     }
     offset(ts) {
-      var _a;
-      return (_a = goZoneOffset(this.zoneName, ts)) != null ? _a : NaN;
+      return goZoneOffset(this.zoneName, ts) ?? NaN;
     }
     equals(other) {
       return other.type === this.type && other.name === this.name;
     }
   };
   setIANAZoneResolver((name) => goZoneOffset(name, Date.now()) === null ? void 0 : new GoZone(name));
-  var evaluateCriteria2 = (input) => evaluateCriteria(__spreadProps(__spreadValues({}, input), { now: new Date(input.now) }));
+  var evaluateCriteria2 = (input) => evaluateCriteria({ ...input, now: new Date(input.now) });
   return __toCommonJS(completion_exports);
 })();

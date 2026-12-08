@@ -284,8 +284,8 @@ committed is still part of the downloaded module (about 4 MB), but Go only compi
 
 ## Limits
 
-- **Language level:** goja supports ES2017 and some later features, but no Node or browser
-  APIs and no `Intl`. Keep exported code pure data transformation.
+- **Language level:** bundles target ES2020, which goja supports natively. There are no Node or
+  browser APIs and no `Intl`. Keep exported code pure data transformation.
 - **Time zone:** JS `Date` in goja uses the Go process's local time zone (`TZ`). Offsets in
   days or months therefore follow the server's zone, while in Phoenix they follow the user's.
   Across a DST change, `P1D` can be 23 or 25 hours in one and 24 in the other.

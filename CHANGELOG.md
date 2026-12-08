@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Go bundles target ES2020 instead of ES2017, about 25% faster in goja
 - `Notification` gains `state` and `scheduledAt`
 - `TaskEngine` ignores results at or after the end of the Task or its step
 - Recording Bundle `timestamp` and Composition `date` carry the device's UTC offset
