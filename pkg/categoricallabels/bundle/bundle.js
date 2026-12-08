@@ -82,6 +82,32 @@ var Exports = (() => {
     deep: 3
   };
 
+  // src/devices/annotations/menstrual.ts
+  var MENSTRUAL_CYCLE_PHASE = {
+    unknown: -1,
+    menstrual: 1,
+    follicular: 2,
+    ovulation: 3,
+    luteal: 4,
+    pregnancy: 5
+  };
+
+  // src/devices/annotations/garmin.ts
+  var GARMIN_ACTIVITY_TYPE_MAP = {
+    sedentary: 0,
+    walking: 1,
+    running: 2,
+    wheelchair_push: 3,
+    generic: 4,
+    sleep: 5,
+    unknown: 255
+  };
+  var GARMIN_ACTIVITY_LEVEL_MAP = {
+    sedentary: 0,
+    active: 1,
+    highly_active: 2
+  };
+
   // src/devices/annotations/google-health.ts
   var GOOGLE_HEALTH_HEART_RATE_ZONE_MAP = {
     HEART_RATE_ZONE_UNSPECIFIED: 0,
@@ -116,16 +142,6 @@ var Exports = (() => {
     awakeInBed: 7
   };
 
-  // src/devices/annotations/menstrual.ts
-  var MENSTRUAL_CYCLE_PHASE = {
-    unknown: -1,
-    menstrual: 1,
-    follicular: 2,
-    ovulation: 3,
-    luteal: 4,
-    pregnancy: 5
-  };
-
   // src/devices/annotations/categoricalLabels.ts
   function invertLabelMap(map) {
     const inverted = {};
@@ -156,20 +172,8 @@ var Exports = (() => {
     4: "medium",
     5: "high"
   };
-  var GARMIN_ACTIVITY_LEVEL_LABELS = {
-    0: "sedentary",
-    1: "active",
-    2: "highly_active"
-  };
-  var GARMIN_ACTIVITY_TYPE_LABELS = {
-    0: "sedentary",
-    1: "walking",
-    2: "running",
-    3: "wheelchair_push",
-    4: "generic",
-    5: "sleep",
-    255: "unknown"
-  };
+  var GARMIN_ACTIVITY_LEVEL_LABELS = invertLabelMap(GARMIN_ACTIVITY_LEVEL_MAP);
+  var GARMIN_ACTIVITY_TYPE_LABELS = invertLabelMap(GARMIN_ACTIVITY_TYPE_MAP);
   var APPLE_HEALTH_MENSTRUAL_STATE_LABELS = {
     1: "unspecified",
     2: "light",

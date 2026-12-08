@@ -20,6 +20,33 @@ import {
 import { MENSTRUAL_CYCLE_ANNOTATION } from './menstrual';
 import { DEVICE_ANNOTATION, DEVICE_ANNOTATION_ITEM } from './types';
 
+export type GarminActivityTypeTypes =
+  | 'sedentary'
+  | 'walking'
+  | 'running'
+  | 'wheelchair_push'
+  | 'generic'
+  | 'sleep'
+  | 'unknown';
+
+export const GARMIN_ACTIVITY_TYPE_MAP: { [key in GarminActivityTypeTypes]: number } = {
+  sedentary: 0,
+  walking: 1,
+  running: 2,
+  wheelchair_push: 3,
+  generic: 4,
+  sleep: 5,
+  unknown: 255,
+};
+
+export type GarminActivityLevelTypes = 'sedentary' | 'active' | 'highly_active';
+
+export const GARMIN_ACTIVITY_LEVEL_MAP: { [key in GarminActivityLevelTypes]: number } = {
+  sedentary: 0,
+  active: 1,
+  highly_active: 2,
+};
+
 // Body Battery: Garmin's 0-100 energy level, sampled alongside stress
 // (stressDetails.timeOffsetBodyBatteryValues).
 export const GARMIN_ANNOTATION_ITEM_BODY_BATTERY: DEVICE_ANNOTATION_ITEM = {

@@ -2,6 +2,12 @@ import { DEVICE_KEY_TO_NAME } from '../types';
 import { APPLE_HEALTH_SLEEP_STATE_MAP, AppleHealthSleepStates } from './appleHealth';
 import { SLEEP_LEVEL_MAP, SleepLevelTypes } from './base';
 import {
+  GARMIN_ACTIVITY_LEVEL_MAP,
+  GARMIN_ACTIVITY_TYPE_MAP,
+  GarminActivityLevelTypes,
+  GarminActivityTypeTypes,
+} from './garmin';
+import {
   GOOGLE_HEALTH_ACTIVITY_LEVEL_MAP,
   GOOGLE_HEALTH_CARDIO_FITNESS_LEVEL_MAP,
   GOOGLE_HEALTH_HEART_RATE_ZONE_MAP,
@@ -23,15 +29,12 @@ function invertLabelMap<Label extends string>(map: Record<Label, number>): Recor
   return inverted;
 }
 
-// source: src/devices/annotations/base.ts:243 (SLEEP_LEVEL_MAP)
 export const SLEEP_LEVEL_LABELS: Record<number, SleepLevelTypes> = invertLabelMap(SLEEP_LEVEL_MAP);
 
-// source: src/devices/annotations/appleHealth.ts:61 (APPLE_HEALTH_SLEEP_STATE_MAP)
 export const APPLE_HEALTH_SLEEP_STATE_LABELS: Record<number, AppleHealthSleepStates> = invertLabelMap(
   APPLE_HEALTH_SLEEP_STATE_MAP
 );
 
-// source: src/devices/annotations/healthConnect.ts:21 (HEALTH_CONNECT_SLEEP_STAGE_MAP)
 export const HEALTH_CONNECT_SLEEP_STAGE_LABELS: Record<number, HealthConnectSleepStages> = invertLabelMap(
   HEALTH_CONNECT_SLEEP_STAGE_MAP
 );
@@ -46,11 +49,9 @@ export const ACTIVITY_DETECTION_LABELS: Record<number, ActivityDetectionTypes> =
   3: 'asleep',
 };
 
-// source: menstrual.ts:13 (MENSTRUAL_CYCLE_PHASE)
 export const MENSTRUAL_CYCLE_PHASE_LABELS: Record<number, keyof typeof MENSTRUAL_CYCLE_PHASE> =
   invertLabelMap(MENSTRUAL_CYCLE_PHASE);
 
-// source: oura.ts:77 (note field)
 export type OuraActivityLevelTypes = 'non_wear' | 'rest' | 'inactive' | 'low' | 'medium' | 'high';
 
 export const OURA_ACTIVITY_LEVEL_LABELS: Record<number, OuraActivityLevelTypes> = {
@@ -62,34 +63,11 @@ export const OURA_ACTIVITY_LEVEL_LABELS: Record<number, OuraActivityLevelTypes> 
   5: 'high',
 };
 
-// source: garmin.ts:102
-export type GarminActivityLevelTypes = 'sedentary' | 'active' | 'highly_active';
+export const GARMIN_ACTIVITY_LEVEL_LABELS: Record<number, GarminActivityLevelTypes> =
+  invertLabelMap(GARMIN_ACTIVITY_LEVEL_MAP);
 
-export const GARMIN_ACTIVITY_LEVEL_LABELS: Record<number, GarminActivityLevelTypes> = {
-  0: 'sedentary',
-  1: 'active',
-  2: 'highly_active',
-};
-
-// source: garmin.ts GARMIN_ANNOTATION_ITEM_ACTIVITY_TYPE (Garmin Health API epoch activityType)
-export type GarminActivityTypeTypes =
-  | 'sedentary'
-  | 'walking'
-  | 'running'
-  | 'wheelchair_push'
-  | 'generic'
-  | 'sleep'
-  | 'unknown';
-
-export const GARMIN_ACTIVITY_TYPE_LABELS: Record<number, GarminActivityTypeTypes> = {
-  0: 'sedentary',
-  1: 'walking',
-  2: 'running',
-  3: 'wheelchair_push',
-  4: 'generic',
-  5: 'sleep',
-  255: 'unknown',
-};
+export const GARMIN_ACTIVITY_TYPE_LABELS: Record<number, GarminActivityTypeTypes> =
+  invertLabelMap(GARMIN_ACTIVITY_TYPE_MAP);
 
 // source: phoenix/node_modules/@kingstinct/react-native-healthkit@14.0.2/lib/typescript/generated/
 // healthkit.generated.d.ts, `enum CategoryValueMenstrualFlow`
@@ -103,7 +81,6 @@ export const APPLE_HEALTH_MENSTRUAL_STATE_LABELS: Record<number, AppleHealthMens
   5: 'none',
 };
 
-// source: appleHealth.ts:232
 export type AppleHealthMoveModeTypes = 'activeEnergy' | 'appleMoveTime';
 
 export const APPLE_HEALTH_MOVE_MODE_LABELS: Record<number, AppleHealthMoveModeTypes> = {

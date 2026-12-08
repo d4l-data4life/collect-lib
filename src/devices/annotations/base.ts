@@ -225,10 +225,7 @@ export const DEVICE_ANNOTATION_RESPIRATORY_RATE: DEVICE_ANNOTATION = [
 // #endregion
 
 // #region Sleep
-/**
- * Encodes sleep level types to unsigned integers for buffer encoding. The codes originate from the
- * Fitbit API and are shared by every provider that reports sleep levels.
- */
+/** Sleep levels as reported by the providers: `classic` levels or sleep `stages`. */
 export type SleepLevelTypes =
   //classic
   | 'restless'
@@ -240,6 +237,11 @@ export type SleepLevelTypes =
   | 'rem'
   | 'wake';
 
+/**
+ * Encodes sleep level types to unsigned integers for buffer encoding. The codes originate from the
+ * Fitbit API and are shared by every provider that reports sleep levels.
+ * Stages use 0–3, classic levels use 10–12, so both can share the `sleepLevel` channel.
+ */
 export const SLEEP_LEVEL_MAP: { [key in SleepLevelTypes]: number } = {
   //stages
   wake: 0,
