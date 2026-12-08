@@ -2,8 +2,8 @@
 // Participants carry their own zone, so the results don't depend on the machine's time zone.
 import { readFileSync } from 'fs';
 import { join } from 'path';
-import { CompletionStatistics, CompletionTask } from '../completion';
-import { ProgramStep, RecipientCriteria, RelativeSchedule } from '../types';
+import { CompletionStatistics, CompletionTask } from '../../completion';
+import { ProgramStep, RecipientCriteria, RelativeSchedule } from '../../types';
 
 type CriteriaCase = {
   name: string;
@@ -18,7 +18,7 @@ export const fixture: {
   steps: ProgramStep[];
   statistics: CompletionStatistics;
   cases: CriteriaCase[];
-} = JSON.parse(readFileSync(join(__dirname, 'fixtures/criteria.json'), 'utf8'));
+} = JSON.parse(readFileSync(join(__dirname, 'criteria.json'), 'utf8'));
 
 /** The input of a case, with `now` as ISO string as Go sends it. */
 export const caseInput = ({ criteria, relativeSchedule, now }: CriteriaCase) => ({

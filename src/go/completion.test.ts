@@ -1,7 +1,7 @@
 import { IANAZone } from 'luxon';
 import { RecipientCriteria } from '../types';
 import { evaluateCriteria } from './completion';
-import { asJSON, caseInput, fixture } from './criteria-fixture';
+import { asJSON, caseInput, fixture } from './fixtures/criteria';
 
 // completion.luxon.test.ts runs the same fixture with luxon's own IANA zones instead of Go's.
 describe('evaluateCriteria (Go entry for pkg/completion)', () => {
