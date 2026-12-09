@@ -7549,16 +7549,15 @@ var Exports = (() => {
     statistics,
     criteria,
     relativeSchedule,
-    tasks,
+    task,
     steps,
     now: now2 = /* @__PURE__ */ new Date()
   }) => {
     const { taskType, taskName } = criteria;
-    const task = tasks[taskName];
     const step = findTaskStep(steps, taskType, taskName);
     const results = {};
     for (const subject of Object.values(statistics)) {
-      const latestWindow = task && step ? getLatestWindow({ subject, taskType, task, step, now: now2 }) : void 0;
+      const latestWindow = step ? getLatestWindow({ subject, taskType, task, step, now: now2 }) : void 0;
       const matches = latestWindow?.status === criteria.status;
       const releaseTime = matches && relativeSchedule && latestWindow ? plannedReleaseTime(relativeSchedule, latestWindow, participantZone(subject)) : void 0;
       results[subject.subjectID] = {

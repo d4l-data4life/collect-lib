@@ -16,6 +16,14 @@
           "start": "2026-01-01T09:00:00Z"
         },
         "publishedAt": "2026-01-01T00:00:00Z"
+      },
+      "unstepped": {
+        "name": "unstepped",
+        "frequency": {
+          "type": "daily",
+          "start": "2026-01-01T09:00:00Z"
+        },
+        "publishedAt": "2026-01-01T00:00:00Z"
       }
     },
     "routine": {
@@ -326,7 +334,7 @@
       "name": "matches nobody when the Task has no step",
       "criteria": {
         "taskType": "questionnaire",
-        "taskName": "unknown",
+        "taskName": "unstepped",
         "status": "pending"
       },
       "now": "2026-03-30T12:00:00Z",

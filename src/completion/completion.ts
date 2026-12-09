@@ -10,9 +10,9 @@ export type CompletionTask = Pick<Survey, 'name' | 'frequency' | 'publishedAt'>;
 export type CompletionInput = {
   statistics: CompletionStatistics;
   taskType: TaskType;
+  // The Tasks to calculate, by name
   tasks: { [name: string]: CompletionTask };
   steps: ProgramStep[];
-  taskMap: TaskMap;
   now?: Date;
 };
 
@@ -88,7 +88,7 @@ export const createTaskEngine = (
 };
 
 /**
- * Calculates the Task Windows and their Completion Status for every participant and every Task in `taskMap`,
+ * Calculates the Task Windows and their Completion Status for every participant and every Task in `tasks`,
  * each participant in their own time zone.
  * Participants whose step has not started are left out of `taskData` and `participantData`.
  */
@@ -97,7 +97,6 @@ export const calculateCompletion = ({
   taskType,
   tasks,
   steps,
-  taskMap,
   now,
 }: CompletionInput): CompletionResult => {
   const taskData: CompletionMap = {};
@@ -105,10 +104,9 @@ export const calculateCompletion = ({
   const participantCodes: { [subjectID: string]: string } = {};
   for (const subject of Object.values(statistics)) {
     participantCodes[subject.subjectID] = subject.participantCode;
-    for (const name of Object.keys(taskMap)) {
-      const task = tasks[name];
+    for (const [name, task] of Object.entries(tasks)) {
       const step = findTaskStep(steps, taskType, name);
-      if (!task || !step) {
+      if (!step) {
         continue;
       }
       const { engine, startDate } = createTaskEngine(subject, taskType, task, step, now) ?? {};

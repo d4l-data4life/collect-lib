@@ -59,7 +59,7 @@ export type CriteriaInput = {
   statistics: CompletionStatistics;
   criteria: RecipientCriteria;
   relativeSchedule?: RelativeSchedule;
-  tasks: { [name: string]: CompletionTask };
+  task: CompletionTask;
   steps: ProgramStep[];
   now?: Date;
 };
@@ -76,23 +76,21 @@ export type CriteriaResult = {
 
 /**
  * Evaluates criteria for every participant in `statistics`, each in their own time zone, by subject ID.
- * `tasks` are the Tasks of the criteria's Task type by name.
- * Nobody matches when the criteria's Task or its step is missing.
+ * Nobody matches when the criteria's Task has no step.
  */
 export const evaluateCriteria = ({
   statistics,
   criteria,
   relativeSchedule,
-  tasks,
+  task,
   steps,
   now = new Date(),
 }: CriteriaInput): { [subjectID: string]: CriteriaResult } => {
   const { taskType, taskName } = criteria;
-  const task = tasks[taskName];
   const step = findTaskStep(steps, taskType, taskName);
   const results: { [subjectID: string]: CriteriaResult } = {};
   for (const subject of Object.values(statistics)) {
-    const latestWindow = task && step ? getLatestWindow({ subject, taskType, task, step, now }) : undefined;
+    const latestWindow = step ? getLatestWindow({ subject, taskType, task, step, now }) : undefined;
     const matches = latestWindow?.status === criteria.status;
     const releaseTime =
       matches && relativeSchedule && latestWindow

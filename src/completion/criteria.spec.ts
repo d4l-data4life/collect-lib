@@ -233,7 +233,7 @@ describe('getLatestWindow', () => {
 });
 
 describe('evaluateCriteria', () => {
-  const tasks = { q1: task({ type: 'daily', start: '2021-01-01T10:00:00.000Z' }) };
+  const q1 = task({ type: 'daily', start: '2021-01-01T10:00:00.000Z' });
   const statistics = {
     s1: subject({
       questionnaires: { q1: [{ id: 'a', time: '2021-03-12T11:00:00.000Z', skipped: false }] },
@@ -244,7 +244,7 @@ describe('evaluateCriteria', () => {
   const input = {
     statistics,
     criteria: { taskType: 'questionnaire' as const, taskName: 'q1', status: 'pending' as const },
-    tasks,
+    task: q1,
     steps: [step],
     now: new Date('2021-03-12T18:00:00.000Z'),
   };
@@ -282,8 +282,7 @@ describe('evaluateCriteria', () => {
     expect(results.s2.plannedReleaseTime).toEqual(new Date('2021-03-12T12:00:00.000+01:00'));
   });
 
-  it('matches nobody when the Task or its step is missing', () => {
-    expect(evaluateCriteria({ ...input, tasks: {} }).s2).toEqual({ matches: false });
+  it('matches nobody when the Task has no step', () => {
     expect(evaluateCriteria({ ...input, steps: [] }).s2).toEqual({ matches: false });
   });
 

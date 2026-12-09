@@ -25,7 +25,7 @@ export const caseInput = ({ criteria, relativeSchedule, now }: CriteriaCase) => 
   statistics: fixture.statistics,
   criteria,
   relativeSchedule,
-  tasks: fixture.tasks[criteria.taskType],
+  task: fixture.tasks[criteria.taskType][criteria.taskName],
   steps: fixture.steps,
   now,
 });

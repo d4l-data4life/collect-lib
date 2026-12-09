@@ -113,11 +113,11 @@ Evaluates Recipient Criteria the same way the studio does: per participant their
 import "github.com/d4l-data4life/collect-lib/pkg/completion"
 
 results, err := completion.EvaluateCriteria(completion.CriteriaInput{
-	Statistics:       subjects, // data-receiver completion statistics plus notificationTimes, by subject ID
+	Statistics:       subjects, // data-receiver completion statistics plus responseTimes, by subject ID
 	Criteria:         completion.Criteria{TaskType: completion.TaskTypeQuestionnaire, TaskName: "q3", Status: completion.StatusPending},
 	RelativeSchedule: &completion.RelativeSchedule{Amount: 1, Unit: completion.UnitDays, Anchor: completion.AnchorExpiration},
-	Tasks:            questionnaires, // the Tasks of the criteria's Task type, by name
-	Steps:            steps,          // the program's steps, all phases
+	Task:             q3,    // the criteria's Task
+	Steps:            steps, // the program's steps, all phases
 	Now:              time.Now(),
 })
 // results["subject-id"].Matches, .LatestWindow, .PlannedReleaseTime

@@ -119,13 +119,13 @@ type ProgramStep struct {
 	End         *StepCondition `json:"end,omitempty"`
 }
 
-// CriteriaInput is what EvaluateCriteria evaluates. Statistics are keyed by subject ID and
-// Tasks by name; Tasks are those of the criteria's Task type. A zero Now means time.Now().
+// CriteriaInput is what EvaluateCriteria evaluates. Statistics are keyed by subject ID, and
+// Task is the criteria's Task. A zero Now means time.Now().
 type CriteriaInput struct {
 	Statistics       map[string]statistics.SubjectCompletion `json:"statistics"`
 	Criteria         Criteria                                `json:"criteria"`
 	RelativeSchedule *RelativeSchedule                       `json:"relativeSchedule,omitempty"`
-	Tasks            map[string]Task                         `json:"tasks"`
+	Task             Task                                    `json:"task"`
 	Steps            []ProgramStep                           `json:"steps"`
 	Now              time.Time                               `json:"now"`
 }
@@ -148,7 +148,7 @@ type LatestWindow struct {
 
 // EvaluateCriteria evaluates the criteria for every participant in in.Statistics, each in their
 // own time zone, and returns the results by subject ID. Nobody matches when the criteria's Task
-// or its step is missing. Safe for concurrent use.
+// has no step. Safe for concurrent use.
 func EvaluateCriteria(in CriteriaInput) (map[string]CriteriaResult, error) {
 	if in.Now.IsZero() {
 		in.Now = time.Now()

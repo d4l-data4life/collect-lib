@@ -37,7 +37,7 @@ func (f fixture) input(tc fixtureCase) completion.CriteriaInput {
 		Statistics:       f.Statistics,
 		Criteria:         tc.Criteria,
 		RelativeSchedule: tc.RelativeSchedule,
-		Tasks:            f.Tasks[string(tc.Criteria.TaskType)],
+		Task:             f.Tasks[string(tc.Criteria.TaskType)][tc.Criteria.TaskName],
 		Steps:            f.Steps,
 		Now:              tc.Now,
 	}

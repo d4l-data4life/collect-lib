@@ -56,9 +56,8 @@ describe('calculateCompletion', () => {
     const result = calculateCompletion({
       statistics,
       taskType: 'questionnaire',
-      tasks,
+      tasks: { q1: tasks.q1 },
       steps,
-      taskMap: compileTaskMap(tasks, steps, 'questionnaire', false),
       now,
     });
 
@@ -90,9 +89,8 @@ describe('calculateCompletion', () => {
     const result = calculateCompletion({
       statistics,
       taskType: 'routine',
-      tasks,
+      tasks: { r1: tasks.r1 },
       steps,
-      taskMap: compileTaskMap(tasks, steps, 'routine', false),
       now,
     });
 
@@ -108,9 +106,8 @@ describe('calculateCompletion', () => {
     const { taskData } = calculateCompletion({
       statistics,
       taskType: 'questionnaire',
-      tasks,
+      tasks: { q1: tasks.q1 },
       steps,
-      taskMap: compileTaskMap(tasks, steps, 'questionnaire', false),
       now,
     });
 
@@ -127,9 +124,8 @@ describe('calculateCompletion', () => {
     const { taskData, participantCodes } = calculateCompletion({
       statistics: { s1: subject('s1') },
       taskType: 'questionnaire',
-      tasks,
+      tasks: { q1: tasks.q1 },
       steps: notStarted,
-      taskMap: compileTaskMap(tasks, notStarted, 'questionnaire', false),
       now,
     });
 
