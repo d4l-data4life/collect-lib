@@ -61,16 +61,8 @@ var Exports = (() => {
     HealthConnect: { shortName: "Health Connect", fullName: "Android Health Connect" }
   };
 
-  // src/devices/annotations/appleHealth.ts
-  var APPLE_HEALTH_SLEEP_STATE_MAP = {
-    awake: 0,
-    rem: 1,
-    core: 2,
-    deep: 3
-  };
-
-  // src/devices/annotations/fitbit.ts
-  var FITBIT_SLEEP_LEVEL_MAP = {
+  // src/devices/annotations/base.ts
+  var SLEEP_LEVEL_MAP = {
     //stages
     wake: 0,
     rem: 1,
@@ -80,6 +72,40 @@ var Exports = (() => {
     awake: 10,
     restless: 11,
     asleep: 12
+  };
+
+  // src/devices/annotations/appleHealth.ts
+  var APPLE_HEALTH_SLEEP_STATE_MAP = {
+    awake: 0,
+    rem: 1,
+    core: 2,
+    deep: 3
+  };
+
+  // src/devices/annotations/menstrual.ts
+  var MENSTRUAL_CYCLE_PHASE = {
+    unknown: -1,
+    menstrual: 1,
+    follicular: 2,
+    ovulation: 3,
+    luteal: 4,
+    pregnancy: 5
+  };
+
+  // src/devices/annotations/garmin.ts
+  var GARMIN_ACTIVITY_TYPE_MAP = {
+    sedentary: 0,
+    walking: 1,
+    running: 2,
+    wheelchair_push: 3,
+    generic: 4,
+    sleep: 5,
+    unknown: 255
+  };
+  var GARMIN_ACTIVITY_LEVEL_MAP = {
+    sedentary: 0,
+    active: 1,
+    highly_active: 2
   };
 
   // src/devices/annotations/google-health.ts
@@ -116,25 +142,6 @@ var Exports = (() => {
     awakeInBed: 7
   };
 
-  // src/devices/annotations/menstrual.ts
-  var MENSTRUAL_CYCLE_PHASE = {
-    unknown: -1,
-    menstrual: 1,
-    follicular: 2,
-    ovulation: 3,
-    luteal: 4,
-    pregnancy: 5
-  };
-  var MENSTRUAL_FLOW = {
-    unknown: -1,
-    none: 0,
-    unspecified: 1,
-    spotting: 2,
-    light: 3,
-    medium: 4,
-    heavy: 5
-  };
-
   // src/devices/annotations/categoricalLabels.ts
   function invertLabelMap(map) {
     const inverted = {};
@@ -143,7 +150,7 @@ var Exports = (() => {
     });
     return inverted;
   }
-  var SLEEP_LEVEL_LABELS = invertLabelMap(FITBIT_SLEEP_LEVEL_MAP);
+  var SLEEP_LEVEL_LABELS = invertLabelMap(SLEEP_LEVEL_MAP);
   var APPLE_HEALTH_SLEEP_STATE_LABELS = invertLabelMap(
     APPLE_HEALTH_SLEEP_STATE_MAP
   );
@@ -157,7 +164,6 @@ var Exports = (() => {
     3: "asleep"
   };
   var MENSTRUAL_CYCLE_PHASE_LABELS = invertLabelMap(MENSTRUAL_CYCLE_PHASE);
-  var MENSTRUAL_FLOW_LABELS = invertLabelMap(MENSTRUAL_FLOW);
   var OURA_ACTIVITY_LEVEL_LABELS = {
     0: "non_wear",
     1: "rest",
@@ -166,11 +172,8 @@ var Exports = (() => {
     4: "medium",
     5: "high"
   };
-  var GARMIN_ACTIVITY_LEVEL_LABELS = {
-    0: "sedentary",
-    1: "active",
-    2: "highly_active"
-  };
+  var GARMIN_ACTIVITY_LEVEL_LABELS = invertLabelMap(GARMIN_ACTIVITY_LEVEL_MAP);
+  var GARMIN_ACTIVITY_TYPE_LABELS = invertLabelMap(GARMIN_ACTIVITY_TYPE_MAP);
   var APPLE_HEALTH_MENSTRUAL_STATE_LABELS = {
     1: "unspecified",
     2: "light",
@@ -385,6 +388,7 @@ var Exports = (() => {
       activityLevel: { activityLevel: OURA_ACTIVITY_LEVEL_LABELS }
     },
     [DEVICE_KEY_TO_NAME.GARMIN.fullName]: {
+      activityType: { activityType: GARMIN_ACTIVITY_TYPE_LABELS },
       activityLevel: { activityLevel: GARMIN_ACTIVITY_LEVEL_LABELS },
       menstrualCycle: { phase: MENSTRUAL_CYCLE_PHASE_LABELS }
     },

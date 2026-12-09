@@ -81,6 +81,14 @@
       "expected": "active"
     },
     {
+      "name": "per device: Garmin epoch activity type",
+      "deviceName": "Garmin",
+      "annotationType": "activityType",
+      "column": "activityType",
+      "code": 2,
+      "expected": "running"
+    },
+    {
       "name": "per device: Google Health activity level",
       "deviceName": "Google Health",
       "annotationType": "activityLevel",

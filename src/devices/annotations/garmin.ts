@@ -1,24 +1,51 @@
 import { DEVICE_SIGNAL_TYPE } from '../types';
 import {
+  DEVICE_ANNOTATION_HEART_RATE,
   DEVICE_ANNOTATION_HRV_RMSSD,
+  DEVICE_ANNOTATION_ITEM_ACTIVE_CALORIES,
+  DEVICE_ANNOTATION_ITEM_DAILY_CALORIES,
+  DEVICE_ANNOTATION_ITEM_DAILY_DISTANCE,
+  DEVICE_ANNOTATION_ITEM_DAILY_FLOORS,
+  DEVICE_ANNOTATION_ITEM_DAILY_STEPS,
+  DEVICE_ANNOTATION_ITEM_INTERVAL_DISTANCE,
+  DEVICE_ANNOTATION_ITEM_INTERVAL_DURATION,
   DEVICE_ANNOTATION_ITEM_RESTING_HEART_RATE,
+  DEVICE_ANNOTATION_ITEM_STEPS,
+  DEVICE_ANNOTATION_RESPIRATORY_RATE,
   DEVICE_ANNOTATION_SKIN_TEMPERATURE_DEVIATION,
+  DEVICE_ANNOTATION_SLEEP,
+  DEVICE_ANNOTATION_SPO2,
+  DEVICE_ANNOTATION_STRESS,
 } from './base';
-import {
-  FITBIT_BREATHING_RATE_ANNOTATION,
-  FITBIT_HEART_RATE_ANNOTATION,
-  FITBIT_SLEEP_ANNOTATION,
-  FITBIT_SPO2_ANNOTATION,
-} from './fitbit';
 import { MENSTRUAL_CYCLE_ANNOTATION } from './menstrual';
-import { OURA_STRESS_ANNOTATION } from './oura';
 import { DEVICE_ANNOTATION, DEVICE_ANNOTATION_ITEM } from './types';
-import {
-  BLE_CPMS_ANNOTATION_ITEM_DAILY_CALORIES,
-  BLE_CPMS_ANNOTATION_ITEM_DAILY_DISTANCE,
-  BLE_CPMS_ANNOTATION_ITEM_DAILY_FLOORS,
-  BLE_CPMS_ANNOTATION_ITEM_DAILY_STEPS,
-} from './wearOS3';
+
+export type GarminActivityTypeTypes =
+  | 'sedentary'
+  | 'walking'
+  | 'running'
+  | 'wheelchair_push'
+  | 'generic'
+  | 'sleep'
+  | 'unknown';
+
+export const GARMIN_ACTIVITY_TYPE_MAP: { [key in GarminActivityTypeTypes]: number } = {
+  sedentary: 0,
+  walking: 1,
+  running: 2,
+  wheelchair_push: 3,
+  generic: 4,
+  sleep: 5,
+  unknown: 255,
+};
+
+export type GarminActivityLevelTypes = 'sedentary' | 'active' | 'highly_active';
+
+export const GARMIN_ACTIVITY_LEVEL_MAP: { [key in GarminActivityLevelTypes]: number } = {
+  sedentary: 0,
+  active: 1,
+  highly_active: 2,
+};
 
 // Body Battery: Garmin's 0-100 energy level, sampled alongside stress
 // (stressDetails.timeOffsetBodyBatteryValues).
@@ -85,10 +112,15 @@ export const GARMIN_ANNOTATION_ITEM_BLOOD_PRESSURE: DEVICE_ANNOTATION_ITEM = {
 };
 export const GARMIN_BLOOD_PRESSURE_ANNOTATION: DEVICE_ANNOTATION = [GARMIN_ANNOTATION_ITEM_BLOOD_PRESSURE];
 
-// Activity epochs (/epochs): 15-minute monitoring windows, one item per epoch,
-// anchored at the epoch start. A window split across activity types arrives as one
-// epoch per type (same timestamp, own active time). The level uses Garmin's own
-// 3-step intensity — deliberately not Oura's 0-5 scale; each device documents its own.
+// Activity epochs (/epochs): 15-minute windows. Garmin sends one record per activity type
+// in a window (same start time), so the activity signal has one item per record, while
+// steps, distance and active calories hold the sum over all records of a window.
+export const GARMIN_ANNOTATION_ITEM_ACTIVITY_TYPE: DEVICE_ANNOTATION_ITEM = {
+  type: 'activityType',
+  size: 1,
+  format: 'unsignedInt',
+  note: '0=sedentary, 1=walking, 2=running, 3=wheelchair push, 4=generic, 5=sleep, 255=unknown (Garmin epoch activity type)',
+};
 export const GARMIN_ANNOTATION_ITEM_ACTIVITY_LEVEL: DEVICE_ANNOTATION_ITEM = {
   type: 'activityLevel',
   size: 1,
@@ -101,44 +133,63 @@ export const GARMIN_ANNOTATION_ITEM_ACTIVITY_METS: DEVICE_ANNOTATION_ITEM = {
   format: 'float32',
   littleEndian: true,
   unit: 'MET',
-  note: 'average METs over the epoch; 0 when Garmin sent none',
+  note: 'average METs over the active time of this activity type; 0 when Garmin sent none',
 };
 export const GARMIN_ANNOTATION_ITEM_ACTIVITY_ACTIVE_TIME: DEVICE_ANNOTATION_ITEM = {
-  type: 'duration',
+  type: 'activeTime',
   size: 2,
   format: 'unsignedInt',
   littleEndian: true,
   unit: 's',
-  note: 'active seconds within the 15-minute epoch',
+  note: 'seconds of the window spent in this activity type',
 };
 export const GARMIN_ACTIVITY_ANNOTATION: DEVICE_ANNOTATION = [
+  GARMIN_ANNOTATION_ITEM_ACTIVITY_TYPE,
   GARMIN_ANNOTATION_ITEM_ACTIVITY_LEVEL,
   GARMIN_ANNOTATION_ITEM_ACTIVITY_METS,
   GARMIN_ANNOTATION_ITEM_ACTIVITY_ACTIVE_TIME,
+  DEVICE_ANNOTATION_ITEM_INTERVAL_DURATION,
+];
+export const GARMIN_STEPS_ANNOTATION: DEVICE_ANNOTATION = [
+  DEVICE_ANNOTATION_ITEM_STEPS,
+  DEVICE_ANNOTATION_ITEM_INTERVAL_DURATION,
+];
+export const GARMIN_DISTANCE_ANNOTATION: DEVICE_ANNOTATION = [
+  DEVICE_ANNOTATION_ITEM_INTERVAL_DISTANCE,
+  DEVICE_ANNOTATION_ITEM_INTERVAL_DURATION,
+];
+// Epoch active kilocalories exclude the resting (BMR) burn.
+export const GARMIN_ACTIVE_CALORIES_ANNOTATION: DEVICE_ANNOTATION = [
+  DEVICE_ANNOTATION_ITEM_ACTIVE_CALORIES,
+  DEVICE_ANNOTATION_ITEM_INTERVAL_DURATION,
 ];
 
-// Garmin Health API metrics re-use the shared Fitbit buffer encodings so a study can
+// Garmin Health API metrics re-use the shared buffer encodings (base.ts) so a study can
 // ingest Fitbit, Google Health, Oura and Garmin through the same FHIR pipeline.
 // TODO: add body battery / VO2 max once dedicated DEVICE_SIGNAL_TYPEs exist for them.
 export const GARMIN_SIGNAL_TYPE_ANNOTATIONS: {
   [key in DEVICE_SIGNAL_TYPE]?: DEVICE_ANNOTATION;
 } = {
-  heartRate: FITBIT_HEART_RATE_ANNOTATION,
+  heartRate: DEVICE_ANNOTATION_HEART_RATE,
   hrvRmssd: DEVICE_ANNOTATION_HRV_RMSSD,
-  spo2: FITBIT_SPO2_ANNOTATION,
-  sleep: FITBIT_SLEEP_ANNOTATION,
+  spo2: DEVICE_ANNOTATION_SPO2,
+  sleep: DEVICE_ANNOTATION_SLEEP,
   // Running day total from /dailies, re-sent with every sync.
-  dailySteps: [BLE_CPMS_ANNOTATION_ITEM_DAILY_STEPS],
+  dailySteps: [DEVICE_ANNOTATION_ITEM_DAILY_STEPS],
   // Running day total of activeKilocalories + bmrKilocalories, i.e. total burn.
-  dailyCalories: [BLE_CPMS_ANNOTATION_ITEM_DAILY_CALORIES],
-  respiratoryRate: FITBIT_BREATHING_RATE_ANNOTATION,
+  dailyCalories: [DEVICE_ANNOTATION_ITEM_DAILY_CALORIES],
+  // Per 15-minute epoch from /epochs: the sum over all activity records of the window.
+  steps: GARMIN_STEPS_ANNOTATION,
+  distance: GARMIN_DISTANCE_ANNOTATION,
+  activeCalories: GARMIN_ACTIVE_CALORIES_ANNOTATION,
+  respiratoryRate: DEVICE_ANNOTATION_RESPIRATORY_RATE,
   skinTemperatureDeviation: DEVICE_ANNOTATION_SKIN_TEMPERATURE_DEVIATION,
-  stress: OURA_STRESS_ANNOTATION,
+  stress: DEVICE_ANNOTATION_STRESS,
   menstrualCycle: MENSTRUAL_CYCLE_ANNOTATION,
   // Daily floors climbed: cumulative day total from /dailies (same float32 encoding
   // as the Wear OS daily counter).
-  dailyFloors: [BLE_CPMS_ANNOTATION_ITEM_DAILY_FLOORS],
-  dailyDistance: [BLE_CPMS_ANNOTATION_ITEM_DAILY_DISTANCE],
+  dailyFloors: [DEVICE_ANNOTATION_ITEM_DAILY_FLOORS],
+  dailyDistance: [DEVICE_ANNOTATION_ITEM_DAILY_DISTANCE],
   restingHeartRate: [DEVICE_ANNOTATION_ITEM_RESTING_HEART_RATE],
   bodyBattery: GARMIN_BODY_BATTERY_ANNOTATION,
   sleepScore: GARMIN_SLEEP_SCORE_ANNOTATION,

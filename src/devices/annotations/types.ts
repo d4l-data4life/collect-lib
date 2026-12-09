@@ -48,54 +48,14 @@ export type DEVICE_ANNOTATION_DATA_TYPE =
   | 'samsungSdkAcceleration'
   | 'samsungSdkInterbeatInterval'
   | 'samsungSdkIbiStatus'
-  // Fitbit types
-  | 'skinTemperature'
-  | 'sleepLevel'
-  | 'duration'
-  | 'respiratoryRate'
-  | 'hrv'
-  | 'hrvRmssd'
-  | 'calories'
-  | 'steps'
-  | 'activeCalories'
-  | 'dailyCaloriesTotal'
-  | 'dailyStepsTotal'
-  // Google Health types
-  | 'floors'
-  | 'elevationGain'
-  | 'heartRateZone'
-  | 'activeZoneMinutes'
-  // Apple Health types
+  | DEVICE_ANNOTATION_DATA_TYPE_FITBIT
+  | DEVICE_ANNOTATION_DATA_TYPE_GOOGLE_HEALTH
   | DEVICE_ANNOTATION_DATA_TYPE_APPLE
-  // Oura types
-  | 'stress'
-  | 'workout'
-  | 'tag'
-  | 'cardiovascularAge'
-  | 'activityLevel'
-  | 'batteryLevel'
-  | 'skinTemperatureDeviation'
-  | 'menstrualCycle'
-  | 'menstrualFlow'
-  | 'bodyBattery'
-  | 'sleepScore'
-  | 'bodyComposition'
-  | 'bloodPressure'
-  // Health Connect types
-  | 'sleepStage'
-  | 'exerciseType'
-  | 'power'
-  | 'vo2maxMeasurementMethod'
-  // Line Systems (Line Portal) types
-  | 'cgm'
-  | 'bgm'
-  | 'bgmSubType'
-  | 'bolus'
-  | 'basal'
-  | 'basalState'
-  | 'insulinOrigin'
-  | 'deviceEventType'
-  | 'deviceEventSource'
+  | DEVICE_ANNOTATION_DATA_TYPE_OURA
+  | DEVICE_ANNOTATION_DATA_TYPE_GARMIN
+  | DEVICE_ANNOTATION_DATA_TYPE_HEALTH_CONNECT
+  | DEVICE_ANNOTATION_DATA_TYPE_LINE_SYSTEMS
+  | DEVICE_ANNOTATION_DATA_TYPE_POLAR
   // Common types for SDK sources
   | 'dataSource'
 
@@ -123,9 +83,22 @@ export type DEVICE_ANNOTATION_DATA_TYPE =
 // | 'internal_magnetometer'
 // | 'internal_beacon_sensing';
 
+export type DEVICE_ANNOTATION_DATA_TYPE_FITBIT =
+  | 'heartRate'
+  | 'hrv'
+  | 'respiratoryRate'
+  | 'skinTemperature'
+  | 'spo2'
+  | 'steps'
+  | 'calories'
+  // Sleep (sleepLevel + shared duration channel)
+  | 'sleepLevel'
+  | 'duration';
+
 export type DEVICE_ANNOTATION_DATA_TYPE_APPLE =
   // Quantity & activity
   | 'steps'
+  | 'activeCalories'
   | 'distance'
   | 'heartRate'
   | 'restingHeartRate'
@@ -144,6 +117,106 @@ export type DEVICE_ANNOTATION_DATA_TYPE_APPLE =
   | 'contraceptiveType'
   | 'pregnancyState'
   | 'lactationState';
+
+export type DEVICE_ANNOTATION_DATA_TYPE_GOOGLE_HEALTH =
+  // Fitbit-era signals
+  | 'activeCalories'
+  | 'steps'
+  | 'heartRate'
+  | 'hrvRmssd'
+  | 'respiratoryRate'
+  | 'skinTemperatureDeviation'
+  | 'sleepLevel'
+  | 'duration'
+  | 'spo2'
+  // Daily / interval signals
+  | 'restingHeartRate'
+  | 'distance'
+  | 'floors'
+  | 'elevationGain'
+  | 'heartRateZone'
+  | 'activeZoneMinutes'
+  | 'activityLevel'
+  | 'vo2max';
+
+export type DEVICE_ANNOTATION_DATA_TYPE_OURA =
+  // Vitals
+  | 'heartRate'
+  | 'hrvRmssd'
+  | 'spo2'
+  | 'respiratoryRate'
+  | 'skinTemperatureDeviation'
+  | 'stress'
+  | 'cardiovascularAge'
+  // Sleep (sleepLevel + shared duration channel)
+  | 'sleepLevel'
+  | 'duration'
+  // Activity
+  | 'activityLevel'
+  | 'workout'
+  | 'dailyStepsTotal'
+  | 'dailyCaloriesTotal'
+  // Other
+  | 'tag'
+  | 'batteryLevel';
+
+export type DEVICE_ANNOTATION_DATA_TYPE_GARMIN =
+  // Vitals
+  | 'heartRate'
+  | 'restingHeartRate'
+  | 'hrvRmssd'
+  | 'spo2'
+  | 'respiratoryRate'
+  | 'skinTemperatureDeviation'
+  | 'stress'
+  | 'bodyBattery'
+  | 'vo2max'
+  // Sleep (sleepLevel + shared duration channel)
+  | 'sleepLevel'
+  | 'duration'
+  | 'sleepScore'
+  // Daily totals (/dailies)
+  | 'dailySteps'
+  | 'dailyDistance'
+  | 'dailyCalories'
+  | 'dailyFloors'
+  // 15-minute epochs (/epochs)
+  | 'steps'
+  | 'distance'
+  | 'activeCalories'
+  | 'activityType'
+  | 'activityLevel'
+  | 'averageMetabolicEquivalent'
+  | 'activeTime'
+  // Measurements and cycle
+  | 'bodyComposition'
+  | 'bloodPressure'
+  | 'menstrualCycle';
+
+export type DEVICE_ANNOTATION_DATA_TYPE_HEALTH_CONNECT =
+  | 'steps'
+  | 'speed'
+  | 'power'
+  | 'spo2'
+  | 'vo2max'
+  | 'vo2maxMeasurementMethod'
+  | 'exerciseType'
+  // Sleep (sleepStage + shared duration channel)
+  | 'sleepStage'
+  | 'duration';
+
+export type DEVICE_ANNOTATION_DATA_TYPE_LINE_SYSTEMS =
+  | 'cgm'
+  | 'bgm'
+  | 'bgmSubType'
+  | 'bolus'
+  | 'basal'
+  | 'basalState'
+  | 'insulinOrigin'
+  | 'deviceEventType'
+  | 'deviceEventSource';
+
+export type DEVICE_ANNOTATION_DATA_TYPE_POLAR = 'heartRate' | 'ecg';
 
 export type DEVICE_ANNOTATION_DATA_FORMAT =
   | 'bitmask'
