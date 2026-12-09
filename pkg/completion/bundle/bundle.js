@@ -7187,7 +7187,7 @@ var Exports = (() => {
       routineTimes[routineName] = routineEntries ? sortDates2(routineEntries.map((el) => new Date(el.time)))[0] : null;
     }
     for (const responseName of context.responseNames || []) {
-      const sentAt = subject.notificationTimes?.[responseName];
+      const sentAt = subject.responseTimes?.[responseName];
       responseTimes[responseName] = sentAt ? new Date(sentAt) : null;
     }
     return {

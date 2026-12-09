@@ -8,20 +8,20 @@ import (
 )
 
 // SubjectCompletion is one participant's completion data from data-receiver.
-// research-pillars adds NotificationTimes: the send time per notification name.
+// research-pillars adds ResponseTimes: when each Message and Notification was sent to the participant, by name.
 // UTCOffsetMinutes is the fallback when TimeZone is empty or unknown.
 type SubjectCompletion struct {
-	SubjectID         string                          `json:"subjectID"`
-	ParticipantCode   string                          `json:"participantCode"`
-	StartDate         time.Time                       `json:"startDate"`
-	TimeZone          string                          `json:"timeZone,omitempty"`
-	UTCOffsetMinutes  *int                            `json:"utcOffsetMinutes,omitempty"`
-	Language          string                          `json:"language,omitempty"`
-	NotificationTimes map[string]time.Time            `json:"notificationTimes,omitzero"`
-	Questionnaires    map[string][]ResourceCompletion `json:"questionnaires"`
-	Routines          map[string][]ResourceCompletion `json:"routines"`
-	Recommendations   map[string][]ResourceCompletion `json:"recommendations"`
-	Reports           map[string][]ResourceCompletion `json:"reports"`
+	SubjectID        string                          `json:"subjectID"`
+	ParticipantCode  string                          `json:"participantCode"`
+	StartDate        time.Time                       `json:"startDate"`
+	TimeZone         string                          `json:"timeZone,omitempty"`
+	UTCOffsetMinutes *int                            `json:"utcOffsetMinutes,omitempty"`
+	Language         string                          `json:"language,omitempty"`
+	ResponseTimes    map[string]time.Time            `json:"responseTimes,omitzero"`
+	Questionnaires   map[string][]ResourceCompletion `json:"questionnaires"`
+	Routines         map[string][]ResourceCompletion `json:"routines"`
+	Recommendations  map[string][]ResourceCompletion `json:"recommendations"`
+	Reports          map[string][]ResourceCompletion `json:"reports"`
 }
 
 // ResourceCompletion is one questionnaire response, routine recording, recommendation or report

@@ -23,13 +23,13 @@ const stepAfterNotification: ProgramSurveyStep = {
 
 describe('getConditionalDates', () => {
   it('starts when the notification was sent to the participant', () => {
-    const sent = { ...subject, notificationTimes: { n1: '2021-03-07T12:00:00.000Z' } };
+    const sent = { ...subject, responseTimes: { n1: '2021-03-07T12:00:00.000Z' } };
     const { startDate } = getConditionalDates(stepAfterNotification, frequency, sent, 'UTC');
     expect(startDate).toEqual(new Date('2021-03-07T12:00:00.000Z'));
   });
 
   it('has no start for a participant the notification was not sent to', () => {
-    const notSent = { ...subject, notificationTimes: { other: '2021-03-07T12:00:00.000Z' } };
+    const notSent = { ...subject, responseTimes: { other: '2021-03-07T12:00:00.000Z' } };
     expect(getConditionalDates(stepAfterNotification, frequency, notSent, 'UTC').startDate).toBeUndefined();
     expect(getConditionalDates(stepAfterNotification, frequency, subject, 'UTC').startDate).toBeUndefined();
   });

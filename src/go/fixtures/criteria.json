@@ -65,7 +65,7 @@
       "startDate": "2026-03-25T07:00:00Z",
       "timeZone": "Europe/Berlin",
       "utcOffsetMinutes": 60,
-      "notificationTimes": {
+      "responseTimes": {
         "reminder": "2026-03-27T10:00:00Z"
       },
       "questionnaires": {

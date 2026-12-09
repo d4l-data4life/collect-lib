@@ -25,8 +25,8 @@ export type SubjectCompletion = {
   utcOffsetMinutes?: number;
   // language of the participant's latest upload that had one, e.g. `de`
   language?: string;
-  // When each notification was sent to the participant, by notification name; added by research-pillars
-  notificationTimes?: { [notificationName: string]: string };
+  // When each Message and Notification was sent to the participant, by name; added by research-pillars
+  responseTimes?: { [responseName: string]: string };
   questionnaires: { [name: string]: ResourceCompletion[] };
   routines: { [name: string]: ResourceCompletion[] };
   recommendations: { [name: string]: ResourceCompletion[] };

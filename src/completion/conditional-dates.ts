@@ -13,7 +13,7 @@ import { SubjectCompletion } from './types';
 /**
  * A participant's start and end of a Task's step, from the step's start and end conditions.
  * The start is undefined while the step has not started for the participant.
- * Notification conditions use when the notification was sent to the participant (`notificationTimes`).
+ * Response conditions use when the Message or Notification was sent to the participant (`responseTimes`).
  * Dates are calculated in `zone`, the participant's time zone (luxon's default zone if undefined).
  */
 export const getConditionalDates = (
@@ -77,7 +77,7 @@ function getGuardParams(subject: SubjectCompletion, context: GuardContext, zone?
       : null;
   }
   for (const responseName of context.responseNames || []) {
-    const sentAt = subject.notificationTimes?.[responseName];
+    const sentAt = subject.responseTimes?.[responseName];
     responseTimes[responseName] = sentAt ? new Date(sentAt) : null;
   }
 
