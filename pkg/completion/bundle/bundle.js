@@ -7495,22 +7495,10 @@ var Exports = (() => {
     if (ianaZone) {
       return ianaZone;
     }
-    const offsetMinutes = parseUTCOffset(subject.utcOffset);
-    if (offsetMinutes !== void 0) {
-      return FixedOffsetZone.instance(offsetMinutes);
+    if (subject.utcOffsetMinutes !== void 0 && subject.utcOffsetMinutes !== null) {
+      return FixedOffsetZone.instance(subject.utcOffsetMinutes);
     }
     return FixedOffsetZone.utcInstance;
-  };
-  var parseUTCOffset = (offset2) => {
-    if (offset2 === "Z") {
-      return 0;
-    }
-    const match2 = offset2?.match(/^([+-])(\d{2}):?(\d{2})$/);
-    if (!match2) {
-      return void 0;
-    }
-    const minutes = Number(match2[2]) * 60 + Number(match2[3]);
-    return match2[1] === "-" ? -minutes : minutes;
   };
 
   // src/completion/completion.ts

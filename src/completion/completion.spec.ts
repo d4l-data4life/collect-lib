@@ -102,7 +102,7 @@ describe('calculateCompletion', () => {
   it("calculates each participant's windows in their own time zone", () => {
     const statistics = {
       tokyo: subject('tokyo', { timeZone: 'Asia/Tokyo' }),
-      offset: subject('offset', { utcOffset: '-05:00' }),
+      offset: subject('offset', { utcOffsetMinutes: -300 }),
       none: subject('none'),
     };
     const { taskData } = calculateCompletion({

@@ -21,8 +21,8 @@ export type SubjectCompletion = {
   startDate: string;
   // IANA time zone from the participant's latest upload that had one, e.g. `Europe/Berlin`
   timeZone?: string;
-  // UTC offset of the participant's latest upload, e.g. `+01:00`; used without a valid `timeZone`
-  utcOffset?: string;
+  // UTC offset of the participant's latest upload in minutes east of UTC, e.g. `60`; used without a valid `timeZone`
+  utcOffsetMinutes?: number;
   // language of the participant's latest upload that had one, e.g. `de`
   language?: string;
   // When each notification was sent to the participant, by notification name; added by research-pillars

@@ -32,7 +32,7 @@ Tags from before the move to d4l-data4life declare the old module path and don't
 | `pkg/guard`             | `generateStepGuard` (`src/helper/guard.ts`)                                      | `FulfillmentDate(StepCondition, Params)`                                     |
 | `pkg/categoricallabels` | `CATEGORICAL_LABELS` (`src/devices/annotations/categoricalLabels.ts`)            | `Label(deviceName, annotationType, column, code)`                            |
 | `pkg/completion`        | `evaluateCriteria` (`src/completion/criteria.ts`)                                | `EvaluateCriteria(CriteriaInput)`                                            |
-| `pkg/statistics`        | types only: data-receiver's statistics responses (`src/completion/types.ts`)     | `SubjectCompletion`, `ResourceCompletion`, `FormatUTCOffset(minutes)`        |
+| `pkg/statistics`        | types only: data-receiver's statistics responses (`src/completion/types.ts`)     | `SubjectCompletion`, `ResourceCompletion`                                    |
 
 ### pkg/fhirquestionnaire
 

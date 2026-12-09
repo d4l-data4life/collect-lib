@@ -64,7 +64,7 @@
       "participantCode": "code-berlin",
       "startDate": "2026-03-25T07:00:00Z",
       "timeZone": "Europe/Berlin",
-      "utcOffset": "+01:00",
+      "utcOffsetMinutes": 60,
       "notificationTimes": {
         "reminder": "2026-03-27T10:00:00Z"
       },
@@ -94,7 +94,7 @@
       "participantCode": "code-offset",
       "startDate": "2026-03-25T07:00:00Z",
       "timeZone": "Mars/Olympus_Mons",
-      "utcOffset": "+01:00",
+      "utcOffsetMinutes": 60,
       "questionnaires": {},
       "routines": {},
       "recommendations": null,
