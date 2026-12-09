@@ -21,6 +21,7 @@ import (
 
 	"github.com/d4l-data4life/collect-lib/pkg/guard"
 	"github.com/d4l-data4life/collect-lib/pkg/internal/jsbundle"
+	"github.com/d4l-data4life/collect-lib/pkg/statistics"
 )
 
 //go:embed bundle/bundle.js
@@ -118,37 +119,15 @@ type ProgramStep struct {
 	End         *StepCondition `json:"end,omitempty"`
 }
 
-// SubjectCompletion is one participant's completion data, as data-receiver's completion
-// statistics return it, with NotificationTimes added by research-pillars: when each
-// notification, by name, was sent to the participant. TimeZone is an IANA zone and UTCOffset
-// an ISO 8601 offset like "+01:00", used when TimeZone is empty or cannot be loaded.
-type SubjectCompletion struct {
-	SubjectID         string                          `json:"subjectID"`
-	ParticipantCode   string                          `json:"participantCode"`
-	StartDate         time.Time                       `json:"startDate"`
-	TimeZone          string                          `json:"timeZone,omitempty"`
-	UTCOffset         string                          `json:"utcOffset,omitempty"`
-	NotificationTimes map[string]time.Time            `json:"notificationTimes,omitzero"`
-	Questionnaires    map[string][]ResourceCompletion `json:"questionnaires,omitzero"`
-	Routines          map[string][]ResourceCompletion `json:"routines,omitzero"`
-}
-
-// ResourceCompletion is one questionnaire response or routine recording of a participant.
-type ResourceCompletion struct {
-	ID      string    `json:"id"`
-	Time    time.Time `json:"time"`
-	Skipped bool      `json:"skipped"`
-}
-
 // CriteriaInput is what EvaluateCriteria evaluates. Statistics are keyed by subject ID and
 // Tasks by name; Tasks are those of the criteria's Task type. A zero Now means time.Now().
 type CriteriaInput struct {
-	Statistics       map[string]SubjectCompletion `json:"statistics"`
-	Criteria         Criteria                     `json:"criteria"`
-	RelativeSchedule *RelativeSchedule            `json:"relativeSchedule,omitempty"`
-	Tasks            map[string]Task              `json:"tasks"`
-	Steps            []ProgramStep                `json:"steps"`
-	Now              time.Time                    `json:"now"`
+	Statistics       map[string]statistics.SubjectCompletion `json:"statistics"`
+	Criteria         Criteria                                `json:"criteria"`
+	RelativeSchedule *RelativeSchedule                       `json:"relativeSchedule,omitempty"`
+	Tasks            map[string]Task                         `json:"tasks"`
+	Steps            []ProgramStep                           `json:"steps"`
+	Now              time.Time                               `json:"now"`
 }
 
 // CriteriaResult is one participant's evaluation. LatestWindow is nil while the Task has not

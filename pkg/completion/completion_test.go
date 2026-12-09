@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/d4l-data4life/collect-lib/pkg/completion"
+	"github.com/d4l-data4life/collect-lib/pkg/statistics"
 )
 
 // Shared with src/go/completion.test.ts, which checks the same cases against the TypeScript.
@@ -27,7 +28,7 @@ type fixtureCase struct {
 type fixture struct {
 	Tasks      map[string]map[string]completion.Task   `json:"tasks"`
 	Steps      []completion.ProgramStep                `json:"steps"`
-	Statistics map[string]completion.SubjectCompletion `json:"statistics"`
+	Statistics map[string]statistics.SubjectCompletion `json:"statistics"`
 	Cases      []fixtureCase                           `json:"cases"`
 }
 
@@ -111,7 +112,7 @@ func TestEvaluateCriteria_IANAZoneFromGoAcrossDST(t *testing.T) {
 	berlin := f.Statistics["berlin"]
 	in := f.input(tc)
 
-	in.Statistics = map[string]completion.SubjectCompletion{"berlin": berlin}
+	in.Statistics = map[string]statistics.SubjectCompletion{"berlin": berlin}
 	got, err := completion.EvaluateCriteria(in)
 	if err != nil {
 		t.Fatal(err)
@@ -124,7 +125,7 @@ func TestEvaluateCriteria_IANAZoneFromGoAcrossDST(t *testing.T) {
 	// A zone Go cannot load falls back to the UTC offset, as does "Local", which luxon rejects too.
 	for _, zone := range []string{"Unknown/Zone", "Local"} {
 		berlin.TimeZone = zone
-		in.Statistics = map[string]completion.SubjectCompletion{"berlin": berlin}
+		in.Statistics = map[string]statistics.SubjectCompletion{"berlin": berlin}
 		got, err := completion.EvaluateCriteria(in)
 		if err != nil {
 			t.Fatal(err)
@@ -170,7 +171,7 @@ func TestEvaluateCriteria_Concurrent(t *testing.T) {
 func BenchmarkEvaluateCriteria(b *testing.B) {
 	f, _ := readFixture(b)
 	in := f.input(f.Cases[2])
-	in.Statistics = map[string]completion.SubjectCompletion{}
+	in.Statistics = map[string]statistics.SubjectCompletion{}
 	for i := range 500 {
 		s := f.Statistics["berlin"]
 		s.SubjectID = fmt.Sprintf("s%d", i)

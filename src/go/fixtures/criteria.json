@@ -85,7 +85,9 @@
             "skipped": true
           }
         ]
-      }
+      },
+      "recommendations": null,
+      "reports": null
     },
     "offset": {
       "subjectID": "offset",
@@ -94,14 +96,18 @@
       "timeZone": "Mars/Olympus_Mons",
       "utcOffset": "+01:00",
       "questionnaires": {},
-      "routines": {}
+      "routines": {},
+      "recommendations": null,
+      "reports": null
     },
     "utc": {
       "subjectID": "utc",
       "participantCode": "code-utc",
       "startDate": "2026-03-26T12:00:00Z",
       "questionnaires": {},
-      "routines": {}
+      "routines": {},
+      "recommendations": null,
+      "reports": null
     },
     "late": {
       "subjectID": "late",
@@ -109,7 +115,9 @@
       "startDate": "2026-04-05T00:00:00Z",
       "timeZone": "Europe/Berlin",
       "questionnaires": {},
-      "routines": {}
+      "routines": {},
+      "recommendations": null,
+      "reports": null
     }
   },
   "cases": [

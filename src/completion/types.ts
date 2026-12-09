@@ -2,14 +2,19 @@ import { CompletionStatus, FrequencyType, RecipientCriteria } from '../types';
 
 export type TaskType = RecipientCriteria['taskType'];
 
-/** One questionnaire response or routine recording of a participant, from data-receiver. */
+/**
+ * One questionnaire response, routine recording, recommendation or report of a participant, from data-receiver.
+ * Go twin: `pkg/statistics`.
+ */
 export type ResourceCompletion = {
   id: string;
   time: string;
   skipped: boolean;
+  // questionnaire version, for questionnaire responses only
+  version?: string;
 };
 
-/** Completion data of one participant, as data-receiver's completion statistics return it. */
+/** Completion data of one participant, as data-receiver's completion statistics return it. Go twin: `pkg/statistics`. */
 export type SubjectCompletion = {
   subjectID: string;
   participantCode: string;
@@ -18,6 +23,8 @@ export type SubjectCompletion = {
   timeZone?: string;
   // UTC offset of the participant's latest upload, e.g. `+01:00`; used without a valid `timeZone`
   utcOffset?: string;
+  // language of the participant's latest upload that had one, e.g. `de`
+  language?: string;
   // When each notification was sent to the participant, by notification name; added by research-pillars
   notificationTimes?: { [notificationName: string]: string };
   questionnaires: { [name: string]: ResourceCompletion[] };

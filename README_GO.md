@@ -32,6 +32,7 @@ Tags from before the move to d4l-data4life declare the old module path and don't
 | `pkg/guard`             | `generateStepGuard` (`src/helper/guard.ts`)                                      | `FulfillmentDate(StepCondition, Params)`                                     |
 | `pkg/categoricallabels` | `CATEGORICAL_LABELS` (`src/devices/annotations/categoricalLabels.ts`)            | `Label(deviceName, annotationType, column, code)`                            |
 | `pkg/completion`        | `evaluateCriteria` (`src/completion/criteria.ts`)                                | `EvaluateCriteria(CriteriaInput)`                                            |
+| `pkg/statistics`        | types only: data-receiver's statistics responses (`src/completion/types.ts`)     | `SubjectCompletion`, `ResourceCompletion`, `FormatUTCOffset(minutes)`        |
 
 ### pkg/fhirquestionnaire
 
@@ -112,7 +113,7 @@ Evaluates Recipient Criteria the same way the studio does: per participant their
 import "github.com/d4l-data4life/collect-lib/pkg/completion"
 
 results, err := completion.EvaluateCriteria(completion.CriteriaInput{
-	Statistics:       statistics, // data-receiver completion statistics plus notificationTimes, by subject ID
+	Statistics:       subjects, // data-receiver completion statistics plus notificationTimes, by subject ID
 	Criteria:         completion.Criteria{TaskType: completion.TaskTypeQuestionnaire, TaskName: "q3", Status: completion.StatusPending},
 	RelativeSchedule: &completion.RelativeSchedule{Amount: 1, Unit: completion.UnitDays, Anchor: completion.AnchorExpiration},
 	Tasks:            questionnaires, // the Tasks of the criteria's Task type, by name
@@ -122,7 +123,8 @@ results, err := completion.EvaluateCriteria(completion.CriteriaInput{
 // results["subject-id"].Matches, .LatestWindow, .PlannedReleaseTime
 ```
 
-- **Input:** `Task`, `ProgramStep` and `SubjectCompletion` hold only the fields the calculation needs, so the survey, routine and program payloads and data-receiver's statistics can be decoded into them.
+- **Input:** `Task` and `ProgramStep` hold only the fields the calculation needs, so the survey, routine and program payloads can be decoded into them.
+  Statistics are `statistics.SubjectCompletion`, the type data-receiver's completion statistics are served with.
   Step conditions are `guard.StepCondition`.
 - **Time zones:** windows are calculated in each participant's zone, as in the studio, not in the service's.
   luxon has no IANA zones without `Intl`, so the bundle takes their offsets from Go's `time.LoadLocation` through a Go function defined with `jsbundle.WithGlobal`.

@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Task completion calculation, moved from the research studio, in the participant's time zone
 - `evaluateCriteria` and helpers for Recipient Criteria and Relative Schedules
 - Go package `pkg/completion` with `EvaluateCriteria`
+- Go package `pkg/statistics` with the types of data-receiver's statistics responses
 - `timeOverwriter` time function
 
 ### Changed
