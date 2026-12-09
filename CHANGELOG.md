@@ -9,6 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+### Changed
+
+### Deprecated
+
+### Removed
+
+### Fixed
+
+### Security
+
+## [v1.66.0] - 2026-12-09
+
+### Added
+
 - `GARMIN_ACTIVITY_TYPE_LABELS` for the Garmin epoch `activityType` codes
 - Garmin per-epoch `steps`, `distance` and `activeCalories` (with window `duration`), next to the daily totals
 - `DEVICE_ANNOTATION_DATA_TYPE_GARMIN`, the annotation data types Garmin uses, like `DEVICE_ANNOTATION_DATA_TYPE_APPLE`
@@ -20,15 +34,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Breaking:** Garmin `activity` has one item per epoch record with `activityType`, `activeTime` and window `duration`
 - **Breaking:** shared annotations moved to `base.ts` with provider-neutral names (e.g. `FITBIT_SLEEP_ANNOTATION` → `DEVICE_ANNOTATION_SLEEP`); encodings unchanged
 
-### Deprecated
-
 ### Removed
 
 - unused `menstrualFlow` annotation and its `MENSTRUAL_FLOW*` exports
-
-### Fixed
-
-### Security
 
 ## [v1.65.0] - 2026-12-07
 
@@ -727,7 +735,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - FHIR generation module
 - Donation SDK including encryption protocols
 
-[Unreleased]: https://github.com/gesundheitscloud/collect-lib/compare/v1.65.0...HEAD
+[Unreleased]: https://github.com/gesundheitscloud/collect-lib/compare/v1.66.0...HEAD
+[v1.66.0]: https://github.com/gesundheitscloud/collect-lib/compare/v1.65.0...v1.66.0
 [v1.65.0]: https://github.com/gesundheitscloud/collect-lib/compare/v1.64.1...v1.65.0
 [v1.64.1]: https://github.com/gesundheitscloud/collect-lib/compare/v1.64.0...v1.64.1
 [v1.64.0]: https://github.com/gesundheitscloud/collect-lib/compare/v1.63.2...v1.64.0
