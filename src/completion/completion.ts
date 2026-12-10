@@ -3,6 +3,7 @@ import {
   CompletionStatistics,
   CompletionTask,
   ProgramStep,
+  ResourceCompletion,
   SubjectCompletion,
   TaskMap,
   TaskType,
@@ -34,7 +35,23 @@ const stepTaskName = (step: ProgramStep, taskType: TaskType): string | undefined
   if (taskType === 'routine' && step.type === 'routine') {
     return step.routineName;
   }
+  if (taskType === 'display' && step.type === 'display') {
+    return step.displayName;
+  }
   return undefined;
+};
+
+// A participant's results for the Task of the type with the name.
+// Display results are split into recommendations and reports; display names are unique across both.
+const taskResults = (subject: SubjectCompletion, taskType: TaskType, name: string): ResourceCompletion[] => {
+  switch (taskType) {
+    case 'questionnaire':
+      return subject.questionnaires?.[name] ?? [];
+    case 'routine':
+      return subject.routines?.[name] ?? [];
+    case 'display':
+      return subject.recommendations?.[name] ?? subject.reports?.[name] ?? [];
+  }
 };
 
 /** The step that assigns the Task of the type with the name. */
@@ -45,7 +62,7 @@ export const findTaskStep = (
 ): ProgramStep | undefined => steps.find((step) => stepTaskName(step, taskType) === name);
 
 /**
- * Maps each Task of the type to its index among the steps of that type.
+ * Maps each Task of the type to its index among the steps that assign one of `tasks`.
  * Leaves out unpublished Tasks unless `includePreview` is set.
  */
 export const compileTaskMap = (
@@ -57,7 +74,7 @@ export const compileTaskMap = (
   const taskMap: TaskMap = {};
   const names = steps
     .map((step) => stepTaskName(step, taskType))
-    .filter((name): name is string => name !== undefined);
+    .filter((name): name is string => name !== undefined && tasks[name] !== undefined);
   names.forEach((name, index) => {
     const task = tasks[name];
     if (task && (task.publishedAt !== undefined || includePreview)) {
@@ -80,8 +97,7 @@ export const createTaskEngine = (
   now?: Date
 ): { engine: TaskEngine; startDate: Date } | undefined => {
   const zone = participantZone(subject);
-  const results =
-    (taskType === 'questionnaire' ? subject.questionnaires : subject.routines)?.[task.name] ?? [];
+  const results = taskResults(subject, taskType, task.name);
   const { startDate, endDate } = getConditionalDates(step, task.frequency, subject, zone);
   if (!startDate) {
     return undefined;

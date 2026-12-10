@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Recipient Criteria and Relative Schedules on `Message` and `Notification`
 - `plannedRecipients` on `Message` and `Notification`
-- Task completion calculation, moved from the research studio, in the participant's time zone
+- Task completion calculation moved from the research studio, in the participant's time zone
 - `evaluateCriteria`, `isRelativeScheduleAllowed` and helpers for Recipient Criteria and Relative Schedules
 - Go package `pkg/completion` with `EvaluateCriteria` and `IsRelativeScheduleAllowed`
 - Go package `pkg/types`, generated from `src/types` by `yarn generate:go`

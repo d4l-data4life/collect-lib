@@ -20,7 +20,7 @@ const (
 type RecipientCriteria struct {
 	// Type of the Task
 	TaskType TaskType `json:"taskType"`
-	// Name of the questionnaire or routine
+	// Name of the questionnaire, routine or display
 	TaskName string `json:"taskName"`
 	// Completion Status to match.
 	Status CompletionStatus `json:"status"`
@@ -34,6 +34,8 @@ const (
 	TaskTypeQuestionnaire TaskType = "questionnaire"
 	// A routine
 	TaskTypeRoutine TaskType = "routine"
+	// A recommendation or report
+	TaskTypeDisplay TaskType = "display"
 )
 
 // Release time of each recipient: `amount` `unit` since the Beginning or before the Expiration of their Latest Window.

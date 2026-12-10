@@ -625,20 +625,21 @@ Send progress of one recipient, set by the server. Missing until the first send 
 
 Type of a Task.
 
-| Type          | Description |
-| ------------- | ----------- |
-| questionnaire | A survey    |
-| routine       | A routine   |
+| Type          | Description                |
+| ------------- | -------------------------- |
+| questionnaire | A survey                   |
+| routine       | A routine                  |
+| display       | A recommendation or report |
 
 ### RecipientCriteria
 
 A participant matches when the Completion Status of their Latest Window for the Task equals `status`.
 
-| Properties | Required | Type                                  | Description                          |
-| ---------- | -------- | ------------------------------------- | ------------------------------------ |
-| taskType   | true     | [TaskType](#tasktype)                 | Type of the Task                     |
-| taskName   | true     | string                                | Name of the questionnaire or routine |
-| status     | true     | [CompletionStatus](#completionstatus) | Completion Status to match.          |
+| Properties | Required | Type                                  | Description                                   |
+| ---------- | -------- | ------------------------------------- | --------------------------------------------- |
+| taskType   | true     | [TaskType](#tasktype)                 | Type of the Task                              |
+| taskName   | true     | string                                | Name of the questionnaire, routine or display |
+| status     | true     | [CompletionStatus](#completionstatus) | Completion Status to match.                   |
 
 #### CompletionStatus
 

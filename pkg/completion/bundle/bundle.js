@@ -7243,7 +7243,7 @@ var Exports = (() => {
 
   // src/completion/task-engine.ts
   var TaskEngine = class {
-    constructor(frequency, taskResults, enrollmentDate, startDate, endDate, now2, zone) {
+    constructor(frequency, taskResults2, enrollmentDate, startDate, endDate, now2, zone) {
       this.zone = zone;
       this.now = now2 ?? /* @__PURE__ */ new Date();
       this.frequency = frequency;
@@ -7256,7 +7256,7 @@ var Exports = (() => {
       this.effectiveEndDate = taskEnd && endDate && endDate < taskEnd ? endDate : taskEnd ?? endDate;
       const end = this.effectiveEndDate;
       this.taskResults = sortByTime(
-        end ? taskResults.filter((result) => new Date(result.time) < end) : taskResults
+        end ? taskResults2.filter((result) => new Date(result.time) < end) : taskResults2
       );
     }
     process() {
@@ -7324,12 +7324,12 @@ var Exports = (() => {
       return { beginning, ...expiration && { expiration }, status };
     }
     handleSingleTask() {
-      const { taskResults } = this;
+      const { taskResults: taskResults2 } = this;
       const isAfterStart = isNotBeforeStartDate(this.effectiveStartDate, this.now);
       if (!isAfterStart) {
         return [];
       }
-      if (taskResults.length < 1) {
+      if (taskResults2.length < 1) {
         const expiration = this.windowExpiration(this.effectiveStartDate);
         return [
           {
@@ -7340,7 +7340,7 @@ var Exports = (() => {
           }
         ];
       }
-      return taskResults.map((el) => ({
+      return taskResults2.map((el) => ({
         id: el.id,
         window: this.formatWindow(this.effectiveStartDate),
         time: el.time,
@@ -7392,8 +7392,8 @@ var Exports = (() => {
       return DateTime.fromJSDate(date, { zone: this.zone }).toISO();
     }
     handleOnDemandTask() {
-      const { taskResults } = this;
-      return taskResults.map((el) => ({
+      const { taskResults: taskResults2 } = this;
+      return taskResults2.map((el) => ({
         id: el.id,
         window: this.formatWindow(this.effectiveStartDate),
         time: el.time,
@@ -7510,12 +7510,25 @@ var Exports = (() => {
     if (taskType === "routine" && step.type === "routine") {
       return step.routineName;
     }
+    if (taskType === "display" && step.type === "display") {
+      return step.displayName;
+    }
     return void 0;
+  };
+  var taskResults = (subject, taskType, name) => {
+    switch (taskType) {
+      case "questionnaire":
+        return subject.questionnaires?.[name] ?? [];
+      case "routine":
+        return subject.routines?.[name] ?? [];
+      case "display":
+        return subject.recommendations?.[name] ?? subject.reports?.[name] ?? [];
+    }
   };
   var findTaskStep = (steps, taskType, name) => steps.find((step) => stepTaskName(step, taskType) === name);
   var createTaskEngine = (subject, taskType, task, step, now2) => {
     const zone = participantZone(subject);
-    const results = (taskType === "questionnaire" ? subject.questionnaires : subject.routines)?.[task.name] ?? [];
+    const results = taskResults(subject, taskType, task.name);
     const { startDate, endDate } = getConditionalDates(step, task.frequency, subject, zone);
     if (!startDate) {
       return void 0;

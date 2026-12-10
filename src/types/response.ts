@@ -51,7 +51,9 @@ export type TaskType =
   // questionnaire | A survey
   | 'questionnaire'
   // routine | A routine
-  | 'routine';
+  | 'routine'
+  // display | A recommendation or report
+  | 'display';
 
 // ### RecipientCriteria
 // A participant matches when the Completion Status of their Latest Window for the Task equals `status`.
@@ -59,7 +61,7 @@ export type TaskType =
 export interface RecipientCriteria {
   // taskType | true | [TaskType](#TaskType) | Type of the Task
   taskType: TaskType;
-  // taskName | true | string | Name of the questionnaire or routine
+  // taskName | true | string | Name of the questionnaire, routine or display
   taskName: string;
   // status | true | [CompletionStatus](#CompletionStatus) | Completion Status to match.
   status: CompletionStatus;

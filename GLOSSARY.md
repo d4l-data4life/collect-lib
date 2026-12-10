@@ -53,10 +53,11 @@ _Avoid_: record, data point
 **Interval Signal**:
 A signal whose samples each cover a time window: each item is stamped at the window start and carries the window length as its duration.
 _Avoid_: end-stamped signal, period signal
+
 ## Task completion
 
 **Task**:
-A questionnaire or routine that a program step assigns to participants, with a frequency.
+A questionnaire, routine or display (recommendation or report) that a program step assigns to participants, with a frequency.
 _Avoid_: activity, assignment
 
 **Task Window**:

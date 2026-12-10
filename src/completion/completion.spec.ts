@@ -7,6 +7,8 @@ const tasks: { [name: string]: CompletionTask } = {
   q1: { name: 'q1', frequency: daily, publishedAt: '2021-01-01T00:00:00.000Z' },
   q2: { name: 'q2', frequency: daily },
   r1: { name: 'r1', frequency: daily, publishedAt: '2021-01-01T00:00:00.000Z' },
+  rec1: { name: 'rec1', frequency: daily, publishedAt: '2021-01-01T00:00:00.000Z' },
+  rep1: { name: 'rep1', frequency: daily, publishedAt: '2021-01-01T00:00:00.000Z' },
 };
 
 const steps: ProgramStep[] = [
@@ -14,6 +16,8 @@ const steps: ProgramStep[] = [
   { type: 'survey', surveyName: 'q1', required: false },
   { type: 'survey', surveyName: 'q2', required: false },
   { type: 'routine', routineName: 'r1', required: false },
+  { type: 'display', displayName: 'rec1', required: false },
+  { type: 'display', displayName: 'rep1', required: false },
 ];
 
 const subject = (subjectID: string, extra: Partial<SubjectCompletion> = {}): SubjectCompletion => ({
@@ -33,6 +37,12 @@ describe('compileTaskMap', () => {
   it('maps published Tasks of the type to their index among its steps', () => {
     expect(compileTaskMap(tasks, steps, 'questionnaire', false)).toEqual({ q1: { index: 0, type: 'daily' } });
     expect(compileTaskMap(tasks, steps, 'routine', false)).toEqual({ r1: { index: 0, type: 'daily' } });
+  });
+
+  it('counts the index only among the steps of the given Tasks', () => {
+    expect(compileTaskMap({ rep1: tasks.rep1 }, steps, 'display', false)).toEqual({
+      rep1: { index: 0, type: 'daily' },
+    });
   });
 
   it('includes unpublished Tasks in preview', () => {
@@ -94,6 +104,23 @@ describe('calculateCompletion', () => {
     });
 
     expect(result.taskData.r1.s1.data.map((w) => w.status)).toEqual(['missed', 'skipped', 'pending']);
+  });
+
+  it('calculates displays from recommendation and report results', () => {
+    const shown = [{ id: 'a', time: '2021-03-11T11:00:00.000Z', skipped: false }];
+    const statistics = {
+      s1: subject('s1', { timeZone: 'UTC', recommendations: { rec1: shown }, reports: { rep1: shown } }),
+    };
+    const { taskData } = calculateCompletion({
+      statistics,
+      taskType: 'display',
+      tasks: { rec1: tasks.rec1, rep1: tasks.rep1 },
+      steps,
+      now,
+    });
+
+    expect(taskData.rec1.s1.data.map((w) => w.status)).toEqual(['missed', 'completed', 'pending']);
+    expect(taskData.rep1.s1.data.map((w) => w.status)).toEqual(['missed', 'completed', 'pending']);
   });
 
   it("calculates each participant's windows in their own time zone", () => {
