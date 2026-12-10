@@ -1,7 +1,7 @@
 # Collect Lib
 
 Shared library for the collect apps and research studio.
-This glossary covers the FHIR questionnaire language shared between generation and parsing.
+This glossary covers the FHIR questionnaire language shared between generation and parsing, and the language of signal data.
 
 ## FHIR questionnaires
 
@@ -43,3 +43,13 @@ Its presence on a Questionnaire Definition marks the question as dependent.
 A question whose link id is its parent's link id followed by `#other`.
 It is shown only when the parent is answered with "other", to capture what the participant meant.
 _Avoid_: other question, sub-question
+
+## Signal data
+
+**Sample**:
+One reading as a health data source (HealthKit, Health Connect, Garmin, …) delivers it; it becomes one item of a signal.
+_Avoid_: record, data point
+
+**Interval Signal**:
+A signal whose samples each cover a time window: each item is stamped at the window start and carries the window length as its duration.
+_Avoid_: end-stamped signal, period signal
