@@ -30,31 +30,39 @@ export const RICH_TEXT_MARKS = ['bold', 'italic', 'link'] as const;
 
 /**
  * The heading levels the apps read. Other levels become paragraphs.
- * The editor creates only `RICH_TEXT_NEW_HEADING_LEVEL`. H1 comes from texts written before; it
+ * The editor creates only `RICH_TEXT_A11Y_HEADING_LEVEL`. H1 comes from texts written before; it
  * stays H1 in the HTML and every app shows it exactly like H2.
  */
 export const RICH_TEXT_HEADING_LEVELS = [1, 2] as const;
 
-/** The heading level the editor's toolbar, shortcuts and pasted HTML create. */
-export const RICH_TEXT_NEW_HEADING_LEVEL = 2;
+/**
+ * The heading level the toolbar creates (also shortcuts, `# ` and pasted HTML): H2 instead of H1
+ * for a11y reasons, because H1 would break the flow.
+ */
+export const RICH_TEXT_A11Y_HEADING_LEVEL = 2;
 
 /** TipTap parse options: keep every space, as the editor shows it. */
 export const RICH_TEXT_PARSE_OPTIONS = {
   preserveWhitespace: 'full' as const,
 };
 
-/** A horizontal rule shows no line; it stays visible as this text. */
+/** `<hr>` displays as dashes, as it is not an allowed element in Research Studio. */
 export const HORIZONTAL_RULE_AS_TEXT = '<p>---</p>';
 
 /**
  * Turns a stored rich text value into HTML. Stored values are HTML (current), a stringified
  * TipTap JSON document (studies saved before Research Studio v1.10.0) or plain text.
  * Newlines become line breaks and horizontal rules become the text `---`.
+ * Never throws: TipTap JSON with a broken shape is shown as its text, unstyled.
  */
 export const storedRichTextToHTML = (value: string): string => {
   const parsed = parseJSON(value);
   if (isTipTapJSONNode(parsed)) {
-    return tipTapJSONToHTML(parsed);
+    try {
+      return tipTapJSONToHTML(parsed);
+    } catch {
+      return unstyledTextToHTML(parsed);
+    }
   }
   return horizontalRulesToText(newlinesToBreaks(typeof parsed === 'string' ? parsed : value));
 };
@@ -151,6 +159,18 @@ export const RICH_TEXT_CONFORMANCE_CASES: readonly RichTextConformanceCase[] = [
       '<p><strong>under</strong> &lt;tag&gt;</p><p>a<br>b</p><p>q</p><h1>h1</h1><p>h3</p><p>---</p><p>kept</p>',
   },
   {
+    name: 'shows legacy TipTap JSON with a broken shape as its text, unstyled',
+    stored: JSON.stringify({
+      type: 'doc',
+      content: [
+        null,
+        { type: 'paragraph', content: [{ type: 'text', text: 'bold', marks: [null, { type: 'bold' }] }] },
+        { type: 'paragraph', content: 'plain' },
+      ],
+    }),
+    expected: '<p>bold</p><p>plain</p>',
+  },
+  {
     name: 'drops script and image tags',
     stored: '<p>a<script>alert(1)</script><img src="x"></p>',
     expected: '<p>a</p>',
@@ -191,6 +211,42 @@ const isTipTapJSONNode = (value: unknown): value is TipTapJSONNode =>
   value !== null &&
   !Array.isArray(value) &&
   typeof (value as TipTapJSONNode).type === 'string';
+
+/**
+ * Line of defense for TipTap JSON with a broken shape (e.g. `content` that is not a list, `null`
+ * nodes or marks): keeps every text it can find, without formatting, one paragraph per block.
+ */
+const unstyledTextToHTML = (value: unknown): string => {
+  const paragraphs: string[] = [];
+  let line = '';
+  const walk = (item: unknown): void => {
+    if (Array.isArray(item)) {
+      item.forEach(walk);
+      return;
+    }
+    if (typeof item !== 'object' || item === null) {
+      return;
+    }
+    const node = item as Record<string, unknown>;
+    if (node.text !== undefined && node.text !== null) {
+      line += String(node.text);
+    }
+    if (typeof node.content === 'string') {
+      line += node.content;
+    } else {
+      walk(node.content);
+    }
+    if (node.type !== 'text' && line !== '') {
+      paragraphs.push(line);
+      line = '';
+    }
+  };
+  walk(value);
+  if (line !== '') {
+    paragraphs.push(line);
+  }
+  return paragraphs.map((text) => `<p>${newlinesToBreaks(escapeHTML(text))}</p>`).join('');
+};
 
 const escapeHTML = (text: string): string =>
   text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');

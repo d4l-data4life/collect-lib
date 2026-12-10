@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Study rich text helpers shared by Research Studio and phoenix: `storedRichTextToHTML`, `horizontalRulesToText`, `preserveLineBreaksInPre`, the allowed `RICH_TEXT_NODES` / `RICH_TEXT_MARKS` / `RICH_TEXT_HEADING_LEVELS` (H1 and H2, shown alike), `RICH_TEXT_NEW_HEADING_LEVEL` (H2, the only level the editor creates), `RICH_TEXT_PARSE_OPTIONS` and `RICH_TEXT_CONFORMANCE_CASES` for each app's tests (HUB-6963, HUB-7063)
+- Study rich text helpers shared by Research Studio and phoenix: `storedRichTextToHTML` (never throws; TipTap JSON with a broken shape shows as unstyled text), `horizontalRulesToText`, `preserveLineBreaksInPre`, the allowed `RICH_TEXT_NODES` / `RICH_TEXT_MARKS` / `RICH_TEXT_HEADING_LEVELS` (H1 and H2, shown alike), `RICH_TEXT_A11Y_HEADING_LEVEL` (H2, the only level the editor creates), `RICH_TEXT_PARSE_OPTIONS` and `RICH_TEXT_CONFORMANCE_CASES` for each app's tests (HUB-6963, HUB-7063)
 
 ### Changed
 
