@@ -9,6 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+### Changed
+
+### Deprecated
+
+### Removed
+
+### Fixed
+
+### Security
+
+## [v1.67.0] - 2026-12-10
+
+### Added
+
 - **Breaking:** `duration` item (`DEVICE_ANNOTATION_ITEM_INTERVAL_DURATION`, seconds) in the Apple Health steps, distance, active calories, workout and stand hours annotations and the Health Connect steps annotation, for samples stamped at their start
 
 ### Changed
@@ -16,15 +30,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Breaking:** Apple Health workout channel `duration` is renamed to `activeDuration_s`, and the workout item is `signedInt` so `effort` can be `-1` when there is no score
 - Apple Health and Health Connect sleep use `DEVICE_ANNOTATION_ITEM_SLEEP_LEVEL_DURATION`; encoding unchanged
 
-### Deprecated
-
 ### Removed
 
 - **Breaking:** `APPLE_HEALTH_ANNOTATION_ITEM_SLEEP_DURATION` and `HEALTH_CONNECT_ANNOTATION_ITEM_SLEEP_DURATION`; use `DEVICE_ANNOTATION_ITEM_SLEEP_LEVEL_DURATION`
-
-### Fixed
-
-### Security
 
 ## [v1.66.0] - 2026-12-09
 
@@ -742,7 +750,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - FHIR generation module
 - Donation SDK including encryption protocols
 
-[Unreleased]: https://github.com/gesundheitscloud/collect-lib/compare/v1.66.0...HEAD
+[Unreleased]: https://github.com/gesundheitscloud/collect-lib/compare/v1.67.0...HEAD
+[v1.67.0]: https://github.com/gesundheitscloud/collect-lib/compare/v1.66.0...v1.67.0
 [v1.66.0]: https://github.com/gesundheitscloud/collect-lib/compare/v1.65.0...v1.66.0
 [v1.65.0]: https://github.com/gesundheitscloud/collect-lib/compare/v1.64.1...v1.65.0
 [v1.64.1]: https://github.com/gesundheitscloud/collect-lib/compare/v1.64.0...v1.64.1
