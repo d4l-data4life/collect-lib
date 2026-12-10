@@ -28,8 +28,15 @@ export const RICH_TEXT_NODES = [
 /** The marks a researcher can apply with a toolbar button, and nothing else. */
 export const RICH_TEXT_MARKS = ['bold', 'italic', 'link'] as const;
 
-/** The only heading level with a toolbar button. Other levels become paragraphs. */
-export const RICH_TEXT_HEADING_LEVELS = [1] as const;
+/**
+ * The heading levels the apps read. Other levels become paragraphs.
+ * The editor creates only `RICH_TEXT_NEW_HEADING_LEVEL`. H1 comes from texts written before; it
+ * stays H1 in the HTML and every app shows it exactly like H2.
+ */
+export const RICH_TEXT_HEADING_LEVELS = [1, 2] as const;
+
+/** The heading level the editor's toolbar, shortcuts and pasted HTML create. */
+export const RICH_TEXT_NEW_HEADING_LEVEL = 2;
 
 /** TipTap parse options: keep every space, as the editor shows it. */
 export const RICH_TEXT_PARSE_OPTIONS = {
@@ -69,10 +76,10 @@ export const RICH_TEXT_CONFORMANCE_CASES: readonly RichTextConformanceCase[] = [
   {
     name: 'keeps supported formatting',
     stored:
-      '<h1>Title</h1><p><strong>b</strong> <em>i</em> <a target="_blank" rel="noopener noreferrer nofollow" href="https://x.org">l</a><br>next</p>' +
+      '<h2>Title</h2><p><strong>b</strong> <em>i</em> <a target="_blank" rel="noopener noreferrer nofollow" href="https://x.org">l</a><br>next</p>' +
       '<ul><li><p>one</p></li></ul><ol start="3"><li><p>three</p></li></ol>',
     expected:
-      '<h1>Title</h1><p><strong>b</strong> <em>i</em> <a target="_blank" rel="noopener noreferrer nofollow" href="https://x.org">l</a><br>next</p>' +
+      '<h2>Title</h2><p><strong>b</strong> <em>i</em> <a target="_blank" rel="noopener noreferrer nofollow" href="https://x.org">l</a><br>next</p>' +
       '<ul><li><p>one</p></li></ul><ol start="3"><li><p>three</p></li></ol>',
   },
   {
@@ -101,9 +108,14 @@ export const RICH_TEXT_CONFORMANCE_CASES: readonly RichTextConformanceCase[] = [
     expected: '<p>a</p><p>---</p><p>b</p>',
   },
   {
-    name: 'turns headings other than H1 into paragraphs',
-    stored: '<h2>two</h2><h6>six</h6>',
-    expected: '<p>two</p><p>six</p>',
+    name: 'keeps an H1 from texts written before as H1',
+    stored: '<h1>one</h1><h2>two</h2>',
+    expected: '<h1>one</h1><h2>two</h2>',
+  },
+  {
+    name: 'turns headings other than H1 and H2 into paragraphs',
+    stored: '<h3>three</h3><h6>six</h6>',
+    expected: '<p>three</p><p>six</p>',
   },
   {
     name: 'drops text alignment',
@@ -129,12 +141,14 @@ export const RICH_TEXT_CONFORMANCE_CASES: readonly RichTextConformanceCase[] = [
         },
         { type: 'codeBlock', content: [{ type: 'text', text: 'a\nb' }] },
         { type: 'blockquote', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'q' }] }] },
-        { type: 'heading', attrs: { level: 2 }, content: [{ type: 'text', text: 'h2' }] },
+        { type: 'heading', attrs: { level: 1 }, content: [{ type: 'text', text: 'h1' }] },
+        { type: 'heading', attrs: { level: 3 }, content: [{ type: 'text', text: 'h3' }] },
         { type: 'horizontalRule' },
         { type: 'unknownNode', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'kept' }] }] },
       ],
     }),
-    expected: '<p><strong>under</strong> &lt;tag&gt;</p><p>a<br>b</p><p>q</p><p>h2</p><p>---</p><p>kept</p>',
+    expected:
+      '<p><strong>under</strong> &lt;tag&gt;</p><p>a<br>b</p><p>q</p><h1>h1</h1><p>h3</p><p>---</p><p>kept</p>',
   },
   {
     name: 'drops script and image tags',
