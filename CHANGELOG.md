@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Study rich text helpers shared by Research Studio and phoenix: `storedRichTextToHTML`, `horizontalRulesToText`, `preserveLineBreaksInPre`, the allowed `RICH_TEXT_NODES` / `RICH_TEXT_MARKS` / `RICH_TEXT_HEADING_LEVELS`, `RICH_TEXT_PARSE_OPTIONS` and `RICH_TEXT_CONFORMANCE_CASES` for each app's tests (HUB-6963, HUB-7063)
+
 ### Changed
 
 ### Deprecated
