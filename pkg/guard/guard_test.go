@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/d4l-data4life/collect-lib/pkg/guard"
+	"github.com/d4l-data4life/collect-lib/pkg/types"
 )
 
 // Shared with src/go/guard.test.ts, which checks the same cases against the TypeScript.
@@ -39,9 +40,9 @@ func readFixture(t testing.TB) fixture {
 	return f
 }
 
-func condition(t testing.TB, raw json.RawMessage) guard.StepCondition {
+func condition(t testing.TB, raw json.RawMessage) types.StepCondition {
 	t.Helper()
-	var c guard.StepCondition
+	var c types.StepCondition
 	if err := json.Unmarshal(raw, &c); err != nil {
 		t.Fatal(err)
 	}
@@ -83,7 +84,7 @@ func TestStepCondition_RoundTripIsLossless(t *testing.T) {
 }
 
 func TestFulfillmentDate_InvalidCondition(t *testing.T) {
-	_, err := guard.FulfillmentDate(guard.StepCondition{Type: "and"}, guard.Params{})
+	_, err := guard.FulfillmentDate(types.StepCondition{Type: "and"}, guard.Params{})
 	if !errors.Is(err, guard.ErrInvalidCondition) {
 		t.Fatalf("want ErrInvalidCondition, got %v", err)
 	}
@@ -98,7 +99,7 @@ func TestFulfillmentDate_UsesLocalTimeZone(t *testing.T) {
 	}
 	consent := time.Date(2026, 3, 28, 12, 0, 0, 0, time.UTC)
 	p := guard.Params{ConsentTimes: map[string]*time.Time{"c": &consent}}
-	cond := guard.StepCondition{Type: "consent", ConsentKey: "c", Offset: "P1D"}
+	cond := types.StepCondition{Type: "consent", ConsentKey: "c", Offset: "P1D"}
 
 	for _, tt := range []struct {
 		loc  *time.Location

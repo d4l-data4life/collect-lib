@@ -1,11 +1,15 @@
-import { ProgramStep, Survey } from '../types';
+import {
+  CompletionMap,
+  CompletionStatistics,
+  CompletionTask,
+  ProgramStep,
+  SubjectCompletion,
+  TaskMap,
+  TaskType,
+} from '../types';
 import { getConditionalDates } from './conditional-dates';
 import { TaskEngine } from './task-engine';
-import { CompletionMap, CompletionStatistics, SubjectCompletion, TaskMap, TaskType } from './types';
 import { participantZone } from './zone';
-
-/** The fields of a questionnaire or routine the completion calculation needs. */
-export type CompletionTask = Pick<Survey, 'name' | 'frequency' | 'publishedAt'>;
 
 export type CompletionInput = {
   statistics: CompletionStatistics;

@@ -6,9 +6,9 @@ import {
   ProgramStep,
   ResponseTimes,
   RoutineTimes,
+  SubjectCompletion,
   TaskFrequency,
 } from '../types';
-import { SubjectCompletion } from './types';
 
 /**
  * A participant's start and end of a Task's step, from the step's start and end conditions.

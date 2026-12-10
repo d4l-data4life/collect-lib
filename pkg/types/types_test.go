@@ -1,27 +1,70 @@
-package statistics_test
+package types
 
 import (
+	"bytes"
 	"encoding/json"
+	"os"
+	"path/filepath"
+	"reflect"
 	"testing"
 	"time"
-
-	"github.com/d4l-data4life/collect-lib/pkg/statistics"
 )
 
-// The JSON is the contract with src/completion/types.ts and the studio.
+// Study JSON decodes into the generated types without unknown fields and encodes back to equal
+// JSON, so the types hold every field the TS types define.
+func TestStudyRoundTrip(t *testing.T) {
+	tests := []struct {
+		file string
+		into any
+	}{
+		{"program.json", &Program{}},
+		{"survey.json", &Survey{}},
+		{"routine.json", &Routine{}},
+		{"display.json", &Display{}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.file, func(t *testing.T) {
+			in, err := os.ReadFile(filepath.Join("testdata", tt.file))
+			if err != nil {
+				t.Fatal(err)
+			}
+			decoder := json.NewDecoder(bytes.NewReader(in))
+			decoder.DisallowUnknownFields()
+			if err := decoder.Decode(tt.into); err != nil {
+				t.Fatalf("decoding: %v", err)
+			}
+			out, err := json.Marshal(tt.into)
+			if err != nil {
+				t.Fatalf("encoding: %v", err)
+			}
+			var want, got any
+			if err := json.Unmarshal(in, &want); err != nil {
+				t.Fatal(err)
+			}
+			if err := json.Unmarshal(out, &got); err != nil {
+				t.Fatal(err)
+			}
+			if !reflect.DeepEqual(got, want) {
+				t.Errorf("round trip changed the JSON:\n got: %s\nwant: %s", out, in)
+			}
+		})
+	}
+}
+
+// The JSON is the contract with src/types/completion.ts and the studio.
 func TestSubjectCompletionJSON(t *testing.T) {
 	offset := 60
-	subject := statistics.SubjectCompletion{
+	subject := SubjectCompletion{
 		SubjectID:        "8f0a3c52-1b7e-4a2d-9c1f-3e5b7d9a1c2e",
 		ParticipantCode:  "F9A5KK77",
 		StartDate:        time.Date(2025, 3, 1, 8, 0, 0, 0, time.UTC),
 		TimeZone:         "Europe/Berlin",
 		UTCOffsetMinutes: &offset,
 		Language:         "de",
-		Questionnaires: map[string][]statistics.ResourceCompletion{
+		Questionnaires: map[string][]ResourceCompletion{
 			"q3": {{ID: "a1", Time: time.Date(2025, 3, 2, 9, 0, 0, 0, time.UTC), Version: "1.0.0"}},
 		},
-		Routines: map[string][]statistics.ResourceCompletion{
+		Routines: map[string][]ResourceCompletion{
 			"walk": {{ID: "b2", Time: time.Date(2025, 3, 3, 9, 0, 0, 0, time.UTC), Skipped: true}},
 		},
 	}
@@ -44,7 +87,7 @@ func TestSubjectCompletionJSON(t *testing.T) {
 // 0 is UTC, not a missing offset
 func TestSubjectCompletionJSON_KeepsZeroOffset(t *testing.T) {
 	zero := 0
-	got, err := json.Marshal(statistics.SubjectCompletion{UTCOffsetMinutes: &zero})
+	got, err := json.Marshal(SubjectCompletion{UTCOffsetMinutes: &zero})
 	if err != nil {
 		t.Fatal(err)
 	}

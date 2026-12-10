@@ -1,6 +1,5 @@
-import { ProgramStep, TaskFrequency } from '../types';
-import { calculateCompletion, compileTaskMap, CompletionTask } from './completion';
-import { SubjectCompletion } from './types';
+import { CompletionTask, ProgramStep, SubjectCompletion, TaskFrequency } from '../types';
+import { calculateCompletion, compileTaskMap } from './completion';
 
 const daily: TaskFrequency = { type: 'daily', start: '2021-01-01T10:00:00.000Z' };
 

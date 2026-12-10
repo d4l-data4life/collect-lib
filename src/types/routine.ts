@@ -20,7 +20,7 @@ export type Routine = {
   // duration | ISO 8601 duration String | Defines the duration of the routine
   duration?: string;
   // publishedAt | false | ISO 8601 date with timezone | Date the routine was published.
-  publishedAt?: string;
+  publishedAt?: string; // go:time
   // withheld | true | boolean | If true, the routine will not be published yet
   withheld: boolean;
 };
@@ -37,7 +37,7 @@ export type ProgramDevice = {
   // outputRate | false | number | Sampling rate in hz
   outputRate?: number;
   // sensorDelay | false | number | Sensor delay as per Android constants https://developer.android.com/reference/android/hardware/SensorManager#SENSOR_DELAY_FASTEST
-  sensorDelay?: number;
+  sensorDelay?: number; // go:int
   // streamingMode | false | string | Device specific streaming mode to use for data types
   streamingMode?: DEVICE_MOVELLA_PAYLOAD_MODES;
   // clientID | false | string | ClientID required to request data via API

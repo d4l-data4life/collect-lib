@@ -1,3 +1,4 @@
+export * from './completion';
 export * from './consent';
 export * from './display';
 export * from './message';

@@ -1,32 +1,29 @@
-import { CompletionStatus, FrequencyType, RecipientCriteria } from '../types';
-
-export type TaskType = RecipientCriteria['taskType'];
+import { CompletionStatus, FrequencyType, ProgramStep, RecipientCriteria, RelativeSchedule, Survey } from '.';
 
 /**
  * One questionnaire response, routine recording, recommendation or report of a participant, from data-receiver.
- * Go twin: `pkg/statistics`.
  */
 export type ResourceCompletion = {
   id: string;
-  time: string;
+  time: string; // go:time
   skipped: boolean;
   // questionnaire version, for questionnaire responses only
   version?: string;
 };
 
-/** Completion data of one participant, as data-receiver's completion statistics return it. Go twin: `pkg/statistics`. */
+/** Completion data of one participant, as data-receiver's completion statistics return it. */
 export type SubjectCompletion = {
   subjectID: string;
   participantCode: string;
-  startDate: string;
+  startDate: string; // go:time
   // IANA time zone from the participant's latest upload that had one, e.g. `Europe/Berlin`
   timeZone?: string;
   // UTC offset of the participant's latest upload in minutes east of UTC, e.g. `60`; used without a valid `timeZone`
-  utcOffsetMinutes?: number;
+  utcOffsetMinutes?: number; // go:int
   // language of the participant's latest upload that had one, e.g. `de`
   language?: string;
   // When each Message and Notification was sent to the participant, by name; added by research-pillars
-  responseTimes?: { [responseName: string]: string };
+  responseTimes?: { [responseName: string]: string }; // go:time
   questionnaires: { [name: string]: ResourceCompletion[] };
   routines: { [name: string]: ResourceCompletion[] };
   recommendations: { [name: string]: ResourceCompletion[] };
@@ -53,4 +50,32 @@ export type LatestWindow = {
 export type CompletionData = { [inner: string]: { data: WindowResult[]; startDate: Date } };
 export type CompletionMap = { [outer: string]: CompletionData };
 
-export type TaskMap = { [task: string]: { index: number; type: FrequencyType } };
+export type TaskMap = {
+  [task: string]: {
+    index: number; // go:int
+    type: FrequencyType;
+  };
+};
+
+/** The fields of a questionnaire or routine the completion calculation needs. */
+export type CompletionTask = Pick<Survey, 'name' | 'frequency' | 'publishedAt'>;
+
+/** What `evaluateCriteria` evaluates: the criteria's Task and the program's steps, all phases. */
+export type CriteriaInput = {
+  statistics: CompletionStatistics;
+  criteria: RecipientCriteria;
+  relativeSchedule?: RelativeSchedule;
+  task: CompletionTask;
+  steps: ProgramStep[];
+  now?: Date;
+};
+
+/**
+ * One participant's evaluation of criteria: their Latest Window, whether it has the criteria's status,
+ * and for a match with a Relative Schedule when they are released.
+ */
+export type CriteriaResult = {
+  latestWindow?: LatestWindow;
+  matches: boolean;
+  plannedReleaseTime?: Date;
+};

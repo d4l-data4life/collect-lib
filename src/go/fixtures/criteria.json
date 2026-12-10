@@ -41,10 +41,12 @@
   "steps": [
     {
       "type": "survey",
+      "required": false,
       "surveyName": "diary"
     },
     {
       "type": "routine",
+      "required": false,
       "routineName": "walk",
       "start": {
         "type": "consent",
@@ -54,6 +56,7 @@
     },
     {
       "type": "survey",
+      "required": false,
       "surveyName": "followup",
       "start": {
         "type": "response",

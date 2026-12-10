@@ -2,8 +2,13 @@
 // Participants carry their own zone, so the results don't depend on the machine's time zone.
 import { readFileSync } from 'fs';
 import { join } from 'path';
-import { CompletionStatistics, CompletionTask } from '../../completion';
-import { ProgramStep, RecipientCriteria, RelativeSchedule } from '../../types';
+import {
+  CompletionStatistics,
+  CompletionTask,
+  ProgramStep,
+  RecipientCriteria,
+  RelativeSchedule,
+} from '../../types';
 
 type CriteriaCase = {
   name: string;

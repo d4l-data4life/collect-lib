@@ -31,7 +31,7 @@ export type Program = {
   // tags | false | [ProgramTag](#ProgramTag)[] | List of supported tags including their configuration
   tags?: ProgramTag[];
   // publishedAt | false | ISO 8601 date with timezone | Date the program was published (used to determine program state).
-  publishedAt?: string;
+  publishedAt?: string; // go:time
   // featured | true | [ProgramFeatured](#ProgramFeatured) | Describes the featured state of the program.
   featured: ProgramFeatured;
   // theme | false | 'D4L', 'GREEN', 'PURPLE', 'OLIVE' or 'BLUE' | The theme to be used for the program in the app
@@ -72,7 +72,7 @@ export type ProgramAppVersion = {
   // version | true | semver string | e.g. "1.42.0"
   version: string;
   // androidVersionCode | true | number | Play versionCode of the same release
-  androidVersionCode: number;
+  androidVersionCode: number; // go:int
 };
 
 // #### ProgramFeatured
@@ -143,7 +143,7 @@ export type ProgramConsentStep = ProgramStepBase & {
   // consentKey | true | string | Identifies which consent this step refers to
   consentKey: string;
   // minVersion | false | number | Denotes the minimum version of the consent which needs to be accepted
-  minVersion?: number;
+  minVersion?: number; // go:int
 };
 
 // #### Token Step
@@ -152,7 +152,7 @@ export type ProgramTokenStep = ProgramStepBase & {
   // type | true | `token` | Step that requires a token (participation code) to be entered
   type: 'token';
   // tokenLength | true | number | number of characters in the token
-  tokenLength: number;
+  tokenLength: number; // go:int
 };
 
 // #### Survey Step
@@ -381,7 +381,7 @@ export type ProgramDonation = {
   // donation.consentKey | false | string | The consent key identifying the consent the user has to sign for data donation in this program.
   consentKey?: string;
   // donation.delay | true | number | The number of days after which a resource can be donated.
-  delay: number;
+  delay: number; // go:int
   // donation.revocation | true | `delete`, `anonymize` | Determines what happens to the data after donation was revoked. Defaults to `delete`.
   revocation: 'delete' | 'anonymize';
   // donation.anonymization | false | [ProgramAnonymization](#ProgramAnonymization) | The set of the anonymization functions which should be applied to all resources of the program.

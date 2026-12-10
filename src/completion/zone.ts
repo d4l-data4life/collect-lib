@@ -1,6 +1,6 @@
 import { FixedOffsetZone, Zone } from 'luxon';
+import { SubjectCompletion } from '../types';
 import { resolveIANAZone } from './iana-zone';
-import { SubjectCompletion } from './types';
 
 /**
  * The zone a participant's Task Windows are calculated in: their IANA time zone if valid,

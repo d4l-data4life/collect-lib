@@ -11,35 +11,35 @@ import (
 	"time"
 
 	"github.com/d4l-data4life/collect-lib/pkg/completion"
-	"github.com/d4l-data4life/collect-lib/pkg/statistics"
+	"github.com/d4l-data4life/collect-lib/pkg/types"
 )
 
 // Shared with src/go/completion.test.ts, which checks the same cases against the TypeScript.
 const fixturePath = "../../src/go/fixtures/criteria.json"
 
 type fixtureCase struct {
-	Name             string                               `json:"name"`
-	Criteria         completion.Criteria                  `json:"criteria"`
-	RelativeSchedule *completion.RelativeSchedule         `json:"relativeSchedule"`
-	Now              time.Time                            `json:"now"`
-	Expected         map[string]completion.CriteriaResult `json:"expected"`
+	Name             string                          `json:"name"`
+	Criteria         types.RecipientCriteria         `json:"criteria"`
+	RelativeSchedule *types.RelativeSchedule         `json:"relativeSchedule"`
+	Now              time.Time                       `json:"now"`
+	Expected         map[string]types.CriteriaResult `json:"expected"`
 }
 
 type fixture struct {
-	Tasks      map[string]map[string]completion.Task   `json:"tasks"`
-	Steps      []completion.ProgramStep                `json:"steps"`
-	Statistics map[string]statistics.SubjectCompletion `json:"statistics"`
-	Cases      []fixtureCase                           `json:"cases"`
+	Tasks      map[string]map[string]types.CompletionTask `json:"tasks"`
+	Steps      []types.ProgramStep                        `json:"steps"`
+	Statistics map[string]types.SubjectCompletion         `json:"statistics"`
+	Cases      []fixtureCase                              `json:"cases"`
 }
 
-func (f fixture) input(tc fixtureCase) completion.CriteriaInput {
-	return completion.CriteriaInput{
+func (f fixture) input(tc fixtureCase) types.CriteriaInput {
+	return types.CriteriaInput{
 		Statistics:       f.Statistics,
 		Criteria:         tc.Criteria,
 		RelativeSchedule: tc.RelativeSchedule,
 		Task:             f.Tasks[string(tc.Criteria.TaskType)][tc.Criteria.TaskName],
 		Steps:            f.Steps,
-		Now:              tc.Now,
+		Now:              &tc.Now,
 	}
 }
 
@@ -112,7 +112,7 @@ func TestEvaluateCriteria_IANAZoneFromGoAcrossDST(t *testing.T) {
 	berlin := f.Statistics["berlin"]
 	in := f.input(tc)
 
-	in.Statistics = map[string]statistics.SubjectCompletion{"berlin": berlin}
+	in.Statistics = map[string]types.SubjectCompletion{"berlin": berlin}
 	got, err := completion.EvaluateCriteria(in)
 	if err != nil {
 		t.Fatal(err)
@@ -125,7 +125,7 @@ func TestEvaluateCriteria_IANAZoneFromGoAcrossDST(t *testing.T) {
 	// A zone Go cannot load falls back to the UTC offset, as does "Local", which luxon rejects too.
 	for _, zone := range []string{"Unknown/Zone", "Local"} {
 		berlin.TimeZone = zone
-		in.Statistics = map[string]statistics.SubjectCompletion{"berlin": berlin}
+		in.Statistics = map[string]types.SubjectCompletion{"berlin": berlin}
 		got, err := completion.EvaluateCriteria(in)
 		if err != nil {
 			t.Fatal(err)
@@ -140,7 +140,7 @@ func TestEvaluateCriteria_IANAZoneFromGoAcrossDST(t *testing.T) {
 func TestEvaluateCriteria_InvalidInput(t *testing.T) {
 	f, _ := readFixture(t)
 	in := f.input(f.Cases[0])
-	in.Steps = []completion.ProgramStep{{Type: "survey", SurveyName: "diary", Start: &completion.StepCondition{Type: "and"}}}
+	in.Steps = []types.ProgramStep{{Type: "survey", SurveyName: "diary", Start: &types.StepCondition{Type: "and"}}}
 	_, err := completion.EvaluateCriteria(in)
 	if !errors.Is(err, completion.ErrInvalidInput) {
 		t.Fatalf("want ErrInvalidInput, got %v", err)
@@ -171,7 +171,7 @@ func TestEvaluateCriteria_Concurrent(t *testing.T) {
 func BenchmarkEvaluateCriteria(b *testing.B) {
 	f, _ := readFixture(b)
 	in := f.input(f.Cases[2])
-	in.Statistics = map[string]statistics.SubjectCompletion{}
+	in.Statistics = map[string]types.SubjectCompletion{}
 	for i := range 500 {
 		s := f.Statistics["berlin"]
 		s.SubjectID = fmt.Sprintf("s%d", i)
@@ -184,7 +184,7 @@ func BenchmarkEvaluateCriteria(b *testing.B) {
 	}
 }
 
-func equalResults(got, want map[string]completion.CriteriaResult) bool {
+func equalResults(got, want map[string]types.CriteriaResult) bool {
 	if len(got) != len(want) {
 		return false
 	}

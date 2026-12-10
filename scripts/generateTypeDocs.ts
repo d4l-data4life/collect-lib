@@ -29,7 +29,8 @@ class TypeDocsGenerator {
   readmeFile = './README.md';
   readmeContent: string;
   typesFilePath = './src/types/*.ts';
-  CommentRegex = new RegExp('s*// (.*)');
+  // Comment-only lines; trailing comments such as `// go:int` (see README_GO.md) are not docs.
+  CommentRegex = new RegExp('^\\s*// (.*)');
   HeadingRegex = new RegExp('###(.*)');
   PlaceholderRegex = new RegExp(`(<!-- AUTOMATICALLY GENERATED CONTENT -->\n)(.|\n)*`);
 

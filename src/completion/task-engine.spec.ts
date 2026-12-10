@@ -6,9 +6,15 @@ import {
   overwriteTime as overwriteZonelessTime,
   TimeFuncs,
 } from '../timefuncs';
-import { CompletionStatus, FrequencyType, TaskFrequency } from '../types';
+import {
+  CompletionStatus,
+  FrequencyType,
+  LatestWindow,
+  ResourceCompletion,
+  TaskFrequency,
+  WindowResult,
+} from '../types';
 import { TaskEngine as ZonelessTaskEngine } from './task-engine';
-import { LatestWindow, ResourceCompletion, WindowResult } from './types';
 
 // Moved from the studio, where it ran in the local zone. Runs in UTC here.
 const ZONE = 'UTC';

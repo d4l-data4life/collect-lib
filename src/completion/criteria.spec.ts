@@ -1,5 +1,5 @@
-import { ProgramStep, TaskFrequency } from '../types';
-import { CompletionTask, findTaskStep } from './completion';
+import { CompletionTask, LatestWindow, ProgramStep, SubjectCompletion, TaskFrequency } from '../types';
+import { findTaskStep } from './completion';
 import {
   criteriaStatuses,
   evaluateCriteria,
@@ -7,7 +7,6 @@ import {
   plannedReleaseTime,
   relativeScheduleRange,
 } from './criteria';
-import { LatestWindow, SubjectCompletion } from './types';
 
 const subject = (extra: Partial<SubjectCompletion> = {}): SubjectCompletion => ({
   subjectID: 's1',

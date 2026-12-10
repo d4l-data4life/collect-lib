@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/d4l-data4life/collect-lib/pkg/internal/jsbundle"
+	"github.com/d4l-data4life/collect-lib/pkg/types"
 )
 
 //go:embed bundle/bundle.js
@@ -25,44 +26,18 @@ var bundle = jsbundle.MustLoad("guard/bundle.js", bundleSource)
 // "and" without items. Other errors indicate a problem in this package or the bundle.
 var ErrInvalidCondition = errors.New("guard: invalid step condition")
 
-// StepCondition mirrors the TS StepCondition union (src/types/program.ts): Type says which
-// other fields apply. Offset is an ISO 8601 duration (e.g. "P2D", "-PT12H"), Date a
-// YYYY-MM-DD date.
-type StepCondition struct {
-	Type         string          `json:"type"`
-	Offset       string          `json:"offset,omitempty"`
-	Date         string          `json:"date,omitempty"`
-	QuestionType string          `json:"questionType,omitempty"`
-	SurveyName   string          `json:"surveyName,omitempty"`
-	LinkID       string          `json:"linkID,omitempty"`
-	Operator     string          `json:"operator,omitempty"`
-	Operand      string          `json:"operand,omitempty"`
-	RoutineName  string          `json:"routineName,omitempty"`
-	ConsentKey   string          `json:"consentKey,omitempty"`
-	ResponseName string          `json:"responseName,omitempty"`
-	Items        []StepCondition `json:"items,omitzero"`
-	Sorting      string          `json:"sorting,omitempty"`
-	Item         *StepCondition  `json:"item,omitempty"`
-}
-
-// SurveyAnswers is one answered survey: when it was answered and its answers by link ID.
-type SurveyAnswers struct {
-	Date    *time.Time     `json:"date"`
-	Answers map[string]any `json:"answers"` // string or []string per question
-}
-
 // Params holds what conditions refer to, keyed by survey name, consent key, routine name and
 // response name. A nil time counts as not given.
 type Params struct {
-	MultiAnswers  map[string]SurveyAnswers `json:"multiAnswers,omitempty"`
-	ConsentTimes  map[string]*time.Time    `json:"consentTimes,omitempty"`
-	RoutineTimes  map[string]*time.Time    `json:"routineTimes,omitempty"`
-	ResponseTimes map[string]*time.Time    `json:"responseTimes,omitempty"`
+	MultiAnswers  types.MultiAnswers  `json:"multiAnswers,omitempty"`
+	ConsentTimes  types.ConsentTimes  `json:"consentTimes,omitempty"`
+	RoutineTimes  types.RoutineTimes  `json:"routineTimes,omitempty"`
+	ResponseTimes types.ResponseTimes `json:"responseTimes,omitempty"`
 }
 
 // FulfillmentDate returns when cond counts as fulfilled, or nil if it isn't. Unknown
 // condition types are logged and never fulfilled, as in TypeScript. Safe for concurrent use.
-func FulfillmentDate(cond StepCondition, p Params) (*time.Time, error) {
+func FulfillmentDate(cond types.StepCondition, p Params) (*time.Time, error) {
 	out, err := bundle.Call("stepFulfillmentDate", cond, p)
 	if errors.Is(err, jsbundle.ErrThrown) {
 		return nil, fmt.Errorf("%w: %w", ErrInvalidCondition, err)

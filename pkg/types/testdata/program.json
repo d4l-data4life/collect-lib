@@ -1,0 +1,108 @@
+{
+  "name": "sleep-study",
+  "tenantID": "d4l",
+  "languages": ["en", "de"],
+  "type": "sensor",
+  "phases": [
+    [
+      { "type": "consent", "required": true, "consentKey": "main", "minVersion": 2 },
+      { "type": "token", "required": true, "tokenLength": 8 }
+    ],
+    [
+      {
+        "type": "eligibility",
+        "required": true,
+        "surveyName": "screening",
+        "threshold": { "operator": "gteq", "value": 3.5 },
+        "standalone": false
+      },
+      {
+        "type": "survey",
+        "required": false,
+        "surveyName": "daily",
+        "start": { "type": "consent", "consentKey": "main", "offset": "P1D" },
+        "end": {
+          "type": "offset",
+          "offset": "P28D",
+          "item": {
+            "type": "and",
+            "sorting": "earliest",
+            "items": [
+              { "type": "date", "date": "2026-01-01" },
+              { "type": "survey", "surveyName": "screening" },
+              { "type": "routine", "routineName": "night" },
+              { "type": "response", "responseName": "welcome" }
+            ]
+          }
+        },
+        "requiredCondition": {
+          "type": "or",
+          "items": [
+            {
+              "type": "question",
+              "questionType": "coding",
+              "surveyName": "screening",
+              "linkID": "q1",
+              "operator": "=",
+              "operand": "yes"
+            },
+            { "type": "question", "questionType": "date", "surveyName": "screening", "linkID": "q2" }
+          ]
+        }
+      },
+      { "type": "routine", "required": false, "routineName": "night" },
+      { "type": "display", "required": false, "displayName": "weekly-report", "isCompleted": false },
+      {
+        "type": "sensor",
+        "required": false,
+        "devices": [
+          { "type": "OURA", "dataTypes": ["sleep", "heartRate"], "clientID": "oura-client", "clientTarget": "sandbox" },
+          {
+            "type": "DOT",
+            "dataTypes": ["eulerAngles"],
+            "labels": [{ "name": "left", "en": "Left wrist" }],
+            "outputRate": 60,
+            "sensorDelay": 0,
+            "streamingMode": "completeEuler"
+          }
+        ]
+      }
+    ]
+  ],
+  "donation": {
+    "consentKey": "main",
+    "delay": 0,
+    "revocation": "anonymize",
+    "anonymization": { "blur": { "authored": "startOfDay", "researchSubject": "endOfMonth" } },
+    "target": "datarec"
+  },
+  "content": {
+    "title": { "en": "Sleep study", "de": "Schlafstudie" },
+    "description": { "en": "How do you sleep?" },
+    "contact": { "en": "Write to us" },
+    "contactInfo": { "email": "study@example.org" },
+    "image": "data:image/svg+xml;base64,AAAA",
+    "institute": { "name": { "en": "Institute" }, "image": "data:image/svg+xml;base64,BBBB" },
+    "privacyPolicy": { "text": { "en": "Privacy" } },
+    "participationInformation": { "text": { "en": "Information" } },
+    "eligibility": {
+      "title": { "en": "Who can join" },
+      "description": { "en": "Adults" },
+      "include": { "en": "18+" },
+      "exclude": { "en": "Under 18" }
+    }
+  },
+  "endDate": "2026-12-31T23:59:59.000+01:00",
+  "tags": [{ "code": "caffeine", "labels": { "en": "Caffeine" }, "effectiveType": "dateTime" }],
+  "publishedAt": "2026-01-01T09:00:00Z",
+  "featured": {
+    "enabled": true,
+    "showProgramImage": false,
+    "estimatedEffort": { "amount": 5, "unit": "minutes", "per": "day" },
+    "description": { "en": "Featured" }
+  },
+  "theme": "OLIVE",
+  "appVersion": { "version": "1.42.0", "androidVersionCode": 1042 },
+  "tracking": { "enabled": true, "categories": ["task", "engagement"] },
+  "byod": { "enabled": true, "selectionMode": "multi_select", "allowNone": false }
+}

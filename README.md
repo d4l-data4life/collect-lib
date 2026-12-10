@@ -609,15 +609,24 @@ Common base of [Message](#message) and [Notification](#notification).
 | criteria         | false    | [RecipientCriteria](#recipientcriteria) | Selects recipients by Completion Status instead of `recipients`                                        |
 | relativeSchedule | false    | [RelativeSchedule](#relativeschedule)   | Release time per recipient relative to their Task Window. Requires `criteria`, excludes `scheduledAt`. |
 
+#### TaskType
+
+Type of a Task.
+
+| Type          | Description |
+| ------------- | ----------- |
+| questionnaire | A survey    |
+| routine       | A routine   |
+
 ### RecipientCriteria
 
 A participant matches when the Completion Status of their Latest Window for the Task equals `status`.
 
-| Properties | Required | Type                                  | Description                                              |
-| ---------- | -------- | ------------------------------------- | -------------------------------------------------------- |
-| taskType   | true     | 'questionnaire' / 'routine'           | Type of the Task                                         |
-| taskName   | true     | string                                | Name of the questionnaire or routine                     |
-| status     | true     | [CompletionStatus](#completionstatus) | Completion Status to match. |
+| Properties | Required | Type                                  | Description                          |
+| ---------- | -------- | ------------------------------------- | ------------------------------------ |
+| taskType   | true     | [TaskType](#tasktype)                 | Type of the Task                     |
+| taskName   | true     | string                                | Name of the questionnaire or routine |
+| status     | true     | [CompletionStatus](#completionstatus) | Completion Status to match.          |
 
 #### CompletionStatus
 

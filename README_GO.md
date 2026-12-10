@@ -31,8 +31,8 @@ Tags from before the move to d4l-data4life declare the old module path and don't
 | `pkg/fhirquestionnaire` | `generateFHIRQuestionnaire`, `parseFHIRQuestionnaire` (`src/fhir/questionnaire`) | `Generate(*Questionnaire, Options)`, `Parse(map[string]fhir5.Questionnaire)` |
 | `pkg/guard`             | `generateStepGuard` (`src/helper/guard.ts`)                                      | `FulfillmentDate(StepCondition, Params)`                                     |
 | `pkg/categoricallabels` | `CATEGORICAL_LABELS` (`src/devices/annotations/categoricalLabels.ts`)            | `Label(deviceName, annotationType, column, code)`                            |
-| `pkg/completion`        | `evaluateCriteria` (`src/completion/criteria.ts`)                                | `EvaluateCriteria(CriteriaInput)`                                            |
-| `pkg/statistics`        | types only: data-receiver's statistics responses (`src/completion/types.ts`)     | `SubjectCompletion`, `ResourceCompletion`                                    |
+| `pkg/completion`        | `evaluateCriteria` (`src/completion/criteria.ts`)                                | `EvaluateCriteria(types.CriteriaInput)`                                      |
+| `pkg/types`             | types only: generated from `src/types`                                           | `Program`, `Survey`, `SubjectCompletion`, `CriteriaInput`, …                 |
 
 ### pkg/fhirquestionnaire
 
@@ -88,16 +88,15 @@ fulfilled, the same way Phoenix does.
 ```go
 import "github.com/d4l-data4life/collect-lib/pkg/guard"
 
-cond := guard.StepCondition{Type: "consent", ConsentKey: "study", Offset: "P7D"}
+cond := types.StepCondition{Type: types.ConditionTypeConsent, ConsentKey: "study", Offset: "P7D"}
 when, err := guard.FulfillmentDate(cond, guard.Params{
-	ConsentTimes: map[string]*time.Time{"study": &consentGiven},
+	ConsentTimes: types.ConsentTimes{"study": &consentGiven},
 })
 // when == nil: not fulfilled (yet)
 ```
 
-- **Input:** `StepCondition` mirrors the TS `StepCondition` union, with `Type` deciding which
-  fields apply. `Params` holds what the conditions refer to: survey answers with their dates,
-  and consent, routine and response times.
+- **Input:** the condition is a `types.StepCondition`, with `Type` deciding which fields apply.
+  `Params` holds what the conditions refer to: survey answers with their dates, and consent, routine and response times.
 - **Unknown condition types** are logged and treated as never fulfilled (`nil`, no error), as
   in TypeScript. Conditions the TS code can't process, like an `and` without `items`, return
   `ErrInvalidCondition`.
@@ -112,20 +111,20 @@ Evaluates Recipient Criteria the same way the studio does: per participant their
 ```go
 import "github.com/d4l-data4life/collect-lib/pkg/completion"
 
-results, err := completion.EvaluateCriteria(completion.CriteriaInput{
+results, err := completion.EvaluateCriteria(types.CriteriaInput{
 	Statistics:       subjects, // data-receiver completion statistics plus responseTimes, by subject ID
-	Criteria:         completion.Criteria{TaskType: completion.TaskTypeQuestionnaire, TaskName: "q3", Status: completion.StatusPending},
-	RelativeSchedule: &completion.RelativeSchedule{Amount: 1, Unit: completion.UnitDays, Anchor: completion.AnchorExpiration},
+	Criteria:         types.RecipientCriteria{TaskType: types.TaskTypeQuestionnaire, TaskName: "q3", Status: types.CompletionStatusPending},
+	RelativeSchedule: &types.RelativeSchedule{Amount: 1, Unit: types.RelativeScheduleUnitDays, Anchor: types.RelativeScheduleAnchorExpiration},
 	Task:             q3,    // the criteria's Task
 	Steps:            steps, // the program's steps, all phases
-	Now:              time.Now(),
+	Now:              &now, // nil means time.Now()
 })
 // results["subject-id"].Matches, .LatestWindow, .PlannedReleaseTime
 ```
 
-- **Input:** `Task` and `ProgramStep` hold only the fields the calculation needs, so the survey, routine and program payloads can be decoded into them.
-  Statistics are `statistics.SubjectCompletion`, the type data-receiver's completion statistics are served with.
-  Step conditions are `guard.StepCondition`.
+- **Input:** `Task` is a `types.CompletionTask`, which holds only the fields of a survey or routine payload the calculation needs, so either can be decoded into it.
+  Criteria, Relative Schedule and steps are the `pkg/types` types.
+  Statistics are `types.SubjectCompletion`, the type data-receiver's completion statistics are served with.
 - **Time zones:** windows are calculated in each participant's zone, as in the studio, not in the service's.
   luxon has no IANA zones without `Intl`, so the bundle takes their offsets from Go's `time.LoadLocation` through a Go function defined with `jsbundle.WithGlobal`.
   Time zone data is embedded (`time/tzdata`), so zones load in images without it.
@@ -135,6 +134,44 @@ results, err := completion.EvaluateCriteria(completion.CriteriaInput{
 - **Speed:** about 4 ms per participant on an Apple M-series laptop (under 2 s for 500), however long they have been in the study.
   Call it once per item and release run, not per participant.
 - **Concurrency:** safe to call from many goroutines.
+
+### pkg/types
+
+The Go twin of the TS types in `src/types`: programs, surveys, routines, displays, consents, messages, notifications, responses and recordings, data-receiver's completion statistics and the input and result of `evaluateCriteria`, plus the device and tracking types they use.
+The package has no dependencies and loads no JavaScript bundle.
+
+```go
+import "github.com/d4l-data4life/collect-lib/pkg/types"
+
+var program types.Program
+err := json.Unmarshal(payload, &program)
+for _, step := range slices.Concat(program.Phases...) {
+	if step.Type == types.ProgramStepTypeSurvey { /* step.SurveyName */ }
+}
+```
+
+The types are generated: don't edit `pkg/types/*.go` by hand, change the TS type and run `yarn generate:go`.
+The generator (`scripts/generateGoTypes.ts`) maps TS to Go like this:
+
+| TS                                                                 | Go                                                                     |
+| ------------------------------------------------------------------ | ---------------------------------------------------------------------- |
+| object type, interface, `extends`, `A & B`                         | one struct with all fields and their `json` tags                       |
+| union of object types, e.g. `ProgramStep`                          | one struct with the fields of all members, optional unless all have it |
+| union of string literals, e.g. `FrequencyType`                     | `type FrequencyType string` and a constant per value                   |
+| an inline union of string literals or object in a field            | a type named after owner and field, e.g. `RelativeScheduleUnit`        |
+| `{ [key: string]: T }`, `Record<string, T>`, `{ [k in Keys]?: T }` | `map[string]T`, `map[Keys]T`                                           |
+| `number`                                                           | `float64`, or the type of a trailing `// go:int` comment on the field  |
+| a `string` with a trailing `// go:time` comment                    | `time.Time`, for ISO 8601 timestamps                                   |
+| `Date`, `T \| null`                                                | `time.Time`, `*T`                                                      |
+| a union of different kinds, e.g. `string \| string[]`              | `any`                                                                  |
+| `RecursiveKeyOf<T>` paths                                          | `string`                                                               |
+
+- **Optional fields** have `omitzero`; optional booleans, numbers and structs are pointers, so `false`, `0` and `{}` survive a round trip.
+  An optional string set to `""` is dropped when encoding.
+- **Literal unions in fields:** a field uses the named union it is declared with, or the only exported union with the same values.
+  Otherwise the generator names a new type after owner and field.
+- **Unknown fields** in payloads are dropped when decoding, so don't decode and re-encode a stored payload you didn't write.
+- The generator fails on a TS type it cannot map, or on two Go types with the same name.
 
 ### pkg/categoricallabels
 
@@ -270,6 +307,7 @@ data:
 | When you…                                  | also…                                                                                                   |
 | ------------------------------------------ | ------------------------------------------------------------------------------------------------------- |
 | change TS code that a Go package bundles   | run `yarn build` and commit `pkg/*/bundle/bundle.js` (CI fails otherwise)                               |
+| change a type in `src/types`               | run `yarn generate:go` and commit `pkg/types` (CI fails otherwise)                                      |
 | bump `@d4l/grpc-modules` in `package.json` | `go get github.com/d4l-data4life/grpc-modules@vX.Y.Z` with the same version (a Go test fails otherwise) |
 | bump Go dependencies                       | `go get -u ./... && go mod tidy`, then `go test -race ./...`                                            |
 
@@ -277,6 +315,7 @@ Running the Go side locally:
 
 ```sh
 yarn build
+yarn generate:go
 go vet ./...
 go test -race ./...
 ```

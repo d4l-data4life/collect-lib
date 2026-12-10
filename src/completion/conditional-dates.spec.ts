@@ -1,6 +1,5 @@
-import { ProgramSurveyStep, TaskFrequency } from '../types';
+import { ProgramSurveyStep, SubjectCompletion, TaskFrequency } from '../types';
 import { getConditionalDates } from './conditional-dates';
-import { SubjectCompletion } from './types';
 
 const frequency: TaskFrequency = { type: 'daily', start: '2021-01-01T10:00:00.000Z' };
 

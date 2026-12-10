@@ -29,12 +29,21 @@ export interface ResponseBase {
 
 export type ResponseState = 'draft' | 'scheduled' | 'sent';
 
+// #### TaskType
+// Type of a Task.
+// Type | Description
+export type TaskType =
+  // questionnaire | A survey
+  | 'questionnaire'
+  // routine | A routine
+  | 'routine';
+
 // ### RecipientCriteria
 // A participant matches when the Completion Status of their Latest Window for the Task equals `status`.
 // Properties | Required | Type | Description
 export interface RecipientCriteria {
-  // taskType | true | 'questionnaire' / 'routine' | Type of the Task
-  taskType: 'questionnaire' | 'routine';
+  // taskType | true | [TaskType](#TaskType) | Type of the Task
+  taskType: TaskType;
   // taskName | true | string | Name of the questionnaire or routine
   taskName: string;
   // status | true | [CompletionStatus](#CompletionStatus) | Completion Status to match.
@@ -59,7 +68,7 @@ export type CompletionStatus =
 // Properties | Required | Type | Description
 export interface RelativeSchedule {
   // amount | true | number | Number of `unit`s, greater than 0
-  amount: number;
+  amount: number; // go:int
   // unit | true | 'hours' / 'days' | Unit of `amount`
   unit: 'hours' | 'days';
   // anchor | true | 'beginning' / 'expiration' | Count since the Beginning or before the Expiration of the Latest Window

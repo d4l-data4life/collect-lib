@@ -19,9 +19,8 @@ import (
 	"time"
 	_ "time/tzdata"
 
-	"github.com/d4l-data4life/collect-lib/pkg/guard"
 	"github.com/d4l-data4life/collect-lib/pkg/internal/jsbundle"
-	"github.com/d4l-data4life/collect-lib/pkg/statistics"
+	"github.com/d4l-data4life/collect-lib/pkg/types"
 )
 
 //go:embed bundle/bundle.js
@@ -34,124 +33,16 @@ var bundle = jsbundle.MustLoad("completion/bundle.js", bundleSource,
 // condition "and" without items. Other errors indicate a problem in this package or the bundle.
 var ErrInvalidInput = errors.New("completion: invalid input")
 
-// TaskType is the type of a Task: questionnaire or routine.
-type TaskType string
-
-const (
-	TaskTypeQuestionnaire TaskType = "questionnaire"
-	TaskTypeRoutine       TaskType = "routine"
-)
-
-// CompletionStatus is the status of a Task Window.
-type CompletionStatus string
-
-const (
-	StatusCompleted CompletionStatus = "completed"
-	StatusSkipped   CompletionStatus = "skipped"
-	StatusPending   CompletionStatus = "pending"
-	StatusMissed    CompletionStatus = "missed"
-)
-
-// Criteria mirrors the TS RecipientCriteria: a participant matches when their Latest Window of
-// the Task has Status.
-type Criteria struct {
-	TaskType TaskType         `json:"taskType"`
-	TaskName string           `json:"taskName"`
-	Status   CompletionStatus `json:"status"`
-}
-
-// RelativeSchedule mirrors the TS RelativeSchedule: Amount Units since the Beginning or before
-// the Expiration of the Latest Window.
-type RelativeSchedule struct {
-	Amount int            `json:"amount"`
-	Unit   ScheduleUnit   `json:"unit"`
-	Anchor ScheduleAnchor `json:"anchor"`
-}
-
-// ScheduleUnit is the unit of a RelativeSchedule's Amount.
-type ScheduleUnit string
-
-const (
-	UnitHours ScheduleUnit = "hours"
-	UnitDays  ScheduleUnit = "days"
-)
-
-// ScheduleAnchor is what a RelativeSchedule counts from.
-type ScheduleAnchor string
-
-const (
-	AnchorBeginning  ScheduleAnchor = "beginning"
-	AnchorExpiration ScheduleAnchor = "expiration"
-)
-
-// Task holds the fields of a questionnaire or routine (the survey and routine payloads) that
-// the calculation needs.
-type Task struct {
-	Name        string        `json:"name"`
-	Frequency   TaskFrequency `json:"frequency"`
-	PublishedAt *time.Time    `json:"publishedAt,omitempty"`
-}
-
-// TaskFrequency mirrors the TS TaskFrequency. Start and End are ISO 8601 dates whose time of
-// day applies in the participant's zone, so they stay strings; durations are ISO 8601.
-type TaskFrequency struct {
-	Type                 string `json:"type"`
-	Start                string `json:"start"`
-	End                  string `json:"end,omitempty"`
-	Factor               int    `json:"factor,omitempty"`
-	EditDuration         string `json:"editDuration,omitempty"`
-	SkipFirst            bool   `json:"skipFirst,omitempty"`
-	RetainCTAs           int    `json:"retainCTAs,omitempty"`
-	AllowAddOnDemand     bool   `json:"allowAddOnDemand,omitempty"`
-	AvailabilityDuration string `json:"availabilityDuration,omitempty"`
-}
-
-// StepCondition is a program step condition, as in pkg/guard.
-type StepCondition = guard.StepCondition
-
-// ProgramStep holds the fields of a program step (the TS ProgramStep) that the calculation
-// needs: which Task it assigns and when it starts and ends for a participant.
-type ProgramStep struct {
-	Type        string         `json:"type"`
-	SurveyName  string         `json:"surveyName,omitempty"`
-	RoutineName string         `json:"routineName,omitempty"`
-	Start       *StepCondition `json:"start,omitempty"`
-	End         *StepCondition `json:"end,omitempty"`
-}
-
-// CriteriaInput is what EvaluateCriteria evaluates. Statistics are keyed by subject ID, and
-// Task is the criteria's Task. A zero Now means time.Now().
-type CriteriaInput struct {
-	Statistics       map[string]statistics.SubjectCompletion `json:"statistics"`
-	Criteria         Criteria                                `json:"criteria"`
-	RelativeSchedule *RelativeSchedule                       `json:"relativeSchedule,omitempty"`
-	Task             Task                                    `json:"task"`
-	Steps            []ProgramStep                           `json:"steps"`
-	Now              time.Time                               `json:"now"`
-}
-
-// CriteriaResult is one participant's evaluation. LatestWindow is nil while the Task has not
-// started for them; PlannedReleaseTime is set only for a match with a Relative Schedule and
-// may lie in the past.
-type CriteriaResult struct {
-	LatestWindow       *LatestWindow `json:"latestWindow,omitempty"`
-	Matches            bool          `json:"matches"`
-	PlannedReleaseTime *time.Time    `json:"plannedReleaseTime,omitempty"`
-}
-
-// LatestWindow is a participant's Latest Window of a Task. Expiration is nil when unknown.
-type LatestWindow struct {
-	Beginning  time.Time        `json:"beginning"`
-	Expiration *time.Time       `json:"expiration,omitempty"`
-	Status     CompletionStatus `json:"status"`
-}
-
 // EvaluateCriteria evaluates the criteria for every participant in in.Statistics, each in their
-// own time zone, and returns the results by subject ID. Nobody matches when the criteria's Task
-// has no step. Safe for concurrent use.
-func EvaluateCriteria(in CriteriaInput) (map[string]CriteriaResult, error) {
-	if in.Now.IsZero() {
-		in.Now = time.Now()
+// own time zone, and returns the results by subject ID. in.Task is the criteria's Task and
+// in.Steps the program's steps, all phases; a nil in.Now means time.Now(). A participant's
+// LatestWindow is nil while the Task has not started for them, and PlannedReleaseTime is set
+// only for a match with a Relative Schedule and may lie in the past. Nobody matches when the
+// criteria's Task has no step. Safe for concurrent use.
+func EvaluateCriteria(in types.CriteriaInput) (map[string]types.CriteriaResult, error) {
+	if in.Now == nil {
+		now := time.Now()
+		in.Now = &now
 	}
 	out, err := bundle.Call("evaluateCriteria", in)
 	if errors.Is(err, jsbundle.ErrThrown) {
@@ -160,7 +51,7 @@ func EvaluateCriteria(in CriteriaInput) (map[string]CriteriaResult, error) {
 	if err != nil {
 		return nil, fmt.Errorf("completion: %w", err)
 	}
-	var results map[string]CriteriaResult
+	var results map[string]types.CriteriaResult
 	if err := json.Unmarshal(out, &results); err != nil {
 		return nil, fmt.Errorf("completion: decoding result: %w", err)
 	}

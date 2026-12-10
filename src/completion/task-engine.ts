@@ -12,8 +12,7 @@ import {
   TimeZone,
   timezonelessDate,
 } from '../timefuncs';
-import { CompletionStatus, TaskFrequency } from '../types';
-import { LatestWindow, ResourceCompletion, WindowResult } from './types';
+import { CompletionStatus, LatestWindow, ResourceCompletion, TaskFrequency, WindowResult } from '../types';
 
 /**
  * Calculates the Task Windows of one participant for one Task and their Completion Status.

@@ -1,7 +1,8 @@
 // Entry for the Go package pkg/completion (see README_GO.md).
 import { FixedOffsetZone, Settings, Zone, ZoneOffsetFormat } from 'luxon';
-import { CriteriaInput, CriteriaResult, evaluateCriteria as evaluateCriteriaTS } from '../completion';
+import { evaluateCriteria as evaluateCriteriaTS } from '../completion';
 import { setIANAZoneResolver } from '../completion/iana-zone';
+import { CriteriaInput, CriteriaResult } from '../types';
 
 // goja has no Intl. luxon only needs it to look up the system locale, so set one.
 Settings.defaultLocale = 'en-US';

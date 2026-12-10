@@ -1,8 +1,18 @@
 import { DateTime, Duration } from 'luxon';
 import { TimeZone } from '../timefuncs';
-import { CompletionStatus, ProgramStep, RecipientCriteria, RelativeSchedule, TaskFrequency } from '../types';
-import { CompletionTask, createTaskEngine, findTaskStep } from './completion';
-import { CompletionStatistics, LatestWindow, SubjectCompletion, TaskType } from './types';
+import {
+  CompletionStatus,
+  CompletionTask,
+  CriteriaInput,
+  CriteriaResult,
+  LatestWindow,
+  ProgramStep,
+  RelativeSchedule,
+  SubjectCompletion,
+  TaskFrequency,
+  TaskType,
+} from '../types';
+import { createTaskEngine, findTaskStep } from './completion';
 import { participantZone } from './zone';
 
 /**
@@ -53,25 +63,6 @@ export const plannedReleaseTime = (
     return undefined;
   }
   return DateTime.fromJSDate(latestWindow.expiration, { zone }).minus(offset).toJSDate();
-};
-
-export type CriteriaInput = {
-  statistics: CompletionStatistics;
-  criteria: RecipientCriteria;
-  relativeSchedule?: RelativeSchedule;
-  task: CompletionTask;
-  steps: ProgramStep[];
-  now?: Date;
-};
-
-/**
- * One participant's evaluation of criteria: their Latest Window, whether it has the criteria's status,
- * and for a match with a Relative Schedule when they are released.
- */
-export type CriteriaResult = {
-  latestWindow?: LatestWindow;
-  matches: boolean;
-  plannedReleaseTime?: Date;
 };
 
 /**
