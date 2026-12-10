@@ -14,8 +14,10 @@ type Notification struct {
 	Name string `json:"name"`
 	// The name of the program the item belongs to
 	ProgramName string `json:"programName"`
-	// List of subject Ids to receive the item. Ignored and filled by the server when `criteria` is set.
+	// List of subject Ids to receive the item. With `criteria`, set by the server to the Sent recipients.
 	Recipients []string `json:"recipients,omitzero"`
+	// With `criteria`, set by the server to the recipients waiting for their planned release time of the `relativeSchedule`
+	PlannedRecipients []string `json:"plannedRecipients,omitzero"`
 	// File used to upload recipients.
 	FileName string `json:"fileName,omitzero"`
 	// ISO Date string when the item was created
@@ -37,11 +39,12 @@ type Notification struct {
 type ResponseTimes map[string]*time.Time
 
 type NotificationRecipient struct {
-	NotificationName string `json:"notificationName"`
-	ProgramName      string `json:"programName"`
-	SubjectID        string `json:"subjectID"`
-	ScheduledAt      string `json:"scheduledAt,omitzero"`
-	SentAt           string `json:"sentAt,omitzero"`
-	PushedAt         string `json:"pushedAt,omitzero"`
-	ReadAt           string `json:"readAt,omitzero"`
+	NotificationName string             `json:"notificationName"`
+	ProgramName      string             `json:"programName"`
+	SubjectID        string             `json:"subjectID"`
+	ScheduledAt      string             `json:"scheduledAt,omitzero"`
+	SendState        RecipientSendState `json:"sendState,omitzero"`
+	SentAt           string             `json:"sentAt,omitzero"`
+	PushedAt         string             `json:"pushedAt,omitzero"`
+	ReadAt           string             `json:"readAt,omitzero"`
 }

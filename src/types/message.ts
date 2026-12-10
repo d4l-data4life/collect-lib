@@ -1,11 +1,11 @@
 import { ContentBlock, RecursiveKeyOf, TranslatedString } from '.';
-import { ResponseBase, ResponseState } from './response';
+import { RecipientSendState, ResponseBase, ResponseState } from './response';
 
 // ### Message
 // Extends [ResponseBase](#ResponseBase).
 // Properties | Required | Type | Description
 export interface Message extends ResponseBase {
-  // recipients | true | string[] | List of subject Ids to receive the message. Ignored and filled by the server when `criteria` is set.
+  // recipients | true | string[] | List of subject Ids to receive the message. With `criteria`, set by the server to the Sent recipients.
   recipients: string[];
   // subject | true | {[language]: text} | Message subject in available languages
   subject: TranslatedString;
@@ -22,6 +22,7 @@ export interface MessageRecipient {
   programName: string;
   subjectID: string;
   scheduledAt?: string;
+  sendState?: RecipientSendState;
   sentAt?: string;
   pushedAt?: string;
   readAt?: string;

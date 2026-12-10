@@ -8,6 +8,7 @@ import {
   LatestWindow,
   ProgramStep,
   RelativeSchedule,
+  RelativeScheduleInput,
   SubjectCompletion,
   TaskFrequency,
   TaskType,
@@ -68,6 +69,8 @@ export const plannedReleaseTime = (
 /**
  * Evaluates criteria for every participant in `statistics`, each in their own time zone, by subject ID.
  * Nobody matches when the criteria's Task has no step.
+ * With a Relative Schedule, everyone with a Latest Window gets a planned release time, matching or not:
+ * activating a Relative Schedule plans a release for each of them, and checks the status only at that time.
  */
 export const evaluateCriteria = ({
   statistics,
@@ -84,7 +87,7 @@ export const evaluateCriteria = ({
     const latestWindow = step ? getLatestWindow({ subject, taskType, task, step, now }) : undefined;
     const matches = latestWindow?.status === criteria.status;
     const releaseTime =
-      matches && relativeSchedule && latestWindow
+      relativeSchedule && latestWindow
         ? plannedReleaseTime(relativeSchedule, latestWindow, participantZone(subject))
         : undefined;
     results[subject.subjectID] = {
@@ -132,6 +135,29 @@ export const relativeScheduleRange = (
     return { beginning: { maxAmount } };
   }
   return { beginning: { maxAmount }, expiration: { maxAmount } };
+};
+
+/**
+ * Whether a Relative Schedule for criteria fits the range rules of `relativeScheduleRange`:
+ * an allowed anchor, a known unit, and N a whole number from 1 up to the anchor's largest N.
+ * Never when the criteria's Task has no step.
+ */
+export const isRelativeScheduleAllowed = ({
+  criteria,
+  relativeSchedule,
+  task,
+  steps,
+}: RelativeScheduleInput): boolean => {
+  const { amount, unit, anchor } = relativeSchedule;
+  const step = findTaskStep(steps, criteria.taskType, criteria.taskName);
+  if (!step || (unit !== 'hours' && unit !== 'days') || (anchor !== 'beginning' && anchor !== 'expiration')) {
+    return false;
+  }
+  const allowed = relativeScheduleRange(task, step, criteria.status)[anchor];
+  if (!allowed || !Number.isInteger(amount) || amount < 1) {
+    return false;
+  }
+  return allowed.maxAmount === undefined || amount <= allowed.maxAmount[unit];
 };
 
 // The window length all participants share, in hours; undefined when it is not known

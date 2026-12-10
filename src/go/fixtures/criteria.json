@@ -190,7 +190,8 @@
             "expiration": "2026-03-30T22:00:00.000Z",
             "status": "completed"
           },
-          "matches": false
+          "matches": false,
+          "plannedReleaseTime": "2026-03-30T20:00:00.000Z"
         },
         "offset": {
           "latestWindow": {
@@ -290,7 +291,8 @@
             "expiration": "2026-03-30T08:00:00.000Z",
             "status": "missed"
           },
-          "matches": false
+          "matches": false,
+          "plannedReleaseTime": "2026-03-27T20:00:00.000Z"
         },
         "utc": {
           "latestWindow": {
@@ -298,7 +300,8 @@
             "expiration": "2026-03-31T09:00:00.000Z",
             "status": "pending"
           },
-          "matches": false
+          "matches": false,
+          "plannedReleaseTime": "2026-03-28T21:00:00.000Z"
         },
         "late": {
           "matches": false
@@ -355,6 +358,106 @@
           "matches": false
         }
       }
+    }
+  ],
+  "relativeScheduleCases": [
+    {
+      "name": "allows N up to the window length after the start time of day",
+      "criteria": {
+        "taskType": "questionnaire",
+        "taskName": "diary",
+        "status": "pending"
+      },
+      "relativeSchedule": {
+        "amount": 14,
+        "unit": "hours",
+        "anchor": "expiration"
+      },
+      "expected": true
+    },
+    {
+      "name": "rejects N reaching the window length",
+      "criteria": {
+        "taskType": "questionnaire",
+        "taskName": "diary",
+        "status": "pending"
+      },
+      "relativeSchedule": {
+        "amount": 15,
+        "unit": "hours",
+        "anchor": "expiration"
+      },
+      "expected": false
+    },
+    {
+      "name": "rejects a day in a window shorter than two days",
+      "criteria": {
+        "taskType": "questionnaire",
+        "taskName": "diary",
+        "status": "pending"
+      },
+      "relativeSchedule": {
+        "amount": 1,
+        "unit": "days",
+        "anchor": "beginning"
+      },
+      "expected": false
+    },
+    {
+      "name": "rejects before expiration for missed",
+      "criteria": {
+        "taskType": "questionnaire",
+        "taskName": "diary",
+        "status": "missed"
+      },
+      "relativeSchedule": {
+        "amount": 2,
+        "unit": "hours",
+        "anchor": "expiration"
+      },
+      "expected": false
+    },
+    {
+      "name": "bounds a single routine by its availabilityDuration",
+      "criteria": {
+        "taskType": "routine",
+        "taskName": "walk",
+        "status": "skipped"
+      },
+      "relativeSchedule": {
+        "amount": 2,
+        "unit": "days",
+        "anchor": "beginning"
+      },
+      "expected": true
+    },
+    {
+      "name": "rejects N below 1",
+      "criteria": {
+        "taskType": "questionnaire",
+        "taskName": "diary",
+        "status": "pending"
+      },
+      "relativeSchedule": {
+        "amount": 0,
+        "unit": "hours",
+        "anchor": "beginning"
+      },
+      "expected": false
+    },
+    {
+      "name": "rejects a Task without a step",
+      "criteria": {
+        "taskType": "questionnaire",
+        "taskName": "unstepped",
+        "status": "pending"
+      },
+      "relativeSchedule": {
+        "amount": 2,
+        "unit": "hours",
+        "anchor": "beginning"
+      },
+      "expected": false
     }
   ]
 }

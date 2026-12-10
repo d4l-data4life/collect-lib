@@ -87,8 +87,16 @@ type CriteriaInput struct {
 	Now              *time.Time           `json:"now,omitzero"`
 }
 
+// What `isRelativeScheduleAllowed` checks: a Relative Schedule for criteria, their Task and the program's steps.
+type RelativeScheduleInput struct {
+	Criteria         RecipientCriteria `json:"criteria"`
+	RelativeSchedule RelativeSchedule  `json:"relativeSchedule"`
+	Task             CompletionTask    `json:"task"`
+	Steps            []ProgramStep     `json:"steps"`
+}
+
 // One participant's evaluation of criteria: their Latest Window, whether it has the criteria's status,
-// and for a match with a Relative Schedule when they are released.
+// and with a Relative Schedule when they are released, whether they match or not.
 type CriteriaResult struct {
 	LatestWindow       *LatestWindow `json:"latestWindow,omitzero"`
 	Matches            bool          `json:"matches"`

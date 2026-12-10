@@ -1,7 +1,7 @@
 import { IANAZone } from 'luxon';
 import { RecipientCriteria } from '../types';
-import { evaluateCriteria } from './completion';
-import { asJSON, caseInput, fixture } from './fixtures/criteria';
+import { evaluateCriteria, isRelativeScheduleAllowed } from './completion';
+import { asJSON, caseInput, fixture, relativeScheduleInput } from './fixtures/criteria';
 
 // completion.luxon.test.ts runs the same fixture with luxon's own IANA zones instead of Go's.
 describe('evaluateCriteria (Go entry for pkg/completion)', () => {
@@ -33,5 +33,11 @@ describe('evaluateCriteria (Go entry for pkg/completion)', () => {
     expect(() =>
       evaluateCriteria({ ...caseInput(testCase), criteria: undefined as unknown as RecipientCriteria })
     ).toThrow();
+  });
+});
+
+describe('isRelativeScheduleAllowed (Go entry for pkg/completion)', () => {
+  it.each(fixture.relativeScheduleCases)('$name', (testCase) => {
+    expect(isRelativeScheduleAllowed(relativeScheduleInput(testCase))).toBe(testCase.expected);
   });
 });

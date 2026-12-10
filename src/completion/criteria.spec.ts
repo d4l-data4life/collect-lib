@@ -4,6 +4,7 @@ import {
   criteriaStatuses,
   evaluateCriteria,
   getLatestWindow,
+  isRelativeScheduleAllowed,
   plannedReleaseTime,
   relativeScheduleRange,
 } from './criteria';
@@ -272,13 +273,14 @@ describe('evaluateCriteria', () => {
     expect(evaluateCriteria(input).s3).toEqual({ matches: false });
   });
 
-  it('plans the release of matches in their own time zone', () => {
+  it('plans the release of everyone with a Latest Window in their own time zone, matching or not', () => {
     const results = evaluateCriteria({
       ...input,
       relativeSchedule: { amount: 2, unit: 'hours', anchor: 'beginning' },
     });
-    expect(results.s1.plannedReleaseTime).toBeUndefined();
+    expect(results.s1.plannedReleaseTime).toEqual(new Date('2021-03-12T12:00:00.000Z'));
     expect(results.s2.plannedReleaseTime).toEqual(new Date('2021-03-12T12:00:00.000+01:00'));
+    expect(results.s3.plannedReleaseTime).toBeUndefined();
   });
 
   it('matches nobody when the Task has no step', () => {
@@ -421,6 +423,79 @@ describe('relativeScheduleRange', () => {
 
   it('allows no Relative Schedule for an on-demand Task', () => {
     expect(relativeScheduleRange(task({ type: 'onDemand', start }), step, 'completed')).toEqual({});
+  });
+});
+
+describe('isRelativeScheduleAllowed', () => {
+  const daily = task({ type: 'daily', start: '2021-01-01T10:00:00.000Z' });
+  const input = {
+    criteria: { taskType: 'questionnaire' as const, taskName: 'q1', status: 'pending' as const },
+    relativeSchedule: { amount: 13, unit: 'hours' as const, anchor: 'expiration' as const },
+    task: daily,
+    steps: [step],
+  };
+
+  it('allows N from 1 up to the largest N of the anchor and unit', () => {
+    expect(isRelativeScheduleAllowed(input)).toBe(true);
+    expect(
+      isRelativeScheduleAllowed({ ...input, relativeSchedule: { ...input.relativeSchedule, amount: 1 } })
+    ).toBe(true);
+    expect(
+      isRelativeScheduleAllowed({ ...input, relativeSchedule: { ...input.relativeSchedule, amount: 14 } })
+    ).toBe(false);
+    expect(
+      isRelativeScheduleAllowed({
+        ...input,
+        relativeSchedule: { amount: 1, unit: 'days', anchor: 'beginning' },
+      })
+    ).toBe(false);
+  });
+
+  it('rejects an N that is not a whole number greater than 0', () => {
+    for (const amount of [0, -1, 1.5]) {
+      expect(
+        isRelativeScheduleAllowed({ ...input, relativeSchedule: { ...input.relativeSchedule, amount } })
+      ).toBe(false);
+    }
+  });
+
+  it('rejects an anchor the range does not allow', () => {
+    const missed = { ...input.criteria, status: 'missed' as const };
+    expect(isRelativeScheduleAllowed({ ...input, criteria: missed })).toBe(false);
+    expect(
+      isRelativeScheduleAllowed({
+        ...input,
+        criteria: missed,
+        relativeSchedule: { ...input.relativeSchedule, anchor: 'beginning' },
+      })
+    ).toBe(true);
+  });
+
+  it('allows any N since the beginning without a known window length', () => {
+    const single = task({ type: 'single', start: '2021-01-01T10:00:00.000Z' });
+    expect(
+      isRelativeScheduleAllowed({
+        ...input,
+        task: single,
+        relativeSchedule: { amount: 999, unit: 'days', anchor: 'beginning' },
+      })
+    ).toBe(true);
+    expect(isRelativeScheduleAllowed({ ...input, task: single })).toBe(false);
+  });
+
+  it('rejects an unknown unit or anchor', () => {
+    const unknown = (schedule: object) =>
+      isRelativeScheduleAllowed({
+        ...input,
+        relativeSchedule: { ...input.relativeSchedule, ...schedule } as never,
+      });
+    expect(unknown({ unit: 'weeks' })).toBe(false);
+    expect(unknown({ anchor: 'end' })).toBe(false);
+    expect(unknown({ anchor: 'constructor' })).toBe(false);
+  });
+
+  it('rejects a Task without a step', () => {
+    expect(isRelativeScheduleAllowed({ ...input, steps: [] })).toBe(false);
   });
 });
 

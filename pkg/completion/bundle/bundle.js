@@ -22,7 +22,8 @@ var Exports = (() => {
   // src/go/completion.ts
   var completion_exports = {};
   __export(completion_exports, {
-    evaluateCriteria: () => evaluateCriteria2
+    evaluateCriteria: () => evaluateCriteria2,
+    isRelativeScheduleAllowed: () => isRelativeScheduleAllowed
   });
 
   // node_modules/luxon/src/errors.js
@@ -7559,7 +7560,7 @@ var Exports = (() => {
     for (const subject of Object.values(statistics)) {
       const latestWindow = step ? getLatestWindow({ subject, taskType, task, step, now: now2 }) : void 0;
       const matches = latestWindow?.status === criteria.status;
-      const releaseTime = matches && relativeSchedule && latestWindow ? plannedReleaseTime(relativeSchedule, latestWindow, participantZone(subject)) : void 0;
+      const releaseTime = relativeSchedule && latestWindow ? plannedReleaseTime(relativeSchedule, latestWindow, participantZone(subject)) : void 0;
       results[subject.subjectID] = {
         ...latestWindow && { latestWindow },
         matches,
@@ -7568,6 +7569,73 @@ var Exports = (() => {
     }
     return results;
   };
+  var relativeScheduleRange = (task, step, status) => {
+    if (task.frequency.type === "onDemand") {
+      return {};
+    }
+    const length = windowLengthHours(task.frequency, step);
+    if (length === void 0) {
+      return { beginning: {} };
+    }
+    const maxAmount = { hours: Math.ceil(length) - 1, days: Math.ceil(length / 24) - 1 };
+    if (status === "missed") {
+      return { beginning: { maxAmount } };
+    }
+    return { beginning: { maxAmount }, expiration: { maxAmount } };
+  };
+  var isRelativeScheduleAllowed = ({
+    criteria,
+    relativeSchedule,
+    task,
+    steps
+  }) => {
+    const { amount, unit, anchor } = relativeSchedule;
+    const step = findTaskStep(steps, criteria.taskType, criteria.taskName);
+    if (!step || unit !== "hours" && unit !== "days" || anchor !== "beginning" && anchor !== "expiration") {
+      return false;
+    }
+    const allowed = relativeScheduleRange(task, step, criteria.status)[anchor];
+    if (!allowed || !Number.isInteger(amount) || amount < 1) {
+      return false;
+    }
+    return allowed.maxAmount === void 0 || amount <= allowed.maxAmount[unit];
+  };
+  var windowLengthHours = (frequency, step) => {
+    const availability = positiveDurationHours(frequency.availabilityDuration);
+    if (frequency.type !== "single") {
+      const period = recurrencePeriodHours(frequency) - startTimeOfDayHours(frequency.start);
+      return availability !== void 0 && availability < period ? availability : period;
+    }
+    if (availability !== void 0) {
+      return availability;
+    }
+    return positiveDurationHours(step.end?.offset);
+  };
+  var positiveDurationHours = (duration) => {
+    const hours = duration ? Duration.fromISO(duration).as("hours") : NaN;
+    return hours > 0 ? hours : void 0;
+  };
+  var startTimeOfDayHours = (start) => {
+    const time = DateTime.fromISO(start, { setZone: true });
+    return time.isValid ? time.hour + time.minute / 60 + time.second / 3600 : 0;
+  };
+  var recurrencePeriodHours = (frequency) => {
+    const factor = frequency.factor !== void 0 && frequency.factor > 1 ? frequency.factor : 1;
+    switch (frequency.type) {
+      case "weekly":
+        return factor * 7 * 24;
+      case "monthly":
+        return shortestMonthsHours(factor);
+      default:
+        return factor * 24;
+    }
+  };
+  var shortestMonthsHours = (months2) => Math.min(
+    ...Array.from({ length: 12 }, (_, index) => {
+      const start = DateTime.utc(2023, index + 1, 1);
+      return start.plus({ months: months2 }).diff(start, "hours").hours;
+    })
+  );
 
   // src/go/completion.ts
   Settings.defaultLocale = "en-US";

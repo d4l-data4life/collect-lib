@@ -7,8 +7,10 @@ export interface ResponseBase {
   name: string;
   // programName | true | string | The name of the program the item belongs to
   programName: string;
-  // recipients | false | string[] | List of subject Ids to receive the item. Ignored and filled by the server when `criteria` is set.
+  // recipients | false | string[] | List of subject Ids to receive the item. With `criteria`, set by the server to the Sent recipients.
   recipients?: string[];
+  // plannedRecipients | false | string[] | With `criteria`, set by the server to the recipients waiting for their planned release time of the `relativeSchedule`
+  plannedRecipients?: string[];
   // fileName | false | string | File used to upload recipients.
   fileName?: string;
   // createdAt | false | string | ISO Date string when the item was created
@@ -28,6 +30,19 @@ export interface ResponseBase {
 }
 
 export type ResponseState = 'draft' | 'scheduled' | 'sent';
+
+// #### RecipientSendState
+// Send progress of one recipient, set by the server. Missing until the first send attempt.
+// Type | Description
+export type RecipientSendState =
+  // success | The data dispatcher accepted the item for the recipient
+  | 'success'
+  // failed | The last attempt failed and is retried
+  | 'failed'
+  // abandoned | Every attempt failed, it is not retried anymore
+  | 'abandoned'
+  // planned | Waits for its planned release time `scheduledAt`, when its criteria are checked again
+  | 'planned';
 
 // #### TaskType
 // Type of a Task.

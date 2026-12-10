@@ -1,6 +1,7 @@
 // Package completion evaluates Recipient Criteria (src/completion/criteria.ts, evaluateCriteria)
 // inside a Go process: per participant their Latest Window of a Task, whether it has the
 // criteria's Completion Status, and the planned release time of a Relative Schedule.
+// It also checks a Relative Schedule against the range rules (isRelativeScheduleAllowed).
 //
 // Task Windows are calculated in each participant's time zone, as in the studio. goja has no
 // Intl, so luxon knows no IANA zones there; this package resolves them with time.LoadLocation
@@ -36,9 +37,9 @@ var ErrInvalidInput = errors.New("completion: invalid input")
 // EvaluateCriteria evaluates the criteria for every participant in in.Statistics, each in their
 // own time zone, and returns the results by subject ID. in.Task is the criteria's Task and
 // in.Steps the program's steps, all phases; a nil in.Now means time.Now(). A participant's
-// LatestWindow is nil while the Task has not started for them, and PlannedReleaseTime is set
-// only for a match with a Relative Schedule and may lie in the past. Nobody matches when the
-// criteria's Task has no step. Safe for concurrent use.
+// LatestWindow is nil while the Task has not started for them. With a Relative Schedule,
+// PlannedReleaseTime is set for everyone with a LatestWindow, matching or not, and may lie in
+// the past. Nobody matches when the criteria's Task has no step. Safe for concurrent use.
 func EvaluateCriteria(in types.CriteriaInput) (map[string]types.CriteriaResult, error) {
 	if in.Now == nil {
 		now := time.Now()
@@ -56,6 +57,25 @@ func EvaluateCriteria(in types.CriteriaInput) (map[string]types.CriteriaResult, 
 		return nil, fmt.Errorf("completion: decoding result: %w", err)
 	}
 	return results, nil
+}
+
+// IsRelativeScheduleAllowed reports whether in.RelativeSchedule fits the range rules for
+// in.Criteria on their Task (src/completion/criteria.ts, isRelativeScheduleAllowed): an allowed
+// anchor, a known unit, and N a whole number from 1 up to the anchor's largest N. Never when the
+// criteria's Task has no step in in.Steps. Safe for concurrent use.
+func IsRelativeScheduleAllowed(in types.RelativeScheduleInput) (bool, error) {
+	out, err := bundle.Call("isRelativeScheduleAllowed", in)
+	if errors.Is(err, jsbundle.ErrThrown) {
+		return false, fmt.Errorf("%w: %w", ErrInvalidInput, err)
+	}
+	if err != nil {
+		return false, fmt.Errorf("completion: %w", err)
+	}
+	var allowed bool
+	if err := json.Unmarshal(out, &allowed); err != nil {
+		return false, fmt.Errorf("completion: decoding result: %w", err)
+	}
+	return allowed, nil
 }
 
 // locations caches time.LoadLocation by zone name; a nil *time.Location marks a zone that

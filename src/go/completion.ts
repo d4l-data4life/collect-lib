@@ -1,6 +1,6 @@
 // Entry for the Go package pkg/completion (see README_GO.md).
 import { FixedOffsetZone, Settings, Zone, ZoneOffsetFormat } from 'luxon';
-import { evaluateCriteria as evaluateCriteriaTS } from '../completion';
+import { evaluateCriteria as evaluateCriteriaTS, isRelativeScheduleAllowed } from '../completion';
 import { setIANAZoneResolver } from '../completion/iana-zone';
 import { CriteriaInput, CriteriaResult } from '../types';
 
@@ -57,3 +57,6 @@ setIANAZoneResolver((name) => (goZoneOffset(name, Date.now()) === null ? undefin
 export const evaluateCriteria = (
   input: Omit<CriteriaInput, 'now'> & { now: string }
 ): { [subjectID: string]: CriteriaResult } => evaluateCriteriaTS({ ...input, now: new Date(input.now) });
+
+// Takes and returns plain JSON as it is, so it needs no wrapper.
+export { isRelativeScheduleAllowed };

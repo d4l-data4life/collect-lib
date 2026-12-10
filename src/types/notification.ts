@@ -1,4 +1,4 @@
-import { ResponseBase } from './response';
+import { RecipientSendState, ResponseBase } from './response';
 
 // ### Notification
 // Extends [ResponseBase](#ResponseBase). Empty `recipients` without `criteria` means everyone.
@@ -15,6 +15,7 @@ export interface NotificationRecipient {
   programName: string;
   subjectID: string;
   scheduledAt?: string;
+  sendState?: RecipientSendState;
   sentAt?: string;
   pushedAt?: string;
   readAt?: string;

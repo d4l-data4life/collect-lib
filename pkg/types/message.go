@@ -4,7 +4,7 @@ package types
 
 // Extends ResponseBase.
 type Message struct {
-	// List of subject Ids to receive the message. Ignored and filled by the server when `criteria` is set.
+	// List of subject Ids to receive the message. With `criteria`, set by the server to the Sent recipients.
 	Recipients []string `json:"recipients"`
 	// Message subject in available languages
 	Subject TranslatedString `json:"subject"`
@@ -14,6 +14,8 @@ type Message struct {
 	Name string `json:"name"`
 	// The name of the program the item belongs to
 	ProgramName string `json:"programName"`
+	// With `criteria`, set by the server to the recipients waiting for their planned release time of the `relativeSchedule`
+	PlannedRecipients []string `json:"plannedRecipients,omitzero"`
 	// File used to upload recipients.
 	FileName string `json:"fileName,omitzero"`
 	// ISO Date string when the item was created
@@ -37,13 +39,14 @@ type MessageState = ResponseState
 type MessagePath string
 
 type MessageRecipient struct {
-	MessageName string `json:"messageName"`
-	ProgramName string `json:"programName"`
-	SubjectID   string `json:"subjectID"`
-	ScheduledAt string `json:"scheduledAt,omitzero"`
-	SentAt      string `json:"sentAt,omitzero"`
-	PushedAt    string `json:"pushedAt,omitzero"`
-	ReadAt      string `json:"readAt,omitzero"`
+	MessageName string             `json:"messageName"`
+	ProgramName string             `json:"programName"`
+	SubjectID   string             `json:"subjectID"`
+	ScheduledAt string             `json:"scheduledAt,omitzero"`
+	SendState   RecipientSendState `json:"sendState,omitzero"`
+	SentAt      string             `json:"sentAt,omitzero"`
+	PushedAt    string             `json:"pushedAt,omitzero"`
+	ReadAt      string             `json:"readAt,omitzero"`
 }
 
 type SeenMessage struct {

@@ -68,6 +68,20 @@ const (
 	ResponseStateSent      ResponseState = "sent"
 )
 
+// Send progress of one recipient, set by the server. Missing until the first send attempt.
+type RecipientSendState string
+
+const (
+	// The data dispatcher accepted the item for the recipient
+	RecipientSendStateSuccess RecipientSendState = "success"
+	// The last attempt failed and is retried
+	RecipientSendStateFailed RecipientSendState = "failed"
+	// Every attempt failed, it is not retried anymore
+	RecipientSendStateAbandoned RecipientSendState = "abandoned"
+	// Waits for its planned release time `scheduledAt`, when its criteria are checked again
+	RecipientSendStatePlanned RecipientSendState = "planned"
+)
+
 // Common base of Message and Notification.
 // `relativeSchedule` and `scheduledAt` exclude each other: set at most one of them.
 type ResponseBase struct {
@@ -75,8 +89,10 @@ type ResponseBase struct {
 	Name string `json:"name"`
 	// The name of the program the item belongs to
 	ProgramName string `json:"programName"`
-	// List of subject Ids to receive the item. Ignored and filled by the server when `criteria` is set.
+	// List of subject Ids to receive the item. With `criteria`, set by the server to the Sent recipients.
 	Recipients []string `json:"recipients,omitzero"`
+	// With `criteria`, set by the server to the recipients waiting for their planned release time of the `relativeSchedule`
+	PlannedRecipients []string `json:"plannedRecipients,omitzero"`
 	// File used to upload recipients.
 	FileName string `json:"fileName,omitzero"`
 	// ISO Date string when the item was created

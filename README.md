@@ -595,19 +595,31 @@ Common base of [Message](#message) and [Notification](#notification).
 
 `relativeSchedule` and `scheduledAt` exclude each other: set at most one of them.
 
-| Properties       | Required | Type                                    | Description                                                                                            |
-| ---------------- | -------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| name             | true     | string                                  | Primary identifier                                                                                     |
-| programName      | true     | string                                  | The name of the program the item belongs to                                                            |
-| recipients       | false    | string[]                                | List of subject Ids to receive the item. Ignored and filled by the server when `criteria` is set.      |
-| fileName         | false    | string                                  | File used to upload recipients.                                                                        |
-| createdAt        | false    | string                                  | ISO Date string when the item was created                                                              |
-| updatedAt        | false    | string                                  | ISO Date string when the item was last updated                                                         |
-| sentAt           | false    | string                                  | ISO Date string when the item was sent                                                                 |
-| state            | false    | 'draft' / 'scheduled' / 'sent'          | Lifecycle state, set by the server                                                                     |
-| scheduledAt      | false    | string                                  | ISO Date string (UTC) when the item should be released. Excludes `relativeSchedule`.                   |
-| criteria         | false    | [RecipientCriteria](#recipientcriteria) | Selects recipients by Completion Status instead of `recipients`                                        |
-| relativeSchedule | false    | [RelativeSchedule](#relativeschedule)   | Release time per recipient relative to their Task Window. Requires `criteria`, excludes `scheduledAt`. |
+| Properties        | Required | Type                                    | Description                                                                                                           |
+| ----------------- | -------- | --------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| name              | true     | string                                  | Primary identifier                                                                                                    |
+| programName       | true     | string                                  | The name of the program the item belongs to                                                                           |
+| recipients        | false    | string[]                                | List of subject Ids to receive the item. With `criteria`, set by the server to the Sent recipients.                   |
+| plannedRecipients | false    | string[]                                | With `criteria`, set by the server to the recipients waiting for their planned release time of the `relativeSchedule` |
+| fileName          | false    | string                                  | File used to upload recipients.                                                                                       |
+| createdAt         | false    | string                                  | ISO Date string when the item was created                                                                             |
+| updatedAt         | false    | string                                  | ISO Date string when the item was last updated                                                                        |
+| sentAt            | false    | string                                  | ISO Date string when the item was sent                                                                                |
+| state             | false    | 'draft' / 'scheduled' / 'sent'          | Lifecycle state, set by the server                                                                                    |
+| scheduledAt       | false    | string                                  | ISO Date string (UTC) when the item should be released. Excludes `relativeSchedule`.                                  |
+| criteria          | false    | [RecipientCriteria](#recipientcriteria) | Selects recipients by Completion Status instead of `recipients`                                                       |
+| relativeSchedule  | false    | [RelativeSchedule](#relativeschedule)   | Release time per recipient relative to their Task Window. Requires `criteria`, excludes `scheduledAt`.                |
+
+#### RecipientSendState
+
+Send progress of one recipient, set by the server. Missing until the first send attempt.
+
+| Type      | Description                                                                           |
+| --------- | ------------------------------------------------------------------------------------- |
+| success   | The data dispatcher accepted the item for the recipient                               |
+| failed    | The last attempt failed and is retried                                                |
+| abandoned | Every attempt failed, it is not retried anymore                                       |
+| planned   | Waits for its planned release time `scheduledAt`, when its criteria are checked again |
 
 #### TaskType
 
@@ -653,11 +665,11 @@ Release time of each recipient: `amount` `unit` since the Beginning or before th
 
 Extends [ResponseBase](#responsebase).
 
-| Properties | Required | Type                            | Description                                                                                          |
-| ---------- | -------- | ------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| recipients | true     | string[]                        | List of subject Ids to receive the message. Ignored and filled by the server when `criteria` is set. |
-| subject    | true     | {[language]: text}              | Message subject in available languages                                                               |
-| blocks     | false    | [ContentBlock](#contentblock)[] | Content blocks for the display                                                                       |
+| Properties | Required | Type                            | Description                                                                                            |
+| ---------- | -------- | ------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| recipients | true     | string[]                        | List of subject Ids to receive the message. With `criteria`, set by the server to the Sent recipients. |
+| subject    | true     | {[language]: text}              | Message subject in available languages                                                                 |
+| blocks     | false    | [ContentBlock](#contentblock)[] | Content blocks for the display                                                                         |
 
 ### Notification
 

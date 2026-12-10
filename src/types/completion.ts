@@ -70,9 +70,17 @@ export type CriteriaInput = {
   now?: Date;
 };
 
+/** What `isRelativeScheduleAllowed` checks: a Relative Schedule for criteria, their Task and the program's steps. */
+export type RelativeScheduleInput = {
+  criteria: RecipientCriteria;
+  relativeSchedule: RelativeSchedule;
+  task: CompletionTask;
+  steps: ProgramStep[];
+};
+
 /**
  * One participant's evaluation of criteria: their Latest Window, whether it has the criteria's status,
- * and for a match with a Relative Schedule when they are released.
+ * and with a Relative Schedule when they are released, whether they match or not.
  */
 export type CriteriaResult = {
   latestWindow?: LatestWindow;

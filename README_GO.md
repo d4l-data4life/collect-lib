@@ -26,13 +26,13 @@ Tags from before the move to d4l-data4life declare the old module path and don't
 
 ## Packages
 
-| Package                 | Wraps (TypeScript)                                                               | Go API                                                                       |
-| ----------------------- | -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| `pkg/fhirquestionnaire` | `generateFHIRQuestionnaire`, `parseFHIRQuestionnaire` (`src/fhir/questionnaire`) | `Generate(*Questionnaire, Options)`, `Parse(map[string]fhir5.Questionnaire)` |
-| `pkg/guard`             | `generateStepGuard` (`src/helper/guard.ts`)                                      | `FulfillmentDate(StepCondition, Params)`                                     |
-| `pkg/categoricallabels` | `CATEGORICAL_LABELS` (`src/devices/annotations/categoricalLabels.ts`)            | `Label(deviceName, annotationType, column, code)`                            |
-| `pkg/completion`        | `evaluateCriteria` (`src/completion/criteria.ts`)                                | `EvaluateCriteria(types.CriteriaInput)`                                      |
-| `pkg/types`             | types only: generated from `src/types`                                           | `Program`, `Survey`, `SubjectCompletion`, `CriteriaInput`, …                 |
+| Package                 | Wraps (TypeScript)                                                               | Go API                                                                                            |
+| ----------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `pkg/fhirquestionnaire` | `generateFHIRQuestionnaire`, `parseFHIRQuestionnaire` (`src/fhir/questionnaire`) | `Generate(*Questionnaire, Options)`, `Parse(map[string]fhir5.Questionnaire)`                      |
+| `pkg/guard`             | `generateStepGuard` (`src/helper/guard.ts`)                                      | `FulfillmentDate(StepCondition, Params)`                                                          |
+| `pkg/categoricallabels` | `CATEGORICAL_LABELS` (`src/devices/annotations/categoricalLabels.ts`)            | `Label(deviceName, annotationType, column, code)`                                                 |
+| `pkg/completion`        | `evaluateCriteria`, `isRelativeScheduleAllowed` (`src/completion/criteria.ts`)   | `EvaluateCriteria(types.CriteriaInput)`, `IsRelativeScheduleAllowed(types.RelativeScheduleInput)` |
+| `pkg/types`             | types only: generated from `src/types`                                           | `Program`, `Survey`, `SubjectCompletion`, `CriteriaInput`, …                                      |
 
 ### pkg/fhirquestionnaire
 
@@ -106,7 +106,8 @@ when, err := guard.FulfillmentDate(cond, guard.Params{
 
 ### pkg/completion
 
-Evaluates Recipient Criteria the same way the studio does: per participant their Latest Window of a Task (Beginning, Expiration, Completion Status), whether it has the criteria's status, and for a match with a Relative Schedule the planned release time.
+Evaluates Recipient Criteria the same way the studio does: per participant their Latest Window of a Task (Beginning, Expiration, Completion Status), whether it has the criteria's status, and with a Relative Schedule the planned release time, matching or not.
+It also checks a Relative Schedule against the range rules for N.
 
 ```go
 import "github.com/d4l-data4life/collect-lib/pkg/completion"
@@ -120,6 +121,13 @@ results, err := completion.EvaluateCriteria(types.CriteriaInput{
 	Now:              &now, // nil means time.Now()
 })
 // results["subject-id"].Matches, .LatestWindow, .PlannedReleaseTime
+
+allowed, err := completion.IsRelativeScheduleAllowed(types.RelativeScheduleInput{
+	Criteria:         criteria,
+	RelativeSchedule: schedule,
+	Task:             q3,
+	Steps:            steps,
+})
 ```
 
 - **Input:** `Task` is a `types.CompletionTask`, which holds only the fields of a survey or routine payload the calculation needs, so either can be decoded into it.
@@ -130,7 +138,7 @@ results, err := completion.EvaluateCriteria(types.CriteriaInput{
   Time zone data is embedded (`time/tzdata`), so zones load in images without it.
   A zone Go cannot load falls back to the participant's UTC offset, which drifts by an hour across DST changes.
 - **Errors:** input the TS code can't process (e.g. an `and` condition without `items`) returns `ErrInvalidInput`.
-  A missing Task or step is not an error: nobody matches.
+  A missing Task or step is not an error: nobody matches, and no Relative Schedule is allowed.
 - **Speed:** about 4 ms per participant on an Apple M-series laptop (under 2 s for 500), however long they have been in the study.
   Call it once per item and release run, not per participant.
 - **Concurrency:** safe to call from many goroutines.

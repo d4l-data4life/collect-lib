@@ -25,11 +25,19 @@ type fixtureCase struct {
 	Expected         map[string]types.CriteriaResult `json:"expected"`
 }
 
+type relativeScheduleCase struct {
+	Name             string                  `json:"name"`
+	Criteria         types.RecipientCriteria `json:"criteria"`
+	RelativeSchedule types.RelativeSchedule  `json:"relativeSchedule"`
+	Expected         bool                    `json:"expected"`
+}
+
 type fixture struct {
-	Tasks      map[string]map[string]types.CompletionTask `json:"tasks"`
-	Steps      []types.ProgramStep                        `json:"steps"`
-	Statistics map[string]types.SubjectCompletion         `json:"statistics"`
-	Cases      []fixtureCase                              `json:"cases"`
+	Tasks                 map[string]map[string]types.CompletionTask `json:"tasks"`
+	Steps                 []types.ProgramStep                        `json:"steps"`
+	Statistics            map[string]types.SubjectCompletion         `json:"statistics"`
+	Cases                 []fixtureCase                              `json:"cases"`
+	RelativeScheduleCases []relativeScheduleCase                     `json:"relativeScheduleCases"`
 }
 
 func (f fixture) input(tc fixtureCase) types.CriteriaInput {
@@ -40,6 +48,15 @@ func (f fixture) input(tc fixtureCase) types.CriteriaInput {
 		Task:             f.Tasks[string(tc.Criteria.TaskType)][tc.Criteria.TaskName],
 		Steps:            f.Steps,
 		Now:              &tc.Now,
+	}
+}
+
+func (f fixture) relativeScheduleInput(tc relativeScheduleCase) types.RelativeScheduleInput {
+	return types.RelativeScheduleInput{
+		Criteria:         tc.Criteria,
+		RelativeSchedule: tc.RelativeSchedule,
+		Task:             f.Tasks[string(tc.Criteria.TaskType)][tc.Criteria.TaskName],
+		Steps:            f.Steps,
 	}
 }
 
@@ -71,6 +88,31 @@ func TestEvaluateCriteria_MatchesTypeScriptFixture(t *testing.T) {
 	}
 }
 
+func TestIsRelativeScheduleAllowed_MatchesTypeScriptFixture(t *testing.T) {
+	f, _ := readFixture(t)
+	for _, tc := range f.RelativeScheduleCases {
+		t.Run(tc.Name, func(t *testing.T) {
+			got, err := completion.IsRelativeScheduleAllowed(f.relativeScheduleInput(tc))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got != tc.Expected {
+				t.Errorf("got %v, want %v", got, tc.Expected)
+			}
+		})
+	}
+}
+
+func TestIsRelativeScheduleAllowed_InvalidInput(t *testing.T) {
+	f, _ := readFixture(t)
+	in := f.relativeScheduleInput(f.RelativeScheduleCases[0])
+	in.Steps = nil
+	_, err := completion.IsRelativeScheduleAllowed(in)
+	if !errors.Is(err, completion.ErrInvalidInput) {
+		t.Fatalf("want ErrInvalidInput, got %v", err)
+	}
+}
+
 // The input types must carry every field the fixture uses, or they never reach the JS code.
 func TestInputTypes_RoundTripIsLossless(t *testing.T) {
 	f, raw := readFixture(t)
@@ -88,6 +130,10 @@ func TestInputTypes_RoundTripIsLossless(t *testing.T) {
 		if tc.RelativeSchedule != nil {
 			assertRoundTrip(t, tc.Name+": relativeSchedule", wantCase["relativeSchedule"], tc.RelativeSchedule)
 		}
+	}
+	wantScheduleCases := want["relativeScheduleCases"].([]any)
+	for i, tc := range f.RelativeScheduleCases {
+		assertRoundTrip(t, tc.Name, wantScheduleCases[i], tc)
 	}
 }
 
