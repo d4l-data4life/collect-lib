@@ -17,11 +17,8 @@ describe('getOfferedByodDevices', () => {
     expect(getOfferedByodDevices(['INTERNAL', 'OURA'])).toEqual(['OURA_RING']);
   });
 
-  it('offers Dexcom and Line Systems as BYOD devices', () => {
-    expect(getOfferedByodDevices(['DEXCOM', 'LINE_SYSTEMS'])).toEqual([
-      'DEXCOM_DEVICE',
-      'LINE_SYSTEMS_DEVICE',
-    ]);
+  it('offers Dexcom but not Line Systems as a BYOD device', () => {
+    expect(getOfferedByodDevices(['DEXCOM', 'LINE_SYSTEMS'])).toEqual(['DEXCOM_DEVICE']);
   });
 });
 
@@ -47,5 +44,9 @@ describe('getByodDevicesEnabling', () => {
 
   it('lists nothing for active-recording devices', () => {
     expect(getByodDevicesEnabling('DOT')).toEqual([]);
+  });
+
+  it('lists nothing for Line Systems', () => {
+    expect(getByodDevicesEnabling('LINE_SYSTEMS')).toEqual([]);
   });
 });
