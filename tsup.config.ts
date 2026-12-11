@@ -6,19 +6,22 @@ const goBundles: Record<string, string> = {
   fhirquestionnaire: 'src/go/fhirquestionnaire.ts',
   guard: 'src/go/guard.ts',
   categoricallabels: 'src/go/categoricalLabels.ts',
+  completion: 'src/go/completion.ts',
 };
 
 // goja has no module system, so each bundle is a self-contained IIFE that exposes its exports
-// as the global `Exports` (jsbundle.GlobalName in pkg/internal/jsbundle), and es2017 is the language
-// level goja supports. The output is committed (Go modules are fetched from git, so it can't
-// live in the ignored dist/); CI fails if it is out of date. Left unminified so changes show up
+// as the global `Exports` (jsbundle.GlobalName in pkg/internal/jsbundle). goja runs es2020 natively;
+// a lower target would downlevel object spread and optional chaining into helper calls that make
+// goja noticeably slower (BenchmarkEvaluateCriteria in pkg/completion). The output is committed
+// (Go modules are fetched from git, so it can't live in the ignored dist/); CI fails if it is out
+// of date. Left unminified so changes show up
 // readably in PR diffs.
 const goBundle = (pkg: string, entry: string): Options => ({
   entry: { bundle: entry },
   outDir: `pkg/${pkg}/bundle`,
   format: ['iife'],
   globalName: 'Exports',
-  target: 'es2017',
+  target: 'es2020',
   platform: 'browser',
   outExtension: () => ({ js: '.js' }), // tsup's default for iife would be .global.js
   dts: false,

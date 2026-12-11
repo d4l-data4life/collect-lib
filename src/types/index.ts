@@ -1,3 +1,4 @@
+export * from './completion';
 export * from './consent';
 export * from './display';
 export * from './message';
@@ -8,6 +9,7 @@ export * from './questionnaireScore';
 export * from './recording';
 export * from './recordingSignal';
 export * from './researchSubject';
+export * from './response';
 export * from './routine';
 export * from './survey';
 export * from './tag';

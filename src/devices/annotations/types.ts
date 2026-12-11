@@ -232,9 +232,9 @@ export type DEVICE_ANNOTATION = DEVICE_ANNOTATION_ITEM[];
 
 export interface DEVICE_ANNOTATION_ITEM {
   type: DEVICE_ANNOTATION_DATA_TYPE;
-  size: number;
+  size: number; // go:int
   format: DEVICE_ANNOTATION_DATA_FORMAT;
-  channels?: number;
+  channels?: number; // go:int
   channelLabels?: string[];
   littleEndian?: boolean;
   unit?: string;

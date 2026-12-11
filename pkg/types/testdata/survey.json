@@ -1,0 +1,41 @@
+{
+  "name": "daily",
+  "programName": "sleep-study",
+  "frequency": {
+    "type": "daily",
+    "start": "2026-01-01T09:00:00.000+01:00",
+    "end": "2026-12-31T09:00:00.000+01:00",
+    "factor": 1,
+    "editDuration": "P2D",
+    "skipFirst": false,
+    "retainCTAs": 0,
+    "allowAddOnDemand": true,
+    "availabilityDuration": "PT12H"
+  },
+  "scoring": {
+    "eligibility": true,
+    "scores": {
+      "valueset": { "https://example.org/vs/yes-no": { "yes": 1, "no": 0 } },
+      "number": { "q3": [{ "operator": "gt", "threshold": 2.5, "score": 1 }] }
+    }
+  },
+  "content": {
+    "default": {
+      "title": { "en": "Daily" },
+      "description": { "en": "Every day" },
+      "image": "data:image/svg+xml;base64,CCCC",
+      "icon": "data:image/svg+xml;base64,DDDD"
+    }
+  },
+  "template": "phq-9",
+  "publishedAt": "2026-01-01T09:00:00Z",
+  "multiplex": {
+    "source": { "screening": ["q1"] },
+    "lookup": "latest",
+    "topic": "https://example.org/topics/meals",
+    "scope": "all",
+    "placeholder": "{{meal}}"
+  },
+  "copyrightLabel": { "en": "© Example" },
+  "withheld": false
+}

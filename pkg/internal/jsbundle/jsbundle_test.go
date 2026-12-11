@@ -118,6 +118,37 @@ func TestCall_UnencodableArgument(t *testing.T) {
 	}
 }
 
+func TestWithGlobal_DefinesGoFunctionInEveryRuntime(t *testing.T) {
+	double := func(n int64) any {
+		if n < 0 {
+			return nil
+		}
+		return n * 2
+	}
+	b := jsbundle.MustLoad("global.js", `"use strict";
+var Exports = { twice: (n) => host(n) };`, jsbundle.WithGlobal("host", double))
+
+	var wg sync.WaitGroup
+	for i := range 8 {
+		wg.Go(func() {
+			got, err := b.Call("twice", i)
+			if err != nil {
+				t.Error(err)
+				return
+			}
+			if want := fmt.Sprint(i * 2); string(got) != want {
+				t.Errorf("twice(%d) = %s, want %s", i, got, want)
+			}
+		})
+	}
+	wg.Wait()
+
+	got, err := b.Call("twice", -1)
+	if err != nil || string(got) != "null" {
+		t.Errorf("twice(-1) = %s, %v; want null (a nil any)", got, err)
+	}
+}
+
 func TestLoad_Errors(t *testing.T) {
 	for name, src := range map[string]string{
 		"syntax error":  `var Exports = (`,

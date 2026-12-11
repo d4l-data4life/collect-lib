@@ -17,7 +17,7 @@ export type Display = {
   // charts | false | { [key in ProgramDeviceType]?: ProgramDevicesDataType[] } | List of devices and their data types that are relevant for the display
   charts?: { [key in ProgramDeviceType]?: ProgramDevicesDataType[] };
   // publishedAt | false | ISO 8601 date with timezone | Date the display was published.
-  publishedAt?: string;
+  publishedAt?: string; // go:time
   // withheld | true | boolean | If true, the survey will not be published yet
   withheld: boolean;
 };

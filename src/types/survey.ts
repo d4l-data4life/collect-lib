@@ -51,7 +51,7 @@ export type Survey = {
   // template | false | string | Name of the template used for the questionnaire (templated surveys don't allow questions to be changed)
   template?: string;
   // publishedAt | false | ISO 8601 date with timezone | Date the survey was published.
-  publishedAt?: string;
+  publishedAt?: string; // go:time
   // multiplex | false | [SurveyMultiplex](#SurveyMultiplex) | Configures that this survey will be answered multiple times per window based on the answers of another questionnaire.
   multiplex?: SurveyMultiplex;
   // copyrightLabel | false | CopyrightLabel | Optional copyright/trademark text shown on questionnaire screens
@@ -70,13 +70,13 @@ export type TaskFrequency = {
   // end | false | ISO 8601 date with timezone | Determines the global ending date of the survey.
   end?: string;
   // factor | false | integer | For `daily`, `weekly` and `monthly` this factor is used to manipulate the cycle length, e.g. `daily` with a factor of 7 makes it a survey that is repeated every week, but doesn't necessarily start on monday.
-  factor?: number;
+  factor?: number; // go:int
   // editDuration | false | ISO 8601 duration string | Enables editing events of this survey for the given duration.
   editDuration?: string;
   // skipFirst | false | boolean | Determines if the first iteration of the survey after subscription should be skipped. Skipping it means the questionnaire won't open in the middle of the window and instead at the start of the next full window. Defaults to `false`.
   skipFirst?: boolean;
   // retainCTAs | false | number | Allows configuring that x amount of previous CTAs remain active on the todo screen.
-  retainCTAs?: number;
+  retainCTAs?: number; // go:int
   // allowAddOnDemand | false | boolean | If true allows the task to also be added at any point in time (on demand).
   allowAddOnDemand?: boolean;
   // availabilityDuration | false | ISO 8601 duration string | How long each occurrence stays actionable after `start`. Currently honored for recurring tasks only, where it defines a per-window slot [windowStart, windowStart + availabilityDuration] and MUST be <= one window (factor x unit) so at most one slot is ever open. Omit for "available the whole window".

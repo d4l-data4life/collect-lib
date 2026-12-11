@@ -1,0 +1,463 @@
+{
+  "tasks": {
+    "questionnaire": {
+      "diary": {
+        "name": "diary",
+        "frequency": {
+          "type": "daily",
+          "start": "2026-01-01T09:00:00Z"
+        },
+        "publishedAt": "2026-01-01T00:00:00Z"
+      },
+      "followup": {
+        "name": "followup",
+        "frequency": {
+          "type": "daily",
+          "start": "2026-01-01T09:00:00Z"
+        },
+        "publishedAt": "2026-01-01T00:00:00Z"
+      },
+      "unstepped": {
+        "name": "unstepped",
+        "frequency": {
+          "type": "daily",
+          "start": "2026-01-01T09:00:00Z"
+        },
+        "publishedAt": "2026-01-01T00:00:00Z"
+      }
+    },
+    "routine": {
+      "walk": {
+        "name": "walk",
+        "frequency": {
+          "type": "single",
+          "start": "2026-01-01T09:00:00Z",
+          "availabilityDuration": "P3D"
+        },
+        "publishedAt": "2026-01-01T00:00:00Z"
+      }
+    }
+  },
+  "steps": [
+    {
+      "type": "survey",
+      "required": false,
+      "surveyName": "diary"
+    },
+    {
+      "type": "routine",
+      "required": false,
+      "routineName": "walk",
+      "start": {
+        "type": "consent",
+        "consentKey": "main",
+        "offset": "P2D"
+      }
+    },
+    {
+      "type": "survey",
+      "required": false,
+      "surveyName": "followup",
+      "start": {
+        "type": "response",
+        "responseName": "reminder"
+      },
+      "end": {
+        "type": "response",
+        "responseName": "reminder",
+        "offset": "P2D"
+      }
+    }
+  ],
+  "statistics": {
+    "berlin": {
+      "subjectID": "berlin",
+      "participantCode": "code-berlin",
+      "startDate": "2026-03-25T07:00:00Z",
+      "timeZone": "Europe/Berlin",
+      "utcOffsetMinutes": 60,
+      "responseTimes": {
+        "reminder": "2026-03-27T10:00:00Z"
+      },
+      "questionnaires": {
+        "diary": [
+          {
+            "id": "d1",
+            "time": "2026-03-30T07:30:00Z",
+            "skipped": false
+          }
+        ]
+      },
+      "routines": {
+        "walk": [
+          {
+            "id": "w1",
+            "time": "2026-03-28T10:00:00Z",
+            "skipped": true
+          }
+        ]
+      },
+      "recommendations": null,
+      "reports": null
+    },
+    "offset": {
+      "subjectID": "offset",
+      "participantCode": "code-offset",
+      "startDate": "2026-03-25T07:00:00Z",
+      "timeZone": "Mars/Olympus_Mons",
+      "utcOffsetMinutes": 60,
+      "questionnaires": {},
+      "routines": {},
+      "recommendations": null,
+      "reports": null
+    },
+    "utc": {
+      "subjectID": "utc",
+      "participantCode": "code-utc",
+      "startDate": "2026-03-26T12:00:00Z",
+      "questionnaires": {},
+      "routines": {},
+      "recommendations": null,
+      "reports": null
+    },
+    "late": {
+      "subjectID": "late",
+      "participantCode": "code-late",
+      "startDate": "2026-04-05T00:00:00Z",
+      "timeZone": "Europe/Berlin",
+      "questionnaires": {},
+      "routines": {},
+      "recommendations": null,
+      "reports": null
+    }
+  },
+  "cases": [
+    {
+      "name": "matches the Latest Window in the participant's IANA zone after the DST change",
+      "criteria": {
+        "taskType": "questionnaire",
+        "taskName": "diary",
+        "status": "completed"
+      },
+      "now": "2026-03-30T12:00:00Z",
+      "expected": {
+        "berlin": {
+          "latestWindow": {
+            "beginning": "2026-03-30T07:00:00.000Z",
+            "expiration": "2026-03-30T22:00:00.000Z",
+            "status": "completed"
+          },
+          "matches": true
+        },
+        "offset": {
+          "latestWindow": {
+            "beginning": "2026-03-30T08:00:00.000Z",
+            "expiration": "2026-03-30T23:00:00.000Z",
+            "status": "pending"
+          },
+          "matches": false
+        },
+        "utc": {
+          "latestWindow": {
+            "beginning": "2026-03-30T09:00:00.000Z",
+            "expiration": "2026-03-31T00:00:00.000Z",
+            "status": "pending"
+          },
+          "matches": false
+        },
+        "late": {
+          "matches": false
+        }
+      }
+    },
+    {
+      "name": "plans releases before the Expiration",
+      "criteria": {
+        "taskType": "questionnaire",
+        "taskName": "diary",
+        "status": "pending"
+      },
+      "relativeSchedule": {
+        "amount": 2,
+        "unit": "hours",
+        "anchor": "expiration"
+      },
+      "now": "2026-03-30T12:00:00Z",
+      "expected": {
+        "berlin": {
+          "latestWindow": {
+            "beginning": "2026-03-30T07:00:00.000Z",
+            "expiration": "2026-03-30T22:00:00.000Z",
+            "status": "completed"
+          },
+          "matches": false,
+          "plannedReleaseTime": "2026-03-30T20:00:00.000Z"
+        },
+        "offset": {
+          "latestWindow": {
+            "beginning": "2026-03-30T08:00:00.000Z",
+            "expiration": "2026-03-30T23:00:00.000Z",
+            "status": "pending"
+          },
+          "matches": true,
+          "plannedReleaseTime": "2026-03-30T21:00:00.000Z"
+        },
+        "utc": {
+          "latestWindow": {
+            "beginning": "2026-03-30T09:00:00.000Z",
+            "expiration": "2026-03-31T00:00:00.000Z",
+            "status": "pending"
+          },
+          "matches": true,
+          "plannedReleaseTime": "2026-03-30T22:00:00.000Z"
+        },
+        "late": {
+          "matches": false
+        }
+      }
+    },
+    {
+      "name": "counts days since the Beginning across the DST change as 47 hours in the IANA zone",
+      "criteria": {
+        "taskType": "routine",
+        "taskName": "walk",
+        "status": "skipped"
+      },
+      "relativeSchedule": {
+        "amount": 2,
+        "unit": "days",
+        "anchor": "beginning"
+      },
+      "now": "2026-03-28T12:00:00Z",
+      "expected": {
+        "berlin": {
+          "latestWindow": {
+            "beginning": "2026-03-27T08:00:00.000Z",
+            "expiration": "2026-03-30T07:00:00.000Z",
+            "status": "skipped"
+          },
+          "matches": true,
+          "plannedReleaseTime": "2026-03-29T07:00:00.000Z"
+        },
+        "offset": {
+          "latestWindow": {
+            "beginning": "2026-03-27T08:00:00.000Z",
+            "expiration": "2026-03-30T08:00:00.000Z",
+            "status": "pending"
+          },
+          "matches": false,
+          "plannedReleaseTime": "2026-03-29T08:00:00.000Z"
+        },
+        "utc": {
+          "latestWindow": {
+            "beginning": "2026-03-28T09:00:00.000Z",
+            "expiration": "2026-03-31T09:00:00.000Z",
+            "status": "pending"
+          },
+          "matches": false,
+          "plannedReleaseTime": "2026-03-30T09:00:00.000Z"
+        },
+        "late": {
+          "matches": false
+        }
+      }
+    },
+    {
+      "name": "matches a skipped routine whose step starts after consent",
+      "criteria": {
+        "taskType": "routine",
+        "taskName": "walk",
+        "status": "skipped"
+      },
+      "relativeSchedule": {
+        "amount": 12,
+        "unit": "hours",
+        "anchor": "beginning"
+      },
+      "now": "2026-03-30T12:00:00Z",
+      "expected": {
+        "berlin": {
+          "latestWindow": {
+            "beginning": "2026-03-27T08:00:00.000Z",
+            "expiration": "2026-03-30T07:00:00.000Z",
+            "status": "skipped"
+          },
+          "matches": true,
+          "plannedReleaseTime": "2026-03-27T20:00:00.000Z"
+        },
+        "offset": {
+          "latestWindow": {
+            "beginning": "2026-03-27T08:00:00.000Z",
+            "expiration": "2026-03-30T08:00:00.000Z",
+            "status": "missed"
+          },
+          "matches": false,
+          "plannedReleaseTime": "2026-03-27T20:00:00.000Z"
+        },
+        "utc": {
+          "latestWindow": {
+            "beginning": "2026-03-28T09:00:00.000Z",
+            "expiration": "2026-03-31T09:00:00.000Z",
+            "status": "pending"
+          },
+          "matches": false,
+          "plannedReleaseTime": "2026-03-28T21:00:00.000Z"
+        },
+        "late": {
+          "matches": false
+        }
+      }
+    },
+    {
+      "name": "starts and ends a step when a notification was sent to the participant",
+      "criteria": {
+        "taskType": "questionnaire",
+        "taskName": "followup",
+        "status": "missed"
+      },
+      "now": "2026-03-30T12:00:00Z",
+      "expected": {
+        "berlin": {
+          "latestWindow": {
+            "beginning": "2026-03-29T07:00:00.000Z",
+            "expiration": "2026-03-29T09:00:00.000Z",
+            "status": "missed"
+          },
+          "matches": true
+        },
+        "offset": {
+          "matches": false
+        },
+        "utc": {
+          "matches": false
+        },
+        "late": {
+          "matches": false
+        }
+      }
+    },
+    {
+      "name": "matches nobody when the Task has no step",
+      "criteria": {
+        "taskType": "questionnaire",
+        "taskName": "unstepped",
+        "status": "pending"
+      },
+      "now": "2026-03-30T12:00:00Z",
+      "expected": {
+        "berlin": {
+          "matches": false
+        },
+        "offset": {
+          "matches": false
+        },
+        "utc": {
+          "matches": false
+        },
+        "late": {
+          "matches": false
+        }
+      }
+    }
+  ],
+  "relativeScheduleCases": [
+    {
+      "name": "allows N up to the window length after the start time of day",
+      "criteria": {
+        "taskType": "questionnaire",
+        "taskName": "diary",
+        "status": "pending"
+      },
+      "relativeSchedule": {
+        "amount": 14,
+        "unit": "hours",
+        "anchor": "expiration"
+      },
+      "expected": true
+    },
+    {
+      "name": "rejects N reaching the window length",
+      "criteria": {
+        "taskType": "questionnaire",
+        "taskName": "diary",
+        "status": "pending"
+      },
+      "relativeSchedule": {
+        "amount": 15,
+        "unit": "hours",
+        "anchor": "expiration"
+      },
+      "expected": false
+    },
+    {
+      "name": "rejects a day in a window shorter than two days",
+      "criteria": {
+        "taskType": "questionnaire",
+        "taskName": "diary",
+        "status": "pending"
+      },
+      "relativeSchedule": {
+        "amount": 1,
+        "unit": "days",
+        "anchor": "beginning"
+      },
+      "expected": false
+    },
+    {
+      "name": "rejects before expiration for missed",
+      "criteria": {
+        "taskType": "questionnaire",
+        "taskName": "diary",
+        "status": "missed"
+      },
+      "relativeSchedule": {
+        "amount": 2,
+        "unit": "hours",
+        "anchor": "expiration"
+      },
+      "expected": false
+    },
+    {
+      "name": "bounds a single routine by its availabilityDuration",
+      "criteria": {
+        "taskType": "routine",
+        "taskName": "walk",
+        "status": "skipped"
+      },
+      "relativeSchedule": {
+        "amount": 2,
+        "unit": "days",
+        "anchor": "beginning"
+      },
+      "expected": true
+    },
+    {
+      "name": "rejects N below 1",
+      "criteria": {
+        "taskType": "questionnaire",
+        "taskName": "diary",
+        "status": "pending"
+      },
+      "relativeSchedule": {
+        "amount": 0,
+        "unit": "hours",
+        "anchor": "beginning"
+      },
+      "expected": false
+    },
+    {
+      "name": "rejects a Task without a step",
+      "criteria": {
+        "taskType": "questionnaire",
+        "taskName": "unstepped",
+        "status": "pending"
+      },
+      "relativeSchedule": {
+        "amount": 2,
+        "unit": "hours",
+        "anchor": "beginning"
+      },
+      "expected": false
+    }
+  ]
+}

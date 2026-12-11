@@ -29,7 +29,8 @@ class TypeDocsGenerator {
   readmeFile = './README.md';
   readmeContent: string;
   typesFilePath = './src/types/*.ts';
-  CommentRegex = new RegExp('s*// (.*)');
+  // Comment-only lines; trailing comments such as `// go:int` (see README_GO.md) are not docs.
+  CommentRegex = new RegExp('^\\s*// (.*)');
   HeadingRegex = new RegExp('###(.*)');
   PlaceholderRegex = new RegExp(`(<!-- AUTOMATICALLY GENERATED CONTENT -->\n)(.|\n)*`);
 
@@ -80,6 +81,9 @@ class TypeDocsGenerator {
       ...this.readTypesFile('survey'),
       ...this.readTypesFile('routine'),
       ...this.readTypesFile('display'),
+      ...this.readTypesFile('response'),
+      ...this.readTypesFile('message'),
+      ...this.readTypesFile('notification'),
     ];
     const elements = this.getElements(commentLines);
     const markdownContent = elements
@@ -94,7 +98,9 @@ class TypeDocsGenerator {
           return element.title + NEWLINE;
         }
       })
-      .join(NEWLINE);
+      .join(NEWLINE)
+      // GitHub heading anchors are lowercase and matched case-sensitively
+      .replace(/\]\(#([^)]+)\)/g, (_, anchor: string) => `](#${anchor.toLowerCase()})`);
 
     this.readmeContent = await format(
       this.readmeContent.replace(this.PlaceholderRegex, `$1${markdownContent}`),

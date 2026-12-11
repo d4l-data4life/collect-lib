@@ -26,11 +26,13 @@ Tags from before the move to d4l-data4life declare the old module path and don't
 
 ## Packages
 
-| Package                 | Wraps (TypeScript)                                                               | Go API                                                                       |
-| ----------------------- | -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| `pkg/fhirquestionnaire` | `generateFHIRQuestionnaire`, `parseFHIRQuestionnaire` (`src/fhir/questionnaire`) | `Generate(*Questionnaire, Options)`, `Parse(map[string]fhir5.Questionnaire)` |
-| `pkg/guard`             | `generateStepGuard` (`src/helper/guard.ts`)                                      | `FulfillmentDate(StepCondition, Params)`                                     |
-| `pkg/categoricallabels` | `CATEGORICAL_LABELS` (`src/devices/annotations/categoricalLabels.ts`)            | `Label(deviceName, annotationType, column, code)`                            |
+| Package                 | Wraps (TypeScript)                                                               | Go API                                                                                            |
+| ----------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `pkg/fhirquestionnaire` | `generateFHIRQuestionnaire`, `parseFHIRQuestionnaire` (`src/fhir/questionnaire`) | `Generate(*Questionnaire, Options)`, `Parse(map[string]fhir5.Questionnaire)`                      |
+| `pkg/guard`             | `generateStepGuard` (`src/helper/guard.ts`)                                      | `FulfillmentDate(StepCondition, Params)`                                                          |
+| `pkg/categoricallabels` | `CATEGORICAL_LABELS` (`src/devices/annotations/categoricalLabels.ts`)            | `Label(deviceName, annotationType, column, code)`                                                 |
+| `pkg/completion`        | `evaluateCriteria`, `isRelativeScheduleAllowed` (`src/completion/criteria.ts`)   | `EvaluateCriteria(types.CriteriaInput)`, `IsRelativeScheduleAllowed(types.RelativeScheduleInput)` |
+| `pkg/types`             | types only: generated from `src/types`                                           | `Program`, `Survey`, `SubjectCompletion`, `CriteriaInput`, …                                      |
 
 ### pkg/fhirquestionnaire
 
@@ -86,22 +88,103 @@ fulfilled, the same way Phoenix does.
 ```go
 import "github.com/d4l-data4life/collect-lib/pkg/guard"
 
-cond := guard.StepCondition{Type: "consent", ConsentKey: "study", Offset: "P7D"}
+cond := types.StepCondition{Type: types.ConditionTypeConsent, ConsentKey: "study", Offset: "P7D"}
 when, err := guard.FulfillmentDate(cond, guard.Params{
-	ConsentTimes: map[string]*time.Time{"study": &consentGiven},
+	ConsentTimes: types.ConsentTimes{"study": &consentGiven},
 })
 // when == nil: not fulfilled (yet)
 ```
 
-- **Input:** `StepCondition` mirrors the TS `StepCondition` union, with `Type` deciding which
-  fields apply. `Params` holds what the conditions refer to: survey answers with their dates,
-  and consent, routine and response times.
+- **Input:** the condition is a `types.StepCondition`, with `Type` deciding which fields apply.
+  `Params` holds what the conditions refer to: survey answers with their dates, and consent, routine and response times.
 - **Unknown condition types** are logged and treated as never fulfilled (`nil`, no error), as
   in TypeScript. Conditions the TS code can't process, like an `and` without `items`, return
   `ErrInvalidCondition`.
 - **Time zone:** day, week and month offsets are calendar arithmetic in the service's local
   time zone (see [Limits](#limits)).
 - **Speed:** under 1 ms per call.
+
+### pkg/completion
+
+Evaluates Recipient Criteria the same way the studio does: per participant their Latest Window of a Task (Beginning, Expiration, Completion Status), whether it has the criteria's status, and with a Relative Schedule the planned release time, matching or not.
+It also checks a Relative Schedule against the range rules for N.
+
+```go
+import "github.com/d4l-data4life/collect-lib/pkg/completion"
+
+results, err := completion.EvaluateCriteria(types.CriteriaInput{
+	Statistics:       subjects, // data-receiver completion statistics plus responseTimes, by subject ID
+	Criteria:         types.RecipientCriteria{TaskType: types.TaskTypeQuestionnaire, TaskName: "q3", Status: types.CompletionStatusPending},
+	RelativeSchedule: &types.RelativeSchedule{Amount: 1, Unit: types.RelativeScheduleUnitDays, Anchor: types.RelativeScheduleAnchorExpiration},
+	Task:             q3,    // the criteria's Task
+	Steps:            steps, // the program's steps, all phases
+	Now:              &now, // nil means time.Now()
+})
+// results["subject-id"].Matches, .LatestWindow, .PlannedReleaseTime
+
+allowed, err := completion.IsRelativeScheduleAllowed(types.RelativeScheduleInput{
+	Criteria:         criteria,
+	RelativeSchedule: schedule,
+	Task:             q3,
+	Steps:            steps,
+})
+```
+
+- **Input:** `Task` is a `types.CompletionTask`, which holds only the fields of a survey or routine payload the calculation needs, so either can be decoded into it.
+  Criteria, Relative Schedule and steps are the `pkg/types` types.
+  Statistics are `types.SubjectCompletion`, the type data-receiver's completion statistics are served with.
+- **Time zones:** windows are calculated in each participant's zone, as in the studio, not in the service's.
+  luxon has no IANA zones without `Intl`, so the bundle takes their offsets from Go's `time.LoadLocation` through a Go function defined with `jsbundle.WithGlobal`.
+  Time zone data is embedded (`time/tzdata`), so zones load in images without it.
+  A zone Go cannot load falls back to the participant's UTC offset, which drifts by an hour across DST changes.
+- **Errors:** input the TS code can't process (e.g. an `and` condition without `items`) returns `ErrInvalidInput`.
+  A missing Task or step is not an error: nobody matches, and no Relative Schedule is allowed.
+- **Speed:** for 1000 participants on an Apple M1 Pro, about 0.9 s for a single Task and 1.2 s for a daily Task, however long they have been in the study.
+  Time grows linearly with the number of participants.
+  Call it once per item and release run, not per participant.
+- **Memory:** a call for 1000 participants allocates about 570 MB (single Task) to 810 MB (daily Task), nearly all of it short-lived luxon dates.
+  The heap stays under about 55 MB, so the cost is garbage collection time rather than memory held.
+  Keep work that doesn't depend on the participant, like parsing a Task's times, out of the per-participant path: goja allocates about 11× what Node does for the same code.
+- **Benchmark:** `BenchmarkEvaluateCriteria` measures both cases with 1000 participants: `go test ./pkg/completion -run '^$' -bench . -benchmem`.
+- **Concurrency:** safe to call from many goroutines.
+
+### pkg/types
+
+The Go twin of the TS types in `src/types`: programs, surveys, routines, displays, consents, messages, notifications, responses and recordings, data-receiver's completion statistics and the input and result of `evaluateCriteria`, plus the device and tracking types they use.
+The package has no dependencies and loads no JavaScript bundle.
+
+```go
+import "github.com/d4l-data4life/collect-lib/pkg/types"
+
+var program types.Program
+err := json.Unmarshal(payload, &program)
+for _, step := range slices.Concat(program.Phases...) {
+	if step.Type == types.ProgramStepTypeSurvey { /* step.SurveyName */ }
+}
+```
+
+The types are generated: don't edit `pkg/types/*.go` by hand, change the TS type and run `yarn generate:go`.
+The generator (`scripts/generateGoTypes.ts`) maps TS to Go like this:
+
+| TS                                                                 | Go                                                                     |
+| ------------------------------------------------------------------ | ---------------------------------------------------------------------- |
+| object type, interface, `extends`, `A & B`                         | one struct with all fields and their `json` tags                       |
+| union of object types, e.g. `ProgramStep`                          | one struct with the fields of all members, optional unless all have it |
+| union of string literals, e.g. `FrequencyType`                     | `type FrequencyType string` and a constant per value                   |
+| an inline union of string literals or object in a field            | a type named after owner and field, e.g. `RelativeScheduleUnit`        |
+| `{ [key: string]: T }`, `Record<string, T>`, `{ [k in Keys]?: T }` | `map[string]T`, `map[Keys]T`                                           |
+| `number`                                                           | `float64`, or the type of a trailing `// go:int` comment on the field  |
+| a `string` with a trailing `// go:time` comment                    | `time.Time`, for ISO 8601 timestamps                                   |
+| `Date`, `T \| null`                                                | `time.Time`, `*T`                                                      |
+| a union of different kinds, e.g. `string \| string[]`              | `any`                                                                  |
+| `RecursiveKeyOf<T>` paths                                          | `string`                                                               |
+
+- **Optional fields** have `omitzero`; optional booleans, numbers and structs are pointers, so `false`, `0` and `{}` survive a round trip.
+  An optional string set to `""` is dropped when encoding.
+- **Literal unions in fields:** a field uses the named union it is declared with, or the only exported union with the same values.
+  Otherwise the generator names a new type after owner and field.
+- **Unknown fields** in payloads are dropped when decoding, so don't decode and re-encode a stored payload you didn't write.
+- The generator fails on a TS type it cannot map, or on two Go types with the same name.
 
 ### pkg/categoricallabels
 
@@ -154,6 +237,7 @@ src/…/*.ts ──yarn build (tsup)──▶ pkg/<package>/bundle/bundle.js ─
    and the Go package decodes them with `encoding/json` or `protojson`. Passing Go values to
    goja directly is avoided: goja would wrap them through reflection, with Go field names and
    wrapper objects instead of plain JS objects.
+   The exception are Go functions the bundle calls back, defined with `jsbundle.WithGlobal`: they take and return only numbers, strings and null.
 5. **Errors.** An error thrown by the JS function comes back wrapped in `jsbundle.ErrThrown`.
    Packages translate it into their own input-error sentinel, e.g.
    `fhirquestionnaire.ErrInvalidQuestionnaire`. Every other error is a bug.
@@ -229,12 +313,14 @@ data:
 4. **Concurrency.** Call the function from several goroutines, and run the tests with `-race`.
 5. **Time zones,** if dates are involved. Keep fixture dates away from DST changes so the
    fixture passes in every time zone. Pin time-zone behaviour in a separate Go test.
+   Dates calculated in a zone given with the input, like a participant's in `pkg/completion`, don't depend on the machine's zone, so their fixture should cross DST changes.
 
 ## Maintenance
 
 | When you…                                  | also…                                                                                                   |
 | ------------------------------------------ | ------------------------------------------------------------------------------------------------------- |
 | change TS code that a Go package bundles   | run `yarn build` and commit `pkg/*/bundle/bundle.js` (CI fails otherwise)                               |
+| change a type in `src/types`               | run `yarn generate:go` and commit `pkg/types` (CI fails otherwise)                                      |
 | bump `@d4l/grpc-modules` in `package.json` | `go get github.com/d4l-data4life/grpc-modules@vX.Y.Z` with the same version (a Go test fails otherwise) |
 | bump Go dependencies                       | `go get -u ./... && go mod tidy`, then `go test -race ./...`                                            |
 
@@ -242,6 +328,7 @@ Running the Go side locally:
 
 ```sh
 yarn build
+yarn generate:go
 go vet ./...
 go test -race ./...
 ```
@@ -251,11 +338,12 @@ committed is still part of the downloaded module (about 4 MB), but Go only compi
 
 ## Limits
 
-- **Language level:** goja supports ES2017 and some later features, but no Node or browser
-  APIs and no `Intl`. Keep exported code pure data transformation.
+- **Language level:** bundles target ES2020, which goja supports natively. There are no Node or
+  browser APIs and no `Intl`. Keep exported code pure data transformation.
 - **Time zone:** JS `Date` in goja uses the Go process's local time zone (`TZ`). Offsets in
   days or months therefore follow the server's zone, while in Phoenix they follow the user's.
   Across a DST change, `P1D` can be 23 or 25 hours in one and 24 in the other.
+  `pkg/completion` is the exception: it calculates in each participant's zone, with IANA zones from Go.
 - **Speed:** goja interprets JavaScript, so expect it to be roughly 10–20× slower than Node.
   That's milliseconds for questionnaire-sized input, but it doesn't fit hot loops over large
   data.

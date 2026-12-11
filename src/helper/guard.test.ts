@@ -1,5 +1,6 @@
 import { EnableWhen, Operator } from '@d4l/grpc-modules/research-pillars';
 import { addDays, addWeeks } from 'date-fns';
+import { Settings } from 'luxon';
 import { ConditionOperatorType, StepCondition } from '../types';
 import {
   AnswerCodeGuard,
@@ -12,6 +13,7 @@ import {
   Disjunction,
   ExistsGuard,
   Guard,
+  GuardParameters,
   Offset,
   ResponseGuard,
   RoutineGuard,
@@ -1298,5 +1300,42 @@ describe('Guard', () => {
         expect(guard).toBeUndefined();
       });
     });
+  });
+});
+
+describe('getFulfillmentDate in a given zone', () => {
+  const defaultZone = Settings.defaultZone;
+  // New York switches to daylight saving time on 2021-03-14, Berlin on 2021-03-28
+  const before = new Date('2021-03-13T10:00:00.000-05:00');
+  const oneDayLater = new Date('2021-03-14T10:00:00.000-04:00');
+  const zone = 'America/New_York';
+
+  beforeEach(() => {
+    Settings.defaultZone = 'Europe/Berlin';
+  });
+
+  afterEach(() => {
+    Settings.defaultZone = defaultZone;
+  });
+
+  it.each<[string, Guard, GuardParameters]>([
+    ['ConsentGuard', new ConsentGuard('main', 'P1D'), { consentTimes: { main: before } }],
+    ['SurveyGuard', new SurveyGuard('s', 'P1D'), { multiAnswers: { s: { date: before, answers: {} } } }],
+    ['RoutineGuard', new RoutineGuard('r', 'P1D'), { routineTimes: { r: before } }],
+    ['ResponseGuard', new ResponseGuard('n', 'P1D'), { responseTimes: { n: before } }],
+    ['DateGuard', new DateGuard(before.toISOString(), 'P1D'), {}],
+    ['Offset', new Offset(new ConsentGuard('main'), 'P1D'), { consentTimes: { main: before } }],
+    [
+      'AnswerCodeGuard',
+      new AnswerCodeGuard('q', '=', 'yes', 's', 'P1D'),
+      { multiAnswers: { s: { date: before, answers: { q: 'yes' } } } },
+    ],
+    [
+      'AnswerDateGuard',
+      newStepDateGuard('q', 's', 'P1D'),
+      { multiAnswers: { s: { date: null, answers: { q: before.toISOString() } } } },
+    ],
+  ])('%s adds a day offset in the given zone', (_name, guard, params) => {
+    expect(guard.getFulfillmentDate({ ...params, zone })).toEqual(oneDayLater);
   });
 });

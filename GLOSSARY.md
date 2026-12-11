@@ -53,3 +53,23 @@ _Avoid_: record, data point
 **Interval Signal**:
 A signal whose samples each cover a time window: each item is stamped at the window start and carries the window length as its duration.
 _Avoid_: end-stamped signal, period signal
+
+## Task completion
+
+**Task**:
+A questionnaire, routine or display (recommendation or report) that a program step assigns to participants, with a frequency.
+_Avoid_: activity, assignment
+
+**Task Window**:
+One period in which a participant can complete a Task once.
+A single Task has one; a recurring Task has one per recurrence, starting from the Task's start for that participant.
+_Avoid_: bucket, slot, occurrence
+
+**Completion Status**:
+The outcome of one Task Window for one participant: completed, skipped (routines only), pending or missed.
+Pending means the window is still open; missed means it closed without a result.
+
+**Latest Window**:
+A participant's most recent Task Window that has started at a given moment.
+A participant's Completion Status for a Task, without naming a window, is that of their Latest Window.
+_Avoid_: current window, last window
