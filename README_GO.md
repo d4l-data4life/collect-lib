@@ -139,8 +139,13 @@ allowed, err := completion.IsRelativeScheduleAllowed(types.RelativeScheduleInput
   A zone Go cannot load falls back to the participant's UTC offset, which drifts by an hour across DST changes.
 - **Errors:** input the TS code can't process (e.g. an `and` condition without `items`) returns `ErrInvalidInput`.
   A missing Task or step is not an error: nobody matches, and no Relative Schedule is allowed.
-- **Speed:** about 4 ms per participant on an Apple M-series laptop (under 2 s for 500), however long they have been in the study.
+- **Speed:** for 1000 participants on an Apple M1 Pro, about 0.9 s for a single Task and 1.2 s for a daily Task, however long they have been in the study.
+  Time grows linearly with the number of participants.
   Call it once per item and release run, not per participant.
+- **Memory:** a call for 1000 participants allocates about 570 MB (single Task) to 810 MB (daily Task), nearly all of it short-lived luxon dates.
+  The heap stays under about 55 MB, so the cost is garbage collection time rather than memory held.
+  Keep work that doesn't depend on the participant, like parsing a Task's times, out of the per-participant path: goja allocates about 11× what Node does for the same code.
+- **Benchmark:** `BenchmarkEvaluateCriteria` measures both cases with 1000 participants: `go test ./pkg/completion -run '^$' -bench . -benchmem`.
 - **Concurrency:** safe to call from many goroutines.
 
 ### pkg/types
