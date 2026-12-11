@@ -1,4 +1,11 @@
-import { CompletionTask, LatestWindow, ProgramStep, SubjectCompletion, TaskFrequency } from '../types';
+import {
+  CompletionTask,
+  LatestWindow,
+  ProgramStep,
+  RelativeSchedule,
+  SubjectCompletion,
+  TaskFrequency,
+} from '../types';
 import { findTaskStep } from './completion';
 import {
   criteriaStatuses,
@@ -321,82 +328,102 @@ describe('evaluateCriteria', () => {
 });
 
 describe('plannedReleaseTime', () => {
-  // Berlin switches to summer time on 2021-03-28
+  // A daily window over two days; Berlin switches to summer time on 2021-03-28
   const window: LatestWindow = {
     beginning: new Date('2021-03-27T10:00:00.000+01:00'),
-    expiration: new Date('2021-03-28T10:00:00.000+02:00'),
+    expiration: new Date('2021-03-29T00:00:00.000+02:00'),
     status: 'pending',
   };
-  const frequency: TaskFrequency = { type: 'daily', start: '2021-01-01T10:00:00.000+01:00' };
+  const frequency: TaskFrequency = { type: 'daily', start: '2021-01-01T10:00:00.000+01:00', factor: 2 };
+  const release = (schedule: RelativeSchedule, latestWindow = window) =>
+    plannedReleaseTime(schedule, latestWindow, frequency, 'Europe/Berlin');
 
   it('counts days since the Beginning as calendar days in the participant time zone', () => {
-    const time = plannedReleaseTime(
-      { amount: 1, unit: 'days', anchor: 'beginning' },
-      window,
-      frequency,
-      'Europe/Berlin'
+    expect(release({ amount: 1, unit: 'days', anchor: 'beginning' })).toEqual(
+      new Date('2021-03-28T10:00:00.000+02:00')
     );
-    expect(time).toEqual(new Date('2021-03-28T10:00:00.000+02:00'));
   });
 
   it('counts hours since the Beginning as elapsed hours', () => {
-    const time = plannedReleaseTime(
-      { amount: 24, unit: 'hours', anchor: 'beginning' },
-      window,
-      frequency,
-      'Europe/Berlin'
+    expect(release({ amount: 24, unit: 'hours', anchor: 'beginning' })).toEqual(
+      new Date('2021-03-28T11:00:00.000+02:00')
     );
-    expect(time).toEqual(new Date('2021-03-28T11:00:00.000+02:00'));
   });
 
-  it('counts back from the Expiration', () => {
-    const schedule = { amount: 1, unit: 'days' as const, anchor: 'expiration' as const };
-    expect(plannedReleaseTime(schedule, window, frequency, 'Europe/Berlin')).toEqual(
-      new Date('2021-03-27T10:00:00.000+01:00')
+  it("counts back from the Expiration, days to the Task's start time of day", () => {
+    expect(release({ amount: 1, unit: 'days', anchor: 'expiration' })).toEqual(
+      new Date('2021-03-28T10:00:00.000+02:00')
     );
+    expect(release({ amount: 2, unit: 'hours', anchor: 'expiration' })).toEqual(
+      new Date('2021-03-28T22:00:00.000+02:00')
+    );
+  });
+
+  it('has no time before an unknown Expiration', () => {
     expect(
-      plannedReleaseTime({ ...schedule, amount: 2, unit: 'hours' }, window, frequency, 'Europe/Berlin')
-    ).toEqual(new Date('2021-03-28T08:00:00.000+02:00'));
+      release({ amount: 1, unit: 'days', anchor: 'expiration' }, { ...window, expiration: undefined })
+    ).toBe(undefined);
   });
 
-  // The first window of a participant who joined on Friday at 15:00, expiring at midnight
-  it("releases days at the Task's start time of day", () => {
+  // The first window of a weekly Task for a participant who joined on Friday at 15:00, expiring at midnight
+  describe('in a first window shortened by a late enrollment', () => {
     const firstWindow: LatestWindow = {
       beginning: new Date('2021-03-12T15:00:00.000+01:00'),
       expiration: new Date('2021-03-15T00:00:00.000+01:00'),
       status: 'pending',
     };
-    expect(
-      plannedReleaseTime(
-        { amount: 1, unit: 'days', anchor: 'beginning' },
-        firstWindow,
-        frequency,
-        'Europe/Berlin'
-      )
-    ).toEqual(new Date('2021-03-13T10:00:00.000+01:00'));
-    expect(
-      plannedReleaseTime(
-        { amount: 1, unit: 'days', anchor: 'expiration' },
-        firstWindow,
-        frequency,
-        'Europe/Berlin'
-      )
-    ).toEqual(new Date('2021-03-14T10:00:00.000+01:00'));
-    expect(
-      plannedReleaseTime(
-        { amount: 2, unit: 'hours', anchor: 'beginning' },
-        firstWindow,
-        frequency,
-        'Europe/Berlin'
-      )
-    ).toEqual(new Date('2021-03-12T17:00:00.000+01:00'));
-  });
 
-  it('has no time before an unknown Expiration', () => {
-    const schedule = { amount: 1, unit: 'days' as const, anchor: 'expiration' as const };
-    expect(
-      plannedReleaseTime(schedule, { ...window, expiration: undefined }, frequency, 'UTC')
-    ).toBeUndefined();
+    it.each<[string, RelativeSchedule, string]>([
+      [
+        '1 day since beginning',
+        { amount: 1, unit: 'days', anchor: 'beginning' },
+        '2021-03-13T10:00:00.000+01:00',
+      ],
+      [
+        '1 day before expiration',
+        { amount: 1, unit: 'days', anchor: 'expiration' },
+        '2021-03-14T10:00:00.000+01:00',
+      ],
+      [
+        '2 hours since beginning',
+        { amount: 2, unit: 'hours', anchor: 'beginning' },
+        '2021-03-12T17:00:00.000+01:00',
+      ],
+    ])('releases %s inside the window as counted', (_, schedule, expected) => {
+      expect(release(schedule, firstWindow)).toEqual(new Date(expected));
+    });
+
+    it.each<[string, RelativeSchedule, string]>([
+      [
+        '4 days since beginning',
+        { amount: 4, unit: 'days', anchor: 'beginning' },
+        '2021-03-14T10:00:00.000+01:00',
+      ],
+      [
+        '4 days before expiration',
+        { amount: 4, unit: 'days', anchor: 'expiration' },
+        '2021-03-13T10:00:00.000+01:00',
+      ],
+      [
+        '60 hours since beginning',
+        { amount: 60, unit: 'hours', anchor: 'beginning' },
+        '2021-03-14T23:00:00.000+01:00',
+      ],
+      [
+        '60 hours before expiration',
+        { amount: 60, unit: 'hours', anchor: 'expiration' },
+        '2021-03-12T15:00:00.000+01:00',
+      ],
+    ])('keeps %s inside the window, days at its nearest start time', (_, schedule, expected) => {
+      expect(release(schedule, firstWindow)).toEqual(new Date(expected));
+    });
+
+    it('releases days at the Beginning when no start time lies in the window', () => {
+      const shortWindow = { ...firstWindow, expiration: new Date('2021-03-13T05:00:00.000+01:00') };
+      expect(release({ amount: 1, unit: 'days', anchor: 'expiration' }, shortWindow)).toEqual(
+        firstWindow.beginning
+      );
+    });
   });
 });
 

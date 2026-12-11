@@ -7556,6 +7556,7 @@ var Exports = (() => {
     const { engine } = createTaskEngine(subject, taskType, task, step, now2) ?? {};
     return engine?.latestWindow();
   };
+  var RELEASE_MARGIN = { hours: 1 };
   var plannedReleaseTime = (schedule, latestWindow, frequency, zone) => {
     const offset2 = { [schedule.unit]: schedule.amount };
     const anchor = schedule.anchor === "beginning" ? latestWindow.beginning : latestWindow.expiration;
@@ -7563,8 +7564,27 @@ var Exports = (() => {
       return void 0;
     }
     const time = DateTime.fromJSDate(anchor, { zone });
-    const releaseTime = (schedule.anchor === "beginning" ? time.plus(offset2) : time.minus(offset2)).toJSDate();
-    return schedule.unit === "days" ? overwriteTime(releaseTime, frequency.start, zone) : releaseTime;
+    const counted = schedule.anchor === "beginning" ? time.plus(offset2) : time.minus(offset2);
+    return keepInWindow(counted, schedule.unit, latestWindow, frequency, zone).toJSDate();
+  };
+  var keepInWindow = (time, unit, { beginning, expiration }, frequency, zone) => {
+    const earliest = DateTime.fromJSDate(beginning, { zone });
+    const latest = expiration && DateTime.fromJSDate(expiration, { zone }).minus(RELEASE_MARGIN);
+    let release = time;
+    if (unit === "days") {
+      const atStart = (date) => DateTime.fromJSDate(overwriteTime(date.toJSDate(), frequency.start, zone), { zone });
+      release = atStart(release);
+      if (release < earliest) {
+        release = atStart(earliest) < earliest ? atStart(earliest.plus({ days: 1 })) : atStart(earliest);
+      }
+      if (latest && release > latest) {
+        release = atStart(latest) > latest ? atStart(latest.minus({ days: 1 })) : atStart(latest);
+      }
+    }
+    if (latest && release > latest) {
+      release = latest;
+    }
+    return release < earliest ? earliest : release;
   };
   var evaluateCriteria = ({
     statistics,

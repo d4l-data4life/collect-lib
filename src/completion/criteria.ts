@@ -46,9 +46,13 @@ export const getLatestWindow = ({
   return engine?.latestWindow();
 };
 
+// The delivery job checks the status when it runs, so a release stays this far before the Expiration
+const RELEASE_MARGIN = { hours: 1 };
+
 /**
  * When a Recipient with a Relative Schedule is released: Beginning + N or Expiration − N of their Latest Window.
  * Days are calendar days in `zone`, the participant's time zone, at the Task's start time of day.
+ * Outside a window shortened by a late enrollment, it moves to the nearest time inside, see `keepInWindow`.
  * May lie in the past. Undefined when counting before an unknown Expiration.
  */
 export const plannedReleaseTime = (
@@ -63,9 +67,57 @@ export const plannedReleaseTime = (
     return undefined;
   }
   const time = DateTime.fromJSDate(anchor, { zone });
-  const releaseTime = (schedule.anchor === 'beginning' ? time.plus(offset) : time.minus(offset)).toJSDate();
-  // Not at an Expiration's midnight, but when the Task starts, like its windows
-  return schedule.unit === 'days' ? overwriteTime(releaseTime, frequency.start, zone) : releaseTime;
+  const counted = schedule.anchor === 'beginning' ? time.plus(offset) : time.minus(offset);
+  return keepInWindow(counted, schedule.unit, latestWindow, frequency, zone).toJSDate();
+};
+
+/**
+ * Keeps a release between the Beginning and the margin before the Expiration. Days go to the nearest Task
+ * start time of day inside the window, or to the bound itself when none lies inside. Hours go to the bound.
+ * Full windows never need it: the range rules keep N inside them. A first window can be shorter, when the
+ * participant enrolled after it started.
+ *
+ * Example: a weekly Task starting at 10:00; the participant joins on Friday at 15:00, so their first window
+ * begins then and expires on Monday at 00:00, while the range rules allow up to 6 days.
+ *
+ * | Schedule                   | Counted                   | Released              |
+ * | -------------------------- | ------------------------- | --------------------- |
+ * | 1 day since beginning      | Sat 10:00                 | Sat 10:00             |
+ * | 1 day before expiration    | Sun 10:00                 | Sun 10:00             |
+ * | 2 hours since beginning    | Fri 17:00                 | Fri 17:00             |
+ * | 4 days since beginning     | Tue 10:00, in week 2      | Sun 10:00             |
+ * | 4 days before expiration   | Thu 10:00, before joining | Sat 10:00             |
+ * | 60 hours since beginning   | Mon 03:00, after expiry   | Sun 23:00             |
+ * | 60 hours before expiration | Fri 12:00, before joining | Fri 15:00, at joining |
+ *
+ * Unclamped, a time in the next window would check that window's status, and a time before joining would
+ * go out right away.
+ */
+const keepInWindow = (
+  time: DateTime,
+  unit: RelativeSchedule['unit'],
+  { beginning, expiration }: LatestWindow,
+  frequency: TaskFrequency,
+  zone: TimeZone
+): DateTime => {
+  const earliest = DateTime.fromJSDate(beginning, { zone });
+  const latest = expiration && DateTime.fromJSDate(expiration, { zone }).minus(RELEASE_MARGIN);
+  let release = time;
+  if (unit === 'days') {
+    const atStart = (date: DateTime) =>
+      DateTime.fromJSDate(overwriteTime(date.toJSDate(), frequency.start, zone)!, { zone });
+    release = atStart(release);
+    if (release < earliest) {
+      release = atStart(earliest) < earliest ? atStart(earliest.plus({ days: 1 })) : atStart(earliest);
+    }
+    if (latest && release > latest) {
+      release = atStart(latest) > latest ? atStart(latest.minus({ days: 1 })) : atStart(latest);
+    }
+  }
+  if (latest && release > latest) {
+    release = latest;
+  }
+  return release < earliest ? earliest : release;
 };
 
 /**
