@@ -6590,7 +6590,10 @@ var Exports = (() => {
   };
 
   // src/helper/guard.ts
-  var addOffset = (date, offset2, zone) => DateTime.fromJSDate(date, { zone }).plus(offset2);
+  var addOffset = (date, offset2, zone) => {
+    const dateTime = DateTime.fromJSDate(date, { zone });
+    return Object.values(offset2.toObject()).every((value) => value === 0) ? dateTime : dateTime.plus(offset2);
+  };
   var evaluateOperator = (value, operator, operand) => {
     switch (operator) {
       case "exists":
@@ -7006,6 +7009,23 @@ var Exports = (() => {
     };
   }
 
+  // src/helper/memoize.ts
+  var memoize = (limit) => {
+    const values = /* @__PURE__ */ new Map();
+    return (key, create) => {
+      const cached = values.get(key);
+      if (cached !== void 0) {
+        return cached;
+      }
+      if (values.size >= limit) {
+        values.clear();
+      }
+      const value = create();
+      values.set(key, value);
+      return value;
+    };
+  };
+
   // src/timefuncs/utils.ts
   var dayFormat = (date, zone) => DateTime.fromJSDate(date, { zone }).toFormat("yyyy-MM-dd");
   var isNotAfterEndDate = (effectiveEndDate, date) => {
@@ -7021,14 +7041,16 @@ var Exports = (() => {
     }
     return timeOverwriter(timeComponent, zone)(date);
   };
-  var timeOverwriter = (timeComponent, zone) => overwriters(`${timeComponent}|${zoneKey(zone)}`, () => createTimeOverwriter(timeComponent, zone));
-  var createTimeOverwriter = (timeComponent, zone) => {
-    const baseLuxon = DateTime.fromJSDate(timezonelessDate(timeComponent, zone), { zone });
-    return (date) => {
-      const startLuxon = DateTime.fromJSDate(date, { zone });
-      return baseLuxon.set({ year: startLuxon.get("year"), month: startLuxon.get("month"), day: startLuxon.get("day") }).toJSDate();
-    };
+  var timeOverwriter = (timeComponent, zone) => {
+    const base = timeBase(timeComponent, zone);
+    return (date) => withDayOf(base, DateTime.fromJSDate(date, { zone })).toJSDate();
   };
+  var withTimeOf = (date, timeComponent) => withDayOf(timeBase(timeComponent, date.zone), date);
+  var timeBase = (timeComponent, zone) => timeBases(
+    `${timeComponent}|${zoneKey(zone)}`,
+    () => DateTime.fromJSDate(timezonelessDate(timeComponent, zone), { zone })
+  );
+  var withDayOf = (base, date) => base.set({ year: date.year, month: date.month, day: date.day });
   var timezonelessDate = (input, zone) => (
     // A copy, as callers may change the Date
     new Date(timezonelessTimes(`${input}|${zoneKey(zone)}`, () => parseTimezoneless(input, zone)))
@@ -7045,24 +7067,9 @@ var Exports = (() => {
     }
     return z.type === "system" ? z.type : `${z.type}:${z.name}`;
   };
-  var memoize = (limit) => {
-    const values = /* @__PURE__ */ new Map();
-    return (key, create) => {
-      const cached = values.get(key);
-      if (cached !== void 0) {
-        return cached;
-      }
-      if (values.size >= limit) {
-        values.clear();
-      }
-      const value = create();
-      values.set(key, value);
-      return value;
-    };
-  };
   var CACHE_LIMIT = 1e3;
   var timezonelessTimes = memoize(CACHE_LIMIT);
-  var overwriters = memoize(CACHE_LIMIT);
+  var timeBases = memoize(CACHE_LIMIT);
 
   // src/timefuncs/timefuncs.ts
   var getTimeFuncs = (parameters, startDate, zone) => {
@@ -7096,8 +7103,6 @@ var Exports = (() => {
           this.start = parameters.start;
         }
       }
-      const { start } = this;
-      this.setStartTime = !start ? () => void 0 : zone !== void 0 ? timeOverwriter(start, zone) : (date) => overwriteTime(date, start);
     }
     toLuxon(date) {
       return DateTime.fromJSDate(date, { zone: this.zone });
@@ -7115,9 +7120,14 @@ var Exports = (() => {
       }
       return this.formatFunc(date);
     }
+    // Without a zone in luxon's default zone at the time of the call, like everything else here
     startOfUnit(date) {
-      let luxonDate = this.toLuxon(date);
-      return this.setStartTime(luxonDate.startOf(this.unit).toJSDate()) ?? luxonDate.toJSDate();
+      const luxonDate = this.toLuxon(date);
+      if (!this.start) {
+        return luxonDate.toJSDate();
+      }
+      const unitStart = this.unit === "day" ? luxonDate : luxonDate.startOf(this.unit);
+      return withTimeOf(unitStart, this.start).toJSDate();
     }
     endOfUnit(date) {
       let luxonDate = this.toLuxon(date);
@@ -7128,16 +7138,25 @@ var Exports = (() => {
         const start = this.startOfUnit(new Date(this.start));
         const current = this.startOfUnit(date);
         const offset2 = this.diffFunc(current, start) % this.factor;
-        return {
-          start: this.addFunc(current, -offset2),
-          end: this.endOfUnit(this.addFunc(current, this.factor - offset2 - 1))
-        };
+        return lazyEnd(
+          this.addFunc(current, -offset2),
+          () => this.endOfUnit(this.addFunc(current, this.factor - offset2 - 1))
+        );
       }
-      return {
-        start: this.startOfUnit(date),
-        end: this.endOfUnit(date)
-      };
+      return lazyEnd(this.startOfUnit(date), () => this.endOfUnit(date));
     }
+  };
+  var lazyEnd = (start, calculateEnd) => {
+    let end;
+    return {
+      start,
+      get end() {
+        if (end === void 0) {
+          end = calculateEnd();
+        }
+        return end;
+      }
+    };
   };
   var DayFuncs = class extends TimeFuncs {
     constructor() {
@@ -7178,7 +7197,7 @@ var Exports = (() => {
       endDate: void 0
     };
     if (step.start) {
-      const startContext = generateStepGuard(step.start);
+      const startContext = stepGuard(step.start);
       const startDate = startContext.guard.getFulfillmentDate(getGuardParams(subject, startContext, zone));
       if (startDate === null) {
         result.startDate = void 0;
@@ -7187,7 +7206,7 @@ var Exports = (() => {
       }
     }
     if (step.end) {
-      const endContext = generateStepGuard(step.end);
+      const endContext = stepGuard(step.end);
       const endDate = endContext.guard.getFulfillmentDate(getGuardParams(subject, endContext, zone));
       if (endDate?.getTime()) {
         result.endDate = endDate;
@@ -7237,6 +7256,15 @@ var Exports = (() => {
           return b.getTime() - a.getTime();
       }
     });
+  }
+  var stepGuards = /* @__PURE__ */ new WeakMap();
+  function stepGuard(condition) {
+    let context = stepGuards.get(condition);
+    if (!context) {
+      context = generateStepGuard(condition);
+      stepGuards.set(condition, context);
+    }
+    return context;
   }
 
   // node_modules/date-fns/constants.js
@@ -7404,7 +7432,7 @@ var Exports = (() => {
      */
     availabilitySlotEnd(windowStart) {
       const { availabilityDuration } = this.frequency;
-      const duration = availabilityDuration ? Duration.fromISO(availabilityDuration) : void 0;
+      const duration = availabilityDuration ? parseDuration(availabilityDuration) : void 0;
       if (!duration || !duration.isValid || duration.toMillis() <= 0) {
         return void 0;
       }
@@ -7486,7 +7514,10 @@ var Exports = (() => {
         timeFuncs,
         startWindow,
         currentWindow,
-        count: Math.max(timeFuncs.diff(currentWindow.start, startWindow.start) + 1, 1),
+        // A luxon diff, which only process() needs
+        get count() {
+          return Math.max(timeFuncs.diff(currentWindow.start, startWindow.start) + 1, 1);
+        },
         index: (date) => timeFuncs.diff(timeFuncs.window(date).start, startWindow.start),
         beginning: (index) => setStartTime(timeFuncs.add(startWindow.start, index))
       };
@@ -7518,6 +7549,8 @@ var Exports = (() => {
   };
   var sortByTime = (results) => [...results].sort((a, b) => new Date(a.time).getTime() - new Date(b.time).getTime());
   var resultStatus = (result) => result.skipped ? "skipped" : "completed";
+  var durations = memoize(1e3);
+  var parseDuration = (iso) => durations(iso, () => Duration.fromISO(iso));
 
   // src/completion/iana-zone.ts
   var luxonIANAZone = (name) => IANAZone.isValidZone(name) ? IANAZone.create(name) : void 0;
@@ -7602,7 +7635,7 @@ var Exports = (() => {
     const latest = expiration && DateTime.fromJSDate(expiration, { zone }).minus(RELEASE_MARGIN);
     let release = time;
     if (unit === "days") {
-      const atStart = (date) => DateTime.fromJSDate(overwriteTime(date.toJSDate(), frequency.start, zone), { zone });
+      const atStart = (date) => withTimeOf(date, frequency.start);
       release = atStart(release);
       if (release < earliest) {
         release = atStart(earliest) < earliest ? atStart(earliest.plus({ days: 1 })) : atStart(earliest);

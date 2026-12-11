@@ -6589,7 +6589,10 @@ var Exports = (() => {
   };
 
   // src/helper/guard.ts
-  var addOffset = (date, offset2, zone) => DateTime.fromJSDate(date, { zone }).plus(offset2);
+  var addOffset = (date, offset2, zone) => {
+    const dateTime = DateTime.fromJSDate(date, { zone });
+    return Object.values(offset2.toObject()).every((value) => value === 0) ? dateTime : dateTime.plus(offset2);
+  };
   var evaluateOperator = (value, operator, operand) => {
     switch (operator) {
       case "exists":

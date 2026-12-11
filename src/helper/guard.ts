@@ -52,8 +52,11 @@ export interface Guard {
 }
 
 // Adds the offset in the zone, so day, week and month offsets keep the local time across DST changes
-const addOffset = (date: Date, offset: Duration, zone: TimeZone | undefined): DateTime =>
-  DateTime.fromJSDate(date, { zone }).plus(offset);
+const addOffset = (date: Date, offset: Duration, zone: TimeZone | undefined): DateTime => {
+  const dateTime = DateTime.fromJSDate(date, { zone });
+  // Most conditions have no offset, and adding nothing is a costly no-op in luxon
+  return Object.values(offset.toObject()).every((value) => value === 0) ? dateTime : dateTime.plus(offset);
+};
 
 const evaluateOperator = <T>(value: T, operator: ConditionOperatorType, operand: T): boolean => {
   switch (operator) {

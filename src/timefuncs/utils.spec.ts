@@ -1,4 +1,4 @@
-import { FixedOffsetZone, IANAZone, Settings } from 'luxon';
+import { DateTime, FixedOffsetZone, IANAZone, Settings } from 'luxon';
 import {
   dayFormat,
   isBeforeStartDate,
@@ -6,6 +6,7 @@ import {
   isNotBeforeStartDate,
   overwriteTime,
   timezonelessDate,
+  withTimeOf,
 } from './utils';
 
 const NY = 'America/New_York';
@@ -145,6 +146,24 @@ describe('parsed time cache', () => {
     );
     expect(timezonelessDate('2021-03-01T10:00:00', IANAZone.create(NY))).toEqual(
       new Date('2021-03-01T10:00:00.000-05:00')
+    );
+  });
+});
+
+describe('withTimeOf', () => {
+  it('sets the time like overwriteTime, in the zone of the DateTime', () => {
+    // 02:00 UTC on the 27th is still the 26th in New York
+    const date = DateTime.fromJSDate(new Date('2021-03-27T02:00:00.000Z'), { zone: NY });
+    const result = withTimeOf(date, '2021-03-01T10:00:00.000+01:00');
+    expect(result.toJSDate()).toEqual(new Date('2021-03-26T10:00:00.000-04:00'));
+    expect(result.toJSDate()).toEqual(overwriteTime(date.toJSDate(), '2021-03-01T10:00:00.000+01:00', NY));
+    expect(result.zone.name).toEqual(NY);
+  });
+
+  it('keeps the time of day across a DST change', () => {
+    const date = DateTime.fromISO('2021-03-28T12:00:00', { zone: BLN });
+    expect(withTimeOf(date, '2021-03-01T10:00:00.000+01:00').toJSDate()).toEqual(
+      new Date('2021-03-28T10:00:00.000+02:00')
     );
   });
 });

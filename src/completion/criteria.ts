@@ -1,5 +1,5 @@
 import { DateTime, Duration } from 'luxon';
-import { overwriteTime, TimeZone } from '../timefuncs';
+import { TimeZone, withTimeOf } from '../timefuncs';
 import {
   CompletionStatus,
   CompletionTask,
@@ -104,8 +104,7 @@ const keepInWindow = (
   const latest = expiration && DateTime.fromJSDate(expiration, { zone }).minus(RELEASE_MARGIN);
   let release = time;
   if (unit === 'days') {
-    const atStart = (date: DateTime) =>
-      DateTime.fromJSDate(overwriteTime(date.toJSDate(), frequency.start, zone)!, { zone });
+    const atStart = (date: DateTime) => withTimeOf(date, frequency.start);
     release = atStart(release);
     if (release < earliest) {
       release = atStart(earliest) < earliest ? atStart(earliest.plus({ days: 1 })) : atStart(earliest);

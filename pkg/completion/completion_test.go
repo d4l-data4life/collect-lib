@@ -213,20 +213,25 @@ func TestEvaluateCriteria_Concurrent(t *testing.T) {
 	wg.Wait()
 }
 
-// About the number of participants of a larger study, all in Europe/Berlin.
+// About the number of participants of a larger study, all in Europe/Berlin: for a single Task
+// with a Relative Schedule in days, and a daily Task with one in hours.
 func BenchmarkEvaluateCriteria(b *testing.B) {
 	f, _ := readFixture(b)
-	in := f.input(f.Cases[2])
-	in.Statistics = map[string]types.SubjectCompletion{}
-	for i := range 1000 {
-		s := f.Statistics["berlin"]
-		s.SubjectID = fmt.Sprintf("s%d", i)
-		in.Statistics[s.SubjectID] = s
-	}
-	for b.Loop() {
-		if _, err := completion.EvaluateCriteria(in); err != nil {
-			b.Fatal(err)
-		}
+	for name, tc := range map[string]fixtureCase{"single": f.Cases[2], "daily": f.Cases[1]} {
+		b.Run(name, func(b *testing.B) {
+			in := f.input(tc)
+			in.Statistics = map[string]types.SubjectCompletion{}
+			for i := range 1000 {
+				s := f.Statistics["berlin"]
+				s.SubjectID = fmt.Sprintf("s%d", i)
+				in.Statistics[s.SubjectID] = s
+			}
+			for b.Loop() {
+				if _, err := completion.EvaluateCriteria(in); err != nil {
+					b.Fatal(err)
+				}
+			}
+		})
 	}
 }
 

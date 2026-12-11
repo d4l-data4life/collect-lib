@@ -1,4 +1,5 @@
 import { DateTime, Settings } from 'luxon';
+import { memoize } from '../helper/memoize';
 import { TimeZone } from './types';
 
 export const dayFormat = (date: Date, zone?: TimeZone): string =>
@@ -57,18 +58,27 @@ export const overwriteTime = (
  * @param zone zone of the local date and time, luxon's default zone if undefined
  * @returns a function that sets the time of a date to the time of `timeComponent`
  */
-export const timeOverwriter = (timeComponent: string, zone?: TimeZone): ((date: Date) => Date) =>
-  overwriters(`${timeComponent}|${zoneKey(zone)}`, () => createTimeOverwriter(timeComponent, zone));
-
-const createTimeOverwriter = (timeComponent: string, zone?: TimeZone): ((date: Date) => Date) => {
-  const baseLuxon = DateTime.fromJSDate(timezonelessDate(timeComponent, zone), { zone });
-  return (date) => {
-    const startLuxon = DateTime.fromJSDate(date, { zone });
-    return baseLuxon
-      .set({ year: startLuxon.get('year'), month: startLuxon.get('month'), day: startLuxon.get('day') })
-      .toJSDate();
-  };
+export const timeOverwriter = (timeComponent: string, zone?: TimeZone): ((date: Date) => Date) => {
+  const base = timeBase(timeComponent, zone);
+  return (date) => withDayOf(base, DateTime.fromJSDate(date, { zone })).toJSDate();
 };
+
+/**
+ * `overwriteTime` for a DateTime, in its zone, without converting to and from a Date
+ * @param date the date the time should be applied to
+ * @param timeComponent ISO 8601 timestamp string to take the time from
+ */
+export const withTimeOf = (date: DateTime, timeComponent: string): DateTime =>
+  withDayOf(timeBase(timeComponent, date.zone), date);
+
+// The time of `timeComponent` in `zone`, as a DateTime to set the day of
+const timeBase = (timeComponent: string, zone?: TimeZone): DateTime =>
+  timeBases(`${timeComponent}|${zoneKey(zone)}`, () =>
+    DateTime.fromJSDate(timezonelessDate(timeComponent, zone), { zone })
+  );
+
+const withDayOf = (base: DateTime, date: DateTime): DateTime =>
+  base.set({ year: date.year, month: date.month, day: date.day });
 
 /**
  * Converts a ISO 8601 timestamp string to a Date ignoring the timezone
@@ -100,26 +110,6 @@ const zoneKey = (zone?: TimeZone): string => {
   return z.type === 'system' ? z.type : `${z.type}:${z.name}`;
 };
 
-/**
- * Remembers values by key, to parse a Task's times once per zone instead of once per participant.
- * Empties itself when full, so long-lived runtimes like the Go services' do not grow without bound.
- */
-const memoize = <T>(limit: number): ((key: string, create: () => T) => T) => {
-  const values = new Map<string, T>();
-  return (key, create) => {
-    const cached = values.get(key);
-    if (cached !== undefined) {
-      return cached;
-    }
-    if (values.size >= limit) {
-      values.clear();
-    }
-    const value = create();
-    values.set(key, value);
-    return value;
-  };
-};
-
 const CACHE_LIMIT = 1000;
 const timezonelessTimes = memoize<number>(CACHE_LIMIT);
-const overwriters = memoize<(date: Date) => Date>(CACHE_LIMIT);
+const timeBases = memoize<DateTime>(CACHE_LIMIT);

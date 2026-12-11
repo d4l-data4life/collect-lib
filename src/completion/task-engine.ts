@@ -1,5 +1,6 @@
 import { isAfter } from 'date-fns';
 import { DateTime, Duration } from 'luxon';
+import { memoize } from '../helper/memoize';
 import {
   getTimeFuncs,
   isBeforeStartDate,
@@ -186,7 +187,7 @@ export class TaskEngine {
    */
   private availabilitySlotEnd(windowStart: Date): Date | undefined {
     const { availabilityDuration } = this.frequency;
-    const duration = availabilityDuration ? Duration.fromISO(availabilityDuration) : undefined;
+    const duration = availabilityDuration ? parseDuration(availabilityDuration) : undefined;
     if (!duration || !duration.isValid || duration.toMillis() <= 0) {
       return undefined;
     }
@@ -296,7 +297,10 @@ export class TaskEngine {
       timeFuncs,
       startWindow,
       currentWindow,
-      count: Math.max(timeFuncs.diff(currentWindow.start, startWindow.start) + 1, 1),
+      // A luxon diff, which only process() needs
+      get count() {
+        return Math.max(timeFuncs.diff(currentWindow.start, startWindow.start) + 1, 1);
+      },
       index: (date) => timeFuncs.diff(timeFuncs.window(date).start, startWindow.start),
       beginning: (index) => setStartTime(timeFuncs.add(startWindow.start, index)),
     };
@@ -341,3 +345,7 @@ const sortByTime = (results: ResourceCompletion[]): ResourceCompletion[] =>
 
 const resultStatus = (result: ResourceCompletion): CompletionStatus =>
   result.skipped ? 'skipped' : 'completed';
+
+// A Task's availabilityDuration, parsed once instead of once per participant
+const durations = memoize<Duration>(1000);
+const parseDuration = (iso: string): Duration => durations(iso, () => Duration.fromISO(iso));

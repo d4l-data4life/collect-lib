@@ -1,6 +1,6 @@
 import { DateTime, DateTimeUnit } from 'luxon';
 import { FrequencySubset, TimeWindow, TimeZone } from './types';
-import { dayFormat, overwriteTime, timeOverwriter } from './utils';
+import { dayFormat, overwriteTime, withTimeOf } from './utils';
 
 /**
  * Returns the timeFuncs for the given parameters.
@@ -40,8 +40,6 @@ export abstract class TimeFuncs {
   public factor: number = 1;
   public start?: string;
   public zone?: TimeZone;
-  // Sets the time of day of `start`; undefined without a start
-  private readonly setStartTime: (date: Date) => Date | undefined;
 
   constructor(parameters?: { factor?: number; start?: string }, zone?: TimeZone) {
     this.zone = zone;
@@ -53,14 +51,6 @@ export abstract class TimeFuncs {
         this.start = parameters.start;
       }
     }
-    const { start } = this;
-    // With a zone the start time is parsed once, as windows are calculated many times.
-    // Without one it is applied per call, in luxon's default zone at that time like everything else here.
-    this.setStartTime = !start
-      ? () => undefined
-      : zone !== undefined
-        ? timeOverwriter(start, zone)
-        : (date) => overwriteTime(date, start);
   }
 
   protected toLuxon(date: Date): DateTime {
@@ -86,9 +76,15 @@ export abstract class TimeFuncs {
     return this.formatFunc(date);
   }
 
+  // Without a zone in luxon's default zone at the time of the call, like everything else here
   private startOfUnit(date: Date): Date {
-    let luxonDate = this.toLuxon(date);
-    return this.setStartTime(luxonDate.startOf(this.unit).toJSDate()) ?? luxonDate.toJSDate();
+    const luxonDate = this.toLuxon(date);
+    if (!this.start) {
+      return luxonDate.toJSDate();
+    }
+    // Only the day of the unit's start is used, which for days is the date's own
+    const unitStart = this.unit === 'day' ? luxonDate : luxonDate.startOf(this.unit);
+    return withTimeOf(unitStart, this.start).toJSDate();
   }
 
   private endOfUnit(date: Date): Date {
@@ -101,17 +97,27 @@ export abstract class TimeFuncs {
       const start = this.startOfUnit(new Date(this.start));
       const current = this.startOfUnit(date);
       const offset = this.diffFunc(current, start) % this.factor;
-      return {
-        start: this.addFunc(current, -offset),
-        end: this.endOfUnit(this.addFunc(current, this.factor - offset - 1)),
-      };
+      return lazyEnd(this.addFunc(current, -offset), () =>
+        this.endOfUnit(this.addFunc(current, this.factor - offset - 1))
+      );
     }
-    return {
-      start: this.startOfUnit(date),
-      end: this.endOfUnit(date),
-    };
+    return lazyEnd(this.startOfUnit(date), () => this.endOfUnit(date));
   }
 }
+
+// A window whose end is calculated when first read, as many callers only need the start
+const lazyEnd = (start: Date, calculateEnd: () => Date): TimeWindow => {
+  let end: Date | undefined;
+  return {
+    start,
+    get end() {
+      if (end === undefined) {
+        end = calculateEnd();
+      }
+      return end;
+    },
+  };
+};
 
 class DayFuncs extends TimeFuncs {
   unit = 'day' as DateTimeUnit;

@@ -6,6 +6,7 @@ import {
   ProgramStep,
   ResponseTimes,
   RoutineTimes,
+  StepCondition,
   SubjectCompletion,
   TaskFrequency,
 } from '../types';
@@ -33,7 +34,7 @@ export const getConditionalDates = (
     endDate: undefined,
   };
   if (step.start) {
-    const startContext = generateStepGuard(step.start);
+    const startContext = stepGuard(step.start);
     const startDate = startContext.guard.getFulfillmentDate(getGuardParams(subject, startContext, zone));
     if (startDate === null) {
       result.startDate = undefined;
@@ -43,7 +44,7 @@ export const getConditionalDates = (
     }
   }
   if (step.end) {
-    const endContext = generateStepGuard(step.end);
+    const endContext = stepGuard(step.end);
     const endDate = endContext.guard.getFulfillmentDate(getGuardParams(subject, endContext, zone));
     if (endDate?.getTime()) {
       result.endDate = endDate;
@@ -99,4 +100,17 @@ function sortDates(dates: Date[], sorting: ConditionSorting = 'earliest') {
         return b.getTime() - a.getTime();
     }
   });
+}
+
+// Guards hold no state of a participant, so each step condition's guard is built once, not per participant.
+// Keyed by the condition object, so a changed copy of a condition gets its own guard.
+const stepGuards = new WeakMap<StepCondition, GuardContext>();
+
+function stepGuard(condition: StepCondition): GuardContext {
+  let context = stepGuards.get(condition);
+  if (!context) {
+    context = generateStepGuard(condition);
+    stepGuards.set(condition, context);
+  }
+  return context;
 }
