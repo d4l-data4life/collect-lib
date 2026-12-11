@@ -72,7 +72,7 @@ describe('calculateCompletion', () => {
 
     const expected = {
       data: [
-        { id: '', window: '2021-03-10T10:00:00.000+00:00', time: '', status: 'missed' },
+        { id: '', window: '2021-03-10T15:00:00.000+00:00', time: '', status: 'missed' },
         {
           id: 'a',
           window: '2021-03-11T10:00:00.000+00:00',
@@ -140,7 +140,8 @@ describe('calculateCompletion', () => {
     // Enrolled 2021-03-10T15:00Z: Mar 11 00:00 in Tokyo, Mar 10 10:00 at -05:00
     expect(taskData.q1.tokyo.data[0].window).toEqual('2021-03-11T10:00:00.000+09:00');
     expect(taskData.q1.offset.data[0].window).toEqual('2021-03-10T10:00:00.000-05:00');
-    expect(taskData.q1.none.data[0].window).toEqual('2021-03-10T10:00:00.000Z');
+    // Enrolled at 15:00 UTC, after the 10:00 start of the first window
+    expect(taskData.q1.none.data[0].window).toEqual('2021-03-10T15:00:00.000Z');
   });
 
   it('leaves out participants whose step has not started', () => {

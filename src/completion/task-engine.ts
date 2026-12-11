@@ -26,6 +26,7 @@ export class TaskEngine {
   enrollmentDate: Date;
   taskResults: ResourceCompletion[];
   zone?: TimeZone;
+  // The latest of the step's start, the Task's start and the participant's enrollment
   readonly effectiveStartDate: Date;
   readonly effectiveEndDate: Date | undefined;
 
@@ -45,8 +46,9 @@ export class TaskEngine {
     this.startDate = startDate ? overwriteTime(startDate, frequency.start, zone) : undefined;
     this.endDate = endDate;
     const taskStart = timezonelessDate(frequency.start, zone);
-    this.effectiveStartDate =
-      this.startDate && isAfter(this.startDate, taskStart) ? this.startDate : taskStart;
+    const scheduledStart = this.startDate && isAfter(this.startDate, taskStart) ? this.startDate : taskStart;
+    // Do not start before program enrollment time
+    this.effectiveStartDate = isAfter(enrollmentDate, scheduledStart) ? enrollmentDate : scheduledStart;
     const taskEnd = frequency.end !== undefined ? timezonelessDate(frequency.end, zone) : undefined;
     this.effectiveEndDate = taskEnd && endDate && endDate < taskEnd ? endDate : (taskEnd ?? endDate);
     const end = this.effectiveEndDate;
@@ -73,8 +75,8 @@ export class TaskEngine {
   }
 
   /**
-   * The Latest Window: the window of `process()` with the latest Beginning not after now, with its Expiration.
-   * Undefined if there is none, and for a recurring Task before its start, even with generated results.
+   * The Latest Window: the window of `process()` with the latest start not after now, with its Expiration.
+   * Undefined without one, also for a recurring Task before its start despite generated results.
    */
   latestWindow(): LatestWindow | undefined {
     const { frequency } = this;
@@ -109,22 +111,32 @@ export class TaskEngine {
     if (window.start < startWindow.start) {
       return undefined;
     }
-    const beginning = window.start;
+    const windowStart = window.start;
     // A window holds the results of its calendar window, also those before its start time of day
-    const calendarStart = DateTime.fromJSDate(beginning, { zone: this.zone })
+    const calendarStart = DateTime.fromJSDate(windowStart, { zone: this.zone })
       .startOf(timeFuncs.unit)
       .toJSDate();
     const result = this.taskResults.find((taskResult) => {
       const time = new Date(taskResult.time);
       return time >= calendarStart && time <= window.end;
     });
-    const slotEnd = this.availabilitySlotEnd(beginning);
+    const slotEnd = this.availabilitySlotEnd(windowStart);
     const status = result
       ? resultStatus(result)
       : // Begins before the end, so the window exists
-        this.emptyWindowStatus(beginning, beginning.getTime() === currentWindow.start.getTime(), slotEnd)!;
+        this.emptyWindowStatus(
+          windowStart,
+          windowStart.getTime() === currentWindow.start.getTime(),
+          slotEnd
+        )!;
     const expiration = this.expiration(slotEnd, window.end);
-    return { beginning, ...(expiration && { expiration }), status };
+    return { beginning: this.eventDate(windowStart), ...(expiration && { expiration }), status };
+  }
+
+  // When a recurring window becomes available, like getEventDate in phoenix's task engine: not before the
+  // effective start, e.g. Friday's enrollment for a weekly window starting Monday
+  private eventDate(windowStart: Date): Date {
+    return isAfter(this.effectiveStartDate, windowStart) ? this.effectiveStartDate : windowStart;
   }
 
   private handleSingleTask(): WindowResult[] {
@@ -153,29 +165,24 @@ export class TaskEngine {
   }
 
   /**
-   * Expiration of the Task Window that begins at `beginning`: the first of the end of its calendar
-   * window (recurring Tasks, e.g. midnight for daily), the end of its availability slot and the schedule end.
-   * Results are sorted into windows by calendar window, so this keeps Expiration and Completion Status in line.
-   * Undefined when none is known, e.g. for on-demand Tasks.
+   * Expiration of the window starting at `windowStart`: the earliest of its calendar window's end,
+   * its availability slot's end and the schedule end. Undefined if none is known, e.g. for on-demand Tasks.
    */
-  windowExpiration(beginning: Date): Date | undefined {
+  private windowExpiration(windowStart: Date): Date | undefined {
     const { frequency } = this;
     if (frequency.type === 'onDemand') {
       return undefined;
     }
     const calendarEnd =
       frequency.type !== 'single'
-        ? getTimeFuncs(frequency, this.startDate, this.zone).window(beginning).end
+        ? getTimeFuncs(frequency, this.startDate, this.zone).window(windowStart).end
         : undefined;
-    return this.expiration(this.availabilitySlotEnd(beginning), calendarEnd);
+    return this.expiration(this.availabilitySlotEnd(windowStart), calendarEnd);
   }
 
   /**
-   * End of the availability slot for an occurrence starting at `windowStart`, i.e.
-   * `windowStart + availabilityDuration`, clamped to the schedule end. Returns undefined when there
-   * is no (or an invalid/non-positive) availabilityDuration — the occurrence is then open for the
-   * whole window, matching the previous behaviour. Mirrors the phoenix task-engine so the reported
-   * status reflects when participants can actually still act.
+   * End of the availability slot of a window starting at `windowStart`, clamped to the schedule end.
+   * Undefined without a valid, positive availabilityDuration: then the whole window is open, as in phoenix.
    */
   private availabilitySlotEnd(windowStart: Date): Date | undefined {
     const { availabilityDuration } = this.frequency;
@@ -250,11 +257,11 @@ export class TaskEngine {
     }
 
     for (let i = 0; i < numBuckets; i++) {
-      const window = buckets.beginning(i);
+      const windowStart = buckets.beginning(i);
       const result =
         eventBuckets[i].length > 0
-          ? this.resultWindow(eventBuckets[i][0], window)
-          : this.emptyWindow(window, i === numBuckets - 1);
+          ? this.resultWindow(eventBuckets[i][0], this.eventDate(windowStart))
+          : this.emptyWindow(windowStart, i === numBuckets - 1);
       if (result) {
         results.push(result);
       }
@@ -263,8 +270,8 @@ export class TaskEngine {
     return results;
   }
 
-  // The recurring windows from the start to now, numbered from 0, with the window of any date as its bucket index.
-  // Not `started` while now is before the start: then every window lies in the future.
+  // The recurring windows from the start to now, numbered from 0, and the bucket index of any date's window.
+  // Not `started` while now is before the start.
   private buckets():
     | { started: false; timeFuncs: TimeFuncs }
     | {
@@ -278,14 +285,10 @@ export class TaskEngine {
       } {
     const { frequency } = this;
     const timeFuncs = getTimeFuncs(frequency, this.startDate, this.zone);
-    const frequencyStart = this.effectiveStartDate;
-    // Do not start before program enrollment time
-    const startTime =
-      this.enrollmentDate && this.enrollmentDate > frequencyStart ? this.enrollmentDate : frequencyStart;
-    if (isBeforeStartDate(startTime, this.now)) {
+    if (isBeforeStartDate(this.effectiveStartDate, this.now)) {
       return { started: false, timeFuncs };
     }
-    const startWindow = timeFuncs.window(startTime);
+    const startWindow = timeFuncs.window(this.effectiveStartDate);
     const currentWindow = timeFuncs.window(this.now);
     const setStartTime = timeOverwriter(frequency.start, this.zone);
     return {
@@ -308,9 +311,14 @@ export class TaskEngine {
     };
   }
 
-  private emptyWindow(window: Date, isCurrentWindow: boolean): WindowResult | undefined {
-    const status = this.emptyWindowStatus(window, isCurrentWindow, this.availabilitySlotEnd(window));
-    return status && { id: '', window: this.formatWindow(window), time: '', status };
+  // Status and slot count from the window's start; the window is shown from its event date
+  private emptyWindow(windowStart: Date, isCurrentWindow: boolean): WindowResult | undefined {
+    const status = this.emptyWindowStatus(
+      windowStart,
+      isCurrentWindow,
+      this.availabilitySlotEnd(windowStart)
+    );
+    return status && { id: '', window: this.formatWindow(this.eventDate(windowStart)), time: '', status };
   }
 
   private emptyWindowStatus(

@@ -37,9 +37,9 @@ export const getConditionalDates = (
     const startDate = startContext.guard.getFulfillmentDate(getGuardParams(subject, startContext, zone));
     if (startDate === null) {
       result.startDate = undefined;
-    }
-    if (startDate && result.startDate && startDate.getTime() > result.startDate.getTime()) {
-      result.startDate = startDate;
+    } else {
+      // The condition sets the day, the Task its start time on that day, as in phoenix's program engine
+      result.startDate = overwriteTime(startDate, frequency.start, zone);
     }
   }
   if (step.end) {

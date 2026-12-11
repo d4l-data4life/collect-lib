@@ -21,10 +21,10 @@ const stepAfterNotification: ProgramSurveyStep = {
 };
 
 describe('getConditionalDates', () => {
-  it('starts when the notification was sent to the participant', () => {
+  it('starts on the day the notification was sent to the participant, at the Task start time', () => {
     const sent = { ...subject, responseTimes: { n1: '2021-03-07T12:00:00.000Z' } };
     const { startDate } = getConditionalDates(stepAfterNotification, frequency, sent, 'UTC');
-    expect(startDate).toEqual(new Date('2021-03-07T12:00:00.000Z'));
+    expect(startDate).toEqual(new Date('2021-03-07T10:00:00.000Z'));
   });
 
   it('has no start for a participant the notification was not sent to', () => {

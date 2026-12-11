@@ -38,7 +38,7 @@ describe('getLatestWindow', () => {
       step,
       now: new Date('2021-03-12T18:00:00.000Z'),
     });
-    expect(window).toEqual({ beginning: new Date('2021-03-10T10:00:00.000Z'), status: 'pending' });
+    expect(window).toEqual({ beginning: new Date('2021-03-10T15:00:00.000Z'), status: 'pending' });
   });
 
   it('returns the Latest Window of a recurring Task, expiring at the end of its calendar day', () => {
@@ -67,8 +67,9 @@ describe('getLatestWindow', () => {
       now: new Date('2021-03-12T18:00:00.000Z'),
     });
     expect(window).toEqual({
-      beginning: new Date('2021-03-10T10:00:00.000Z'),
-      expiration: new Date('2021-03-12T10:00:00.000Z'),
+      beginning: new Date('2021-03-10T15:00:00.000Z'),
+      // Counted from enrollment, after the Task's 10:00 start that day
+      expiration: new Date('2021-03-12T15:00:00.000Z'),
       status: 'missed',
     });
   });
@@ -82,7 +83,7 @@ describe('getLatestWindow', () => {
       now: new Date('2021-03-12T18:00:00.000Z'),
     });
     expect(window).toEqual({
-      beginning: new Date('2021-03-10T10:00:00.000Z'),
+      beginning: new Date('2021-03-10T15:00:00.000Z'),
       expiration: new Date('2021-03-11T00:00:00.000Z'),
       status: 'missed',
     });
@@ -161,7 +162,7 @@ describe('getLatestWindow', () => {
     const daily7 = task({ type: 'daily', start: '2021-01-01T10:00:00.000Z', factor: 7 });
     const input = { subject: subject(), taskType: 'questionnaire' as const, task: daily7, step };
     expect(getLatestWindow({ ...input, now: new Date('2021-03-16T18:00:00.000Z') })).toEqual({
-      beginning: new Date('2021-03-10T10:00:00.000Z'),
+      beginning: new Date('2021-03-10T15:00:00.000Z'),
       expiration: new Date('2021-03-17T00:00:00.000Z'),
       status: 'pending',
     });
@@ -181,7 +182,7 @@ describe('getLatestWindow', () => {
       now: new Date('2021-03-12T18:00:00.000Z'),
     });
     expect(window).toEqual({
-      beginning: new Date('2021-03-08T10:00:00.000Z'),
+      beginning: new Date('2021-03-10T15:00:00.000Z'),
       expiration: new Date('2021-03-15T00:00:00.000Z'),
       status: 'pending',
     });
@@ -196,7 +197,7 @@ describe('getLatestWindow', () => {
       now: new Date('2021-03-12T18:00:00.000Z'),
     });
     expect(window).toEqual({
-      beginning: new Date('2021-03-01T10:00:00.000Z'),
+      beginning: new Date('2021-03-10T15:00:00.000Z'),
       expiration: new Date('2021-04-01T00:00:00.000Z'),
       status: 'pending',
     });
@@ -233,6 +234,25 @@ describe('getLatestWindow', () => {
 });
 
 describe('evaluateCriteria', () => {
+  // 2021-03-12 is a Friday; weekly windows begin on Monday at the Task's start time
+  it.each<[string, TaskFrequency]>([
+    ['single', { type: 'single', start: '2021-01-01T00:00:00.000Z' }],
+    ['weekly', { type: 'weekly', start: '2021-01-01T00:00:00.000Z' }],
+  ])(
+    'plans "1 hour since beginning" of a %s Task one hour after a participant consented today',
+    (_, frequency) => {
+      const results = evaluateCriteria({
+        statistics: { s1: subject({ startDate: '2021-03-12T15:00:00.000Z' }) },
+        criteria: { taskType: 'questionnaire', taskName: 'q1', status: 'pending' },
+        relativeSchedule: { amount: 1, unit: 'hours', anchor: 'beginning' },
+        task: task(frequency),
+        steps: [{ ...step, start: { type: 'consent', consentKey: 'main' } }],
+        now: new Date('2021-03-12T15:10:00.000Z'),
+      });
+      expect(results.s1.plannedReleaseTime).toEqual(new Date('2021-03-12T16:00:00.000Z'));
+    }
+  );
+
   const q1 = task({ type: 'daily', start: '2021-01-01T10:00:00.000Z' });
   const statistics = {
     s1: subject({

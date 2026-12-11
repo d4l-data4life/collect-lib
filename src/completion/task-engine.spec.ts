@@ -51,6 +51,12 @@ const mockEvent = (
   return { time: time || '', status, id: id || '', window: formatISOTimestamp(windowDate) };
 };
 
+// A participant's first window is shown from their enrollment when it started earlier
+const fromEnrollment = (event: WindowResult, enrollmentDate: Date): WindowResult => ({
+  ...event,
+  window: formatISOTimestamp(enrollmentDate),
+});
+
 describe('Task-Engine', () => {
   let frequency: TaskFrequency;
   let startDate: Date;
@@ -90,7 +96,7 @@ describe('Task-Engine', () => {
     it('returns pending without responses for the current day', async () => {
       const taskEngine = new TaskEngine(frequency, [], startDate, startDate, undefined);
       const result = taskEngine.process();
-      const expected = [mockEvent(null, 'pending', null, frequency, startDate)];
+      const expected = [fromEnrollment(mockEvent(null, 'pending', null, frequency), startDate)];
       expect(result).toEqual(expected);
     });
 
@@ -103,14 +109,17 @@ describe('Task-Engine', () => {
         undefined
       );
       const result = taskEngine.process();
-      const expected = [mockEvent('2020-08-01T10:00:00.000Z', 'completed', 'test', frequency, startDate)];
+      const expected = [
+        fromEnrollment(mockEvent('2020-08-01T10:00:00.000Z', 'completed', 'test', frequency), startDate),
+      ];
       expect(result).toEqual(expected);
     });
 
-    it('returns missed once the availability window has passed', () => {
+    it('returns missed once the availability window has passed, counted from enrollment', () => {
       frequency = { ...baseFrequency, type: 'single', availabilityDuration: 'PT5H' };
       startDate = addDays(new Date(), -1);
-      const start = overwriteTime(startDate, frequency.start)!;
+      // Enrolled at 18:24, after the Task's 10:00 start that day
+      const start = startDate;
       const H = 60 * 60 * 1000;
 
       const openResult = new TaskEngine(
@@ -121,7 +130,7 @@ describe('Task-Engine', () => {
         undefined,
         new Date(start.getTime() + 2 * H) // 2h into a 5h window
       ).process();
-      expect(openResult).toEqual([mockEvent(null, 'pending', null, frequency, startDate)]);
+      expect(openResult).toEqual([fromEnrollment(mockEvent(null, 'pending', null, frequency), startDate)]);
 
       const closedResult = new TaskEngine(
         frequency,
@@ -131,7 +140,7 @@ describe('Task-Engine', () => {
         undefined,
         new Date(start.getTime() + 6 * H) // past the 5h window
       ).process();
-      expect(closedResult).toEqual([mockEvent(null, 'missed', null, frequency, startDate)]);
+      expect(closedResult).toEqual([fromEnrollment(mockEvent(null, 'missed', null, frequency), startDate)]);
     });
   });
 
@@ -166,7 +175,7 @@ describe('Task-Engine', () => {
         const result = taskEngine.process();
         const windowStart = timeFuncs.window(startDate).start;
         const expected = [
-          mockEvent(null, 'missed', null, frequency, windowStart),
+          fromEnrollment(mockEvent(null, 'missed', null, frequency), startDate),
           mockEvent(null, 'missed', null, frequency, timeFuncs.add(windowStart, 1)),
           mockEvent(mockDate1, 'completed', 'test1', frequency, timeFuncs.add(windowStart, 2)),
           mockEvent(null, 'missed', null, frequency, timeFuncs.add(windowStart, 3)),
@@ -188,7 +197,7 @@ describe('Task-Engine', () => {
         const result = taskEngine.process();
         const windowStart = timeFuncs.window(startDate).start;
         const expected = [
-          mockEvent(null, 'missed', null, frequency, windowStart),
+          fromEnrollment(mockEvent(null, 'missed', null, frequency), startDate),
           mockEvent(null, 'missed', null, frequency, timeFuncs.add(windowStart, 1)),
           mockEvent(mockDate1, 'completed', 'test1', frequency, timeFuncs.add(windowStart, 2)),
           mockEvent(null, 'missed', null, frequency, timeFuncs.add(windowStart, 3)),
@@ -334,10 +343,9 @@ describe('TaskEngine in a participant time zone', () => {
   });
 });
 
-// latestWindow() must give exactly the window process() gives with the latest Beginning not after now,
-// with the Expiration windowExpiration() gives for it.
-// process() is the reference: it calculates every window, latestWindow() only the ones it needs.
-const referenceLatestWindow = (engine: ZonelessTaskEngine): LatestWindow | undefined => {
+// latestWindow() must give the Beginning and status of the window process() gives with the latest Beginning
+// not after now. process() is the reference: it calculates every window, latestWindow() only the ones it needs.
+const referenceLatestWindow = (engine: ZonelessTaskEngine): Omit<LatestWindow, 'expiration'> | undefined => {
   // Before the start a recurring Task has no Latest Window
   const recurring = engine.frequency.type !== 'single' && engine.frequency.type !== 'onDemand';
   if (recurring && engine.now < startTime(engine)) {
@@ -353,9 +361,7 @@ const referenceLatestWindow = (engine: ZonelessTaskEngine): LatestWindow | undef
   if (!latest) {
     return undefined;
   }
-  const beginning = new Date(latest.window);
-  const expiration = engine.windowExpiration(beginning);
-  return { beginning, ...(expiration && { expiration }), status: latest.status };
+  return { beginning: new Date(latest.window), status: latest.status };
 };
 
 // When windows start for the participant: the later of enrollment and the effective start
@@ -409,7 +415,13 @@ describe('TaskEngine.latestWindow', () => {
     'agrees with process() for generated scenario %i',
     (seed) => {
       const engine = scenario(seed);
-      expect(engine.latestWindow()).toEqual(referenceLatestWindow(engine));
+      const actual = engine.latestWindow();
+      const reference = referenceLatestWindow(engine);
+      // process() shows each window from its event date, but counts its slot and Expiration from the window's
+      // start, which it does not return; the getLatestWindow examples pin the Expiration
+      expect(actual && { beginning: actual.beginning, status: actual.status }).toEqual(
+        reference && { beginning: reference.beginning, status: reference.status }
+      );
     }
   );
 
