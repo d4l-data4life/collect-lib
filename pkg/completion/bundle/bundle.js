@@ -7556,15 +7556,15 @@ var Exports = (() => {
     const { engine } = createTaskEngine(subject, taskType, task, step, now2) ?? {};
     return engine?.latestWindow();
   };
-  var plannedReleaseTime = (schedule, latestWindow, zone) => {
+  var plannedReleaseTime = (schedule, latestWindow, frequency, zone) => {
     const offset2 = { [schedule.unit]: schedule.amount };
-    if (schedule.anchor === "beginning") {
-      return DateTime.fromJSDate(latestWindow.beginning, { zone }).plus(offset2).toJSDate();
-    }
-    if (!latestWindow.expiration) {
+    const anchor = schedule.anchor === "beginning" ? latestWindow.beginning : latestWindow.expiration;
+    if (!anchor) {
       return void 0;
     }
-    return DateTime.fromJSDate(latestWindow.expiration, { zone }).minus(offset2).toJSDate();
+    const time = DateTime.fromJSDate(anchor, { zone });
+    const releaseTime = (schedule.anchor === "beginning" ? time.plus(offset2) : time.minus(offset2)).toJSDate();
+    return schedule.unit === "days" ? overwriteTime(releaseTime, frequency.start, zone) : releaseTime;
   };
   var evaluateCriteria = ({
     statistics,
@@ -7580,7 +7580,7 @@ var Exports = (() => {
     for (const subject of Object.values(statistics)) {
       const latestWindow = step ? getLatestWindow({ subject, taskType, task, step, now: now2 }) : void 0;
       const matches = latestWindow?.status === criteria.status;
-      const releaseTime = relativeSchedule && latestWindow ? plannedReleaseTime(relativeSchedule, latestWindow, participantZone(subject)) : void 0;
+      const releaseTime = relativeSchedule && latestWindow ? plannedReleaseTime(relativeSchedule, latestWindow, task.frequency, participantZone(subject)) : void 0;
       results[subject.subjectID] = {
         ...latestWindow && { latestWindow },
         matches,

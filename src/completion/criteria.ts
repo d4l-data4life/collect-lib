@@ -1,5 +1,5 @@
 import { DateTime, Duration } from 'luxon';
-import { TimeZone } from '../timefuncs';
+import { overwriteTime, TimeZone } from '../timefuncs';
 import {
   CompletionStatus,
   CompletionTask,
@@ -48,22 +48,24 @@ export const getLatestWindow = ({
 
 /**
  * When a Recipient with a Relative Schedule is released: Beginning + N or Expiration − N of their Latest Window.
- * Days are calendar days in `zone`, the participant's time zone, so the local time is kept across DST changes.
+ * Days are calendar days in `zone`, the participant's time zone, at the Task's start time of day.
  * May lie in the past. Undefined when counting before an unknown Expiration.
  */
 export const plannedReleaseTime = (
   schedule: RelativeSchedule,
   latestWindow: LatestWindow,
+  frequency: TaskFrequency,
   zone: TimeZone
 ): Date | undefined => {
   const offset = { [schedule.unit]: schedule.amount };
-  if (schedule.anchor === 'beginning') {
-    return DateTime.fromJSDate(latestWindow.beginning, { zone }).plus(offset).toJSDate();
-  }
-  if (!latestWindow.expiration) {
+  const anchor = schedule.anchor === 'beginning' ? latestWindow.beginning : latestWindow.expiration;
+  if (!anchor) {
     return undefined;
   }
-  return DateTime.fromJSDate(latestWindow.expiration, { zone }).minus(offset).toJSDate();
+  const time = DateTime.fromJSDate(anchor, { zone });
+  const releaseTime = (schedule.anchor === 'beginning' ? time.plus(offset) : time.minus(offset)).toJSDate();
+  // Not at an Expiration's midnight, but when the Task starts, like its windows
+  return schedule.unit === 'days' ? overwriteTime(releaseTime, frequency.start, zone) : releaseTime;
 };
 
 /**
@@ -88,7 +90,7 @@ export const evaluateCriteria = ({
     const matches = latestWindow?.status === criteria.status;
     const releaseTime =
       relativeSchedule && latestWindow
-        ? plannedReleaseTime(relativeSchedule, latestWindow, participantZone(subject))
+        ? plannedReleaseTime(relativeSchedule, latestWindow, task.frequency, participantZone(subject))
         : undefined;
     results[subject.subjectID] = {
       ...(latestWindow && { latestWindow }),
