@@ -218,7 +218,7 @@ func BenchmarkEvaluateCriteria(b *testing.B) {
 	f, _ := readFixture(b)
 	in := f.input(f.Cases[2])
 	in.Statistics = map[string]types.SubjectCompletion{}
-	for i := range 500 {
+	for i := range 1000 {
 		s := f.Statistics["berlin"]
 		s.SubjectID = fmt.Sprintf("s%d", i)
 		in.Statistics[s.SubjectID] = s

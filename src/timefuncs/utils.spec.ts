@@ -1,4 +1,4 @@
-import { Settings } from 'luxon';
+import { FixedOffsetZone, IANAZone, Settings } from 'luxon';
 import {
   dayFormat,
   isBeforeStartDate,
@@ -120,5 +120,31 @@ describe('explicit zone', () => {
 
   it('dayFormat formats the day in the given zone', () => {
     expect(dayFormat(new Date('2021-03-27T02:00:00.000Z'), NY)).toEqual('2021-03-26');
+  });
+});
+
+describe('parsed time cache', () => {
+  beforeEach(() => {
+    Settings.defaultZone = BLN;
+  });
+
+  it('timezonelessDate returns a new Date each time', () => {
+    const first = timezonelessDate('2021-03-01T10:00:00.000Z', NY);
+    first.setFullYear(2000);
+    expect(timezonelessDate('2021-03-01T10:00:00.000Z', NY)).toEqual(
+      new Date('2021-03-01T10:00:00.000-05:00')
+    );
+  });
+
+  it('caches each zone separately', () => {
+    expect(timezonelessDate('2021-03-01T10:00:00', FixedOffsetZone.instance(120))).toEqual(
+      new Date('2021-03-01T08:00:00.000Z')
+    );
+    expect(timezonelessDate('2021-03-01T10:00:00', FixedOffsetZone.instance(-120))).toEqual(
+      new Date('2021-03-01T12:00:00.000Z')
+    );
+    expect(timezonelessDate('2021-03-01T10:00:00', IANAZone.create(NY))).toEqual(
+      new Date('2021-03-01T10:00:00.000-05:00')
+    );
   });
 });

@@ -1,4 +1,4 @@
-import { DateTime } from 'luxon';
+import { DateTime, Settings } from 'luxon';
 import { TimeZone } from './types';
 
 export const dayFormat = (date: Date, zone?: TimeZone): string =>
@@ -57,7 +57,10 @@ export const overwriteTime = (
  * @param zone zone of the local date and time, luxon's default zone if undefined
  * @returns a function that sets the time of a date to the time of `timeComponent`
  */
-export const timeOverwriter = (timeComponent: string, zone?: TimeZone): ((date: Date) => Date) => {
+export const timeOverwriter = (timeComponent: string, zone?: TimeZone): ((date: Date) => Date) =>
+  overwriters(`${timeComponent}|${zoneKey(zone)}`, () => createTimeOverwriter(timeComponent, zone));
+
+const createTimeOverwriter = (timeComponent: string, zone?: TimeZone): ((date: Date) => Date) => {
   const baseLuxon = DateTime.fromJSDate(timezonelessDate(timeComponent, zone), { zone });
   return (date) => {
     const startLuxon = DateTime.fromJSDate(date, { zone });
@@ -74,8 +77,49 @@ export const timeOverwriter = (timeComponent: string, zone?: TimeZone): ((date: 
  * @param zone zone to read the local time in, luxon's default zone if undefined
  * @returns timestamp without timezone information
  */
-export const timezonelessDate = (input: string, zone?: TimeZone): Date => {
+export const timezonelessDate = (input: string, zone?: TimeZone): Date =>
+  // A copy, as callers may change the Date
+  new Date(timezonelessTimes(`${input}|${zoneKey(zone)}`, () => parseTimezoneless(input, zone)));
+
+const parseTimezoneless = (input: string, zone?: TimeZone): number => {
   const timezoneIndex = input.search(/[+-]\d{2}:\d{2}|Z$/);
   const withoutTimezone = timezoneIndex > 0 ? input.substring(0, timezoneIndex) : input;
-  return DateTime.fromISO(withoutTimezone, { zone }).toJSDate();
+  return DateTime.fromISO(withoutTimezone, { zone }).toMillis();
 };
+
+/**
+ * Identifies a zone for the caches below: luxon's default zone if undefined, as tests change it.
+ * Zones of the same type and name have the same offsets, also when they are different objects.
+ * The system zone's name needs `Intl`, which goja lacks, so it goes by its type alone.
+ */
+const zoneKey = (zone?: TimeZone): string => {
+  const z = zone ?? Settings.defaultZone;
+  if (typeof z === 'string') {
+    return z;
+  }
+  return z.type === 'system' ? z.type : `${z.type}:${z.name}`;
+};
+
+/**
+ * Remembers values by key, to parse a Task's times once per zone instead of once per participant.
+ * Empties itself when full, so long-lived runtimes like the Go services' do not grow without bound.
+ */
+const memoize = <T>(limit: number): ((key: string, create: () => T) => T) => {
+  const values = new Map<string, T>();
+  return (key, create) => {
+    const cached = values.get(key);
+    if (cached !== undefined) {
+      return cached;
+    }
+    if (values.size >= limit) {
+      values.clear();
+    }
+    const value = create();
+    values.set(key, value);
+    return value;
+  };
+};
+
+const CACHE_LIMIT = 1000;
+const timezonelessTimes = memoize<number>(CACHE_LIMIT);
+const overwriters = memoize<(date: Date) => Date>(CACHE_LIMIT);

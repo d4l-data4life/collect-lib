@@ -7021,18 +7021,48 @@ var Exports = (() => {
     }
     return timeOverwriter(timeComponent, zone)(date);
   };
-  var timeOverwriter = (timeComponent, zone) => {
+  var timeOverwriter = (timeComponent, zone) => overwriters(`${timeComponent}|${zoneKey(zone)}`, () => createTimeOverwriter(timeComponent, zone));
+  var createTimeOverwriter = (timeComponent, zone) => {
     const baseLuxon = DateTime.fromJSDate(timezonelessDate(timeComponent, zone), { zone });
     return (date) => {
       const startLuxon = DateTime.fromJSDate(date, { zone });
       return baseLuxon.set({ year: startLuxon.get("year"), month: startLuxon.get("month"), day: startLuxon.get("day") }).toJSDate();
     };
   };
-  var timezonelessDate = (input, zone) => {
+  var timezonelessDate = (input, zone) => (
+    // A copy, as callers may change the Date
+    new Date(timezonelessTimes(`${input}|${zoneKey(zone)}`, () => parseTimezoneless(input, zone)))
+  );
+  var parseTimezoneless = (input, zone) => {
     const timezoneIndex = input.search(/[+-]\d{2}:\d{2}|Z$/);
     const withoutTimezone = timezoneIndex > 0 ? input.substring(0, timezoneIndex) : input;
-    return DateTime.fromISO(withoutTimezone, { zone }).toJSDate();
+    return DateTime.fromISO(withoutTimezone, { zone }).toMillis();
   };
+  var zoneKey = (zone) => {
+    const z = zone ?? Settings.defaultZone;
+    if (typeof z === "string") {
+      return z;
+    }
+    return z.type === "system" ? z.type : `${z.type}:${z.name}`;
+  };
+  var memoize = (limit) => {
+    const values = /* @__PURE__ */ new Map();
+    return (key, create) => {
+      const cached = values.get(key);
+      if (cached !== void 0) {
+        return cached;
+      }
+      if (values.size >= limit) {
+        values.clear();
+      }
+      const value = create();
+      values.set(key, value);
+      return value;
+    };
+  };
+  var CACHE_LIMIT = 1e3;
+  var timezonelessTimes = memoize(CACHE_LIMIT);
+  var overwriters = memoize(CACHE_LIMIT);
 
   // src/timefuncs/timefuncs.ts
   var getTimeFuncs = (parameters, startDate, zone) => {
