@@ -9,7 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `DonationServiceError` (extends `Error`): thrown by `DonationSDK.register`. Carries `code` (`ERROR_CODES`, also kept as `message` for backward compatibility), `httpStatus`, `errorCode` (the service's `error_code`, see `DONATION_ERROR_CODES`, e.g. `participant_code_used`) and `detail`. Unknown `error_code` values are passed through (HUB-6932).
+- `DONATION_ERROR_CODES`, `isDonationErrorCode`, `parseDonationServiceErrorDetails`.
+
 ### Changed
+
+- `DonationSDK.register` logs a readable line, e.g. `[Donation Service] register failed: donor_registration_failed (HTTP 400, participant_code_used): participant code already used`.
 
 ### Deprecated
 

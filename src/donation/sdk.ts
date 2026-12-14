@@ -5,6 +5,7 @@ import { TrackingEventsDocument } from '../tracking/types';
 import { Program } from '../types';
 import { CryptoModule } from './crypto';
 import { filterRecords, includedResearchSubjects } from './document';
+import { DonationServiceError, parseDonationServiceErrorDetails } from './errors';
 import { HybridEncrypter } from './hybridEncryption';
 import { KeyHandler } from './keyHandler';
 import {
@@ -271,7 +272,7 @@ export class DonationSDK implements SDKInterface {
     participationCode?: string
   ): Promise<{ donorIdentity: DonorIdentity; subjectId: string }> {
     if (!(await this.donationServiceAvailable())) {
-      throw new Error(ERROR_CODES.NOT_ONLINE);
+      throw new DonationServiceError(ERROR_CODES.NOT_ONLINE);
     }
 
     // Validate the name of the program
@@ -279,7 +280,7 @@ export class DonationSDK implements SDKInterface {
 
     // Check if program requires a code
     if (isPrivateProgram(program) && !participationCode) {
-      throw new Error(ERROR_CODES.MISSING_PARTICIPATION_CODE);
+      throw new DonationServiceError(ERROR_CODES.MISSING_PARTICIPATION_CODE);
     }
 
     // Create and register donor identity
@@ -294,16 +295,24 @@ export class DonationSDK implements SDKInterface {
         }),
       });
       return { donorIdentity, subjectId };
-    } catch (error: any) {
-      console.error(new Error(`[Donation Service] ${error}`));
-      switch (error.status) {
+    } catch (error: unknown) {
+      // The coarse code depends only on the HTTP status, as before; the service's
+      // error_code (if any) is carried along so consumers can tell cases apart.
+      const details = parseDonationServiceErrorDetails(error);
+      let code: ERROR_CODES;
+      switch (details.httpStatus) {
         case 409:
-          throw new Error(ERROR_CODES.DONOR_ALREADY_REGISTERED); // The donor identity is already registered using a different participation code
+          code = ERROR_CODES.DONOR_ALREADY_REGISTERED; // The donor identity is already registered using a different participation code
+          break;
         case 500:
-          throw new Error(ERROR_CODES.INTERNAL_SERVER_ERROR);
+          code = ERROR_CODES.INTERNAL_SERVER_ERROR;
+          break;
         default:
-          throw new Error(ERROR_CODES.DONOR_REGISTRATION_FAILED); // Participation code doesn't exist
+          code = ERROR_CODES.DONOR_REGISTRATION_FAILED; // See errorCode for the reason (e.g. code used / not found)
       }
+      const registrationError = new DonationServiceError(code, details);
+      console.error(new Error(`[Donation Service] register failed: ${registrationError.describe()}`));
+      throw registrationError;
     }
   }
 

@@ -6,6 +6,7 @@ export * from './types';
 export * from './collector/sdk';
 
 export * from './donation/crypto';
+export * from './donation/errors';
 export * from './donation/hybridEncryption';
 export * from './donation/keyHandler';
 export * from './donation/sdk';
