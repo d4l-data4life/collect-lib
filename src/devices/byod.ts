@@ -7,8 +7,7 @@ export type ByodDevice =
   | 'FITBIT_DEVICE'
   | 'GARMIN_WATCH'
   | 'OURA_RING'
-  | 'DEXCOM_DEVICE'
-  | 'LINE_SYSTEMS_DEVICE';
+  | 'DEXCOM_DEVICE';
 
 export const DEVICE_TYPES_BY_BYOD_DEVICE: Record<ByodDevice, ProgramDeviceType[]> = {
   APPLE_WATCH: ['AppleHealth'],
@@ -18,7 +17,6 @@ export const DEVICE_TYPES_BY_BYOD_DEVICE: Record<ByodDevice, ProgramDeviceType[]
   GARMIN_WATCH: ['GARMIN'],
   OURA_RING: ['OURA'],
   DEXCOM_DEVICE: ['DEXCOM'],
-  LINE_SYSTEMS_DEVICE: ['LINE_SYSTEMS'],
 };
 
 const BYOD_DEVICES = Object.keys(DEVICE_TYPES_BY_BYOD_DEVICE) as ByodDevice[];
