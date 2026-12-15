@@ -296,8 +296,6 @@ export class DonationSDK implements SDKInterface {
       });
       return { donorIdentity, subjectId };
     } catch (error: unknown) {
-      // The coarse code depends only on the HTTP status, as before; the service's
-      // error_code (if any) is carried along so consumers can tell cases apart.
       const details = parseDonationServiceErrorDetails(error);
       let code: ERROR_CODES;
       switch (details.httpStatus) {
@@ -308,7 +306,7 @@ export class DonationSDK implements SDKInterface {
           code = ERROR_CODES.INTERNAL_SERVER_ERROR;
           break;
         default:
-          code = ERROR_CODES.DONOR_REGISTRATION_FAILED; // See errorCode for the reason (e.g. code used / not found)
+          code = ERROR_CODES.DONOR_REGISTRATION_FAILED;
       }
       const registrationError = new DonationServiceError(code, details);
       console.error(new Error(`[Donation Service] register failed: ${registrationError.describe()}`));
