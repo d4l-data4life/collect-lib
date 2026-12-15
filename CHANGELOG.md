@@ -9,8 +9,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Study rich text helpers shared by clients
-
 ### Changed
 
 ### Deprecated
@@ -20,6 +18,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 ### Security
+
+## [v1.67.2] - 2026-12-15
+
+### Added
+
+- Study rich text helpers shared by clients
 
 ## [v1.67.1] - 2026-12-14
 
@@ -758,7 +762,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - FHIR generation module
 - Donation SDK including encryption protocols
 
-[Unreleased]: https://github.com/d4l-data4life/collect-lib/compare/v1.67.1...HEAD
+[Unreleased]: https://github.com/d4l-data4life/collect-lib/compare/v1.67.2...HEAD
+[v1.67.2]: https://github.com/d4l-data4life/collect-lib/compare/v1.67.1...v1.67.2
 [v1.67.1]: https://github.com/d4l-data4life/collect-lib/compare/v1.67.0...v1.67.1
 [v1.67.0]: https://github.com/d4l-data4life/collect-lib/compare/v1.66.0...v1.67.0
 [v1.66.0]: https://github.com/d4l-data4life/collect-lib/compare/v1.65.0...v1.66.0
