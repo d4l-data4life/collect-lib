@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `PSMSIBIAnnotation`: IBI and status are int16 (12-byte entry), matching the compressed batches the watch sends
+
 ### Deprecated
 
 ### Removed

@@ -298,7 +298,7 @@ export const BLE_PSMS_ANNOTATION_ITEM_ACCELERATION: DEVICE_ANNOTATION_ITEM = {
 
 export const BLE_PSMS_ANNOTATION_ITEM_IBI_VALUE: DEVICE_ANNOTATION_ITEM = {
   type: 'samsungSdkInterbeatInterval',
-  size: 4,
+  size: 2,
   format: 'signedInt',
   littleEndian: true,
   unit: 'ms',
@@ -306,8 +306,9 @@ export const BLE_PSMS_ANNOTATION_ITEM_IBI_VALUE: DEVICE_ANNOTATION_ITEM = {
 
 export const BLE_PSMS_ANNOTATION_ITEM_IBI_STATUS: DEVICE_ANNOTATION_ITEM = {
   type: 'samsungSdkIbiStatus',
-  size: 1,
-  format: 'unsignedInt',
+  size: 2,
+  format: 'signedInt',
+  littleEndian: true,
 };
 
 export const BLE_PSMS_ANNOTATION_ITEM_SKIN_TEMPERATURE: DEVICE_ANNOTATION_ITEM = {
