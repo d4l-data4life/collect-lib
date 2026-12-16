@@ -1,3 +1,4 @@
+import { Zone } from 'luxon';
 import { FrequencyType } from '../types';
 
 export type TimeWindow = {
@@ -14,3 +15,9 @@ export type FrequencySubset = {
   start?: string;
   type: FrequencyType;
 };
+
+/**
+ * Time zone to calculate in: an IANA name (`Europe/Berlin`), a fixed offset (`UTC+1`) or a luxon Zone.
+ * Undefined means luxon's default zone, usually the local zone.
+ */
+export type TimeZone = string | Zone;

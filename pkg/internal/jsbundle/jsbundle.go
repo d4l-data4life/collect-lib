@@ -34,6 +34,7 @@ var ErrThrown = errors.New("JS function threw")
 type Bundle struct {
 	name    string
 	program *goja.Program
+	globals map[string]any
 	pool    sync.Pool
 }
 
@@ -46,11 +47,28 @@ type runtime struct {
 	fns       map[string]goja.Callable
 }
 
+// Option configures a Bundle when it is loaded.
+type Option func(*Bundle)
+
+// WithGlobal defines the global name in every runtime before the bundle runs, typically a Go
+// function the bundle calls, e.g. to get what JS can't compute in goja. goja converts the value
+// through reflection: a Go function receives its JS arguments converted to its parameter types,
+// and its result is converted back (a nil any becomes null). The function must be safe for
+// concurrent use, since runtimes run in parallel.
+func WithGlobal(name string, value any) Option {
+	return func(b *Bundle) {
+		if b.globals == nil {
+			b.globals = map[string]any{}
+		}
+		b.globals[name] = value
+	}
+}
+
 // MustLoad compiles and evaluates the bundle once and panics if that fails. Call it in a
 // package-level var: a broken bundle is a build defect, caught by the package's tests.
 // name is only used in error messages.
-func MustLoad(name, source string) *Bundle {
-	b, err := Load(name, source)
+func MustLoad(name, source string, opts ...Option) *Bundle {
+	b, err := Load(name, source, opts...)
 	if err != nil {
 		panic(err)
 	}
@@ -58,12 +76,15 @@ func MustLoad(name, source string) *Bundle {
 }
 
 // Load is MustLoad returning the error instead of panicking.
-func Load(name, source string) (*Bundle, error) {
+func Load(name, source string, opts ...Option) (*Bundle, error) {
 	prg, err := goja.Compile(name, source, true)
 	if err != nil {
 		return nil, fmt.Errorf("jsbundle: compiling %s: %w", name, err)
 	}
 	b := &Bundle{name: name, program: prg}
+	for _, opt := range opts {
+		opt(b)
+	}
 	// Evaluate once up front, so a bundle that compiles but fails to run is reported here
 	// rather than on the first call. The runtime is kept for that first call.
 	rt, err := b.newRuntime()
@@ -77,6 +98,11 @@ func Load(name, source string) (*Bundle, error) {
 func (b *Bundle) newRuntime() (*runtime, error) {
 	vm := goja.New()
 	b.installConsole(vm)
+	for name, value := range b.globals {
+		if err := vm.Set(name, value); err != nil {
+			return nil, fmt.Errorf("jsbundle: defining global %s in %s: %w", name, b.name, err)
+		}
+	}
 	if _, err := vm.RunProgram(b.program); err != nil {
 		return nil, fmt.Errorf("jsbundle: evaluating %s: %w", b.name, err)
 	}

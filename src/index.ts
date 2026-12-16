@@ -1,3 +1,4 @@
+export * from './completion';
 export * from './devices';
 export * from './fhir';
 export * from './timefuncs';

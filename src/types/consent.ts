@@ -5,7 +5,7 @@ export type ConsentTimes = { [key: string]: Date | null };
 export type Consent = {
   name: string;
   programName: string;
-  version: number;
+  version: number; // go:int
   text: TranslatedString;
   title: TranslatedString;
   published?: string;

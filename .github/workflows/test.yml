@@ -44,13 +44,14 @@ jobs:
           go-version-file: go.mod
           cache-dependency-path: go.sum
 
-      - name: Go bundles are up to date
+      - name: Go bundles and types are up to date
         run: |
           yarn build
+          yarn generate:go
           if [ -n "$(git status --porcelain -- pkg)" ]; then
             git status --porcelain -- pkg
             git diff -- pkg | head -50
-            echo "::error::Go bundles under pkg/ are stale — run 'yarn build' and commit the result"
+            echo "::error::Go bundles or types under pkg/ are stale — run 'yarn build && yarn generate:go' and commit the result"
             exit 1
           fi
 

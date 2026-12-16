@@ -1,0 +1,13 @@
+{
+  "name": "weekly-report",
+  "programName": "sleep-study",
+  "displayType": "report",
+  "frequency": { "type": "weekly", "start": "2026-01-05T09:00:00.000+01:00", "factor": 2 },
+  "content": {
+    "default": { "title": { "en": "Your week" }, "message": { "en": "Here is how you slept" } },
+    "blocks": [{ "image": { "src": "week.svg", "alt": { "en": "A chart" } }, "text": { "en": "Well done" } }]
+  },
+  "charts": { "OURA": ["sleep", "heartRate"], "H10": ["heartRate"] },
+  "publishedAt": "2026-01-01T09:00:00Z",
+  "withheld": false
+}

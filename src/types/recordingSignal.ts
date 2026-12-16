@@ -33,7 +33,7 @@ export interface RecordingSignal {
   deviceFullName?: string;
   deviceLabel?: BleDeviceMetaLabel;
   outputRate?: number;
-  sensorDelay?: number;
+  sensorDelay?: number; // go:int
   type?: DEVICE_SIGNAL_TYPE;
   data?: ArrayBuffer;
   // Free-form device-info captured at recording start (e.g. Oura ring's

@@ -3,39 +3,10 @@
 var Exports = (() => {
   var __create = Object.create;
   var __defProp = Object.defineProperty;
-  var __defProps = Object.defineProperties;
   var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
-  var __getOwnPropDescs = Object.getOwnPropertyDescriptors;
   var __getOwnPropNames = Object.getOwnPropertyNames;
-  var __getOwnPropSymbols = Object.getOwnPropertySymbols;
   var __getProtoOf = Object.getPrototypeOf;
   var __hasOwnProp = Object.prototype.hasOwnProperty;
-  var __propIsEnum = Object.prototype.propertyIsEnumerable;
-  var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
-  var __spreadValues = (a, b) => {
-    for (var prop in b || (b = {}))
-      if (__hasOwnProp.call(b, prop))
-        __defNormalProp(a, prop, b[prop]);
-    if (__getOwnPropSymbols)
-      for (var prop of __getOwnPropSymbols(b)) {
-        if (__propIsEnum.call(b, prop))
-          __defNormalProp(a, prop, b[prop]);
-      }
-    return a;
-  };
-  var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
-  var __objRest = (source, exclude) => {
-    var target = {};
-    for (var prop in source)
-      if (__hasOwnProp.call(source, prop) && exclude.indexOf(prop) < 0)
-        target[prop] = source[prop];
-    if (source != null && __getOwnPropSymbols)
-      for (var prop of __getOwnPropSymbols(source)) {
-        if (exclude.indexOf(prop) < 0 && __propIsEnum.call(source, prop))
-          target[prop] = source[prop];
-      }
-    return target;
-  };
   var __commonJS = (cb, mod) => function __require() {
     return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
   };
@@ -6247,14 +6218,13 @@ var Exports = (() => {
     const questionUrl = (resource, id) => `${baseUrl}/${programName}/${resource}/${definition.name}/${id}`;
     const systems = /* @__PURE__ */ new Map();
     const collect = (questions, parent) => {
-      var _a, _b;
       for (const question of questions) {
-        const owner = parent != null ? parent : question;
+        const owner = parent ?? question;
         const isCountry = (0, import_research_pillars.inputTypeFromJSON)(owner.inputType) === import_research_pillars.InputType.country;
-        const system = isCountry ? Iso3166CodeSystem : ((_a = owner.answerset) == null ? void 0 : _a.system) || questionUrl("CodeSystem", owner.linkId);
+        const system = isCountry ? Iso3166CodeSystem : owner.answerset?.system || questionUrl("CodeSystem", owner.linkId);
         systems.set(question.linkId, system);
         const isMatrix = (0, import_research_pillars.inputTypeFromJSON)(question.inputType) === import_research_pillars.InputType.matrix;
-        collect((_b = question.items) != null ? _b : [], isMatrix ? question : void 0);
+        collect(question.items ?? [], isMatrix ? question : void 0);
       }
     };
     collect(definition.questions);
@@ -6266,42 +6236,34 @@ var Exports = (() => {
       questionnaireUrl: `${baseUrl}/${programName}/Questionnaire/${definition.name}`,
       questionUrl,
       topicUrl: (topic) => `${baseUrl}/${programName}/topic/${topic}`,
-      effectiveCodeSystem: (linkId) => {
-        var _a;
-        return (_a = systems.get(linkId)) != null ? _a : questionUrl("CodeSystem", linkId);
-      },
-      valueSetUrl: (linkId) => {
-        var _a;
-        return (_a = valueSetUrls.get(linkId)) != null ? _a : questionUrl("ValueSet", linkId);
-      }
+      effectiveCodeSystem: (linkId) => systems.get(linkId) ?? questionUrl("CodeSystem", linkId),
+      valueSetUrl: (linkId) => valueSetUrls.get(linkId) ?? questionUrl("ValueSet", linkId)
     };
   };
   var deriveValueSetUrls = (questions, questionUrl) => {
-    var _a;
     const linkIds = /* @__PURE__ */ new Set();
     const sets = /* @__PURE__ */ new Map();
     const walk = (items) => {
-      var _a2, _b, _c;
       for (const question of items) {
         linkIds.add(question.linkId);
         const { answerset } = question;
         if (answerset && (0, import_research_pillars.inputTypeFromJSON)(question.inputType) !== import_research_pillars.InputType.country) {
           const key = answerSetKey(answerset, questionUrl("CodeSystem", question.linkId));
-          const set = (_b = sets.get(key)) != null ? _b : {
+          const set = sets.get(key) ?? {
             linkIds: [],
-            segment: ((_a2 = answerset.system) == null ? void 0 : _a2.split("/").pop()) || void 0
+            segment: answerset.system?.split("/").pop() || void 0
           };
           set.linkIds.push(question.linkId);
           sets.set(key, set);
         }
-        walk((_c = question.items) != null ? _c : []);
+        walk(question.items ?? []);
       }
     };
     walk(questions);
     const claims = /* @__PURE__ */ new Map();
     for (const { segment } of sets.values()) {
       if (segment) {
-        claims.set(segment, ((_a = claims.get(segment)) != null ? _a : 0) + 1);
+        claims.set(segment, (claims.get(segment) ?? 0) + 1);
       }
     }
     const urls = /* @__PURE__ */ new Map();
@@ -6315,7 +6277,7 @@ var Exports = (() => {
   var answerSetKey = (answerset, defaultCodeSystem) => JSON.stringify([
     answerset.system || defaultCodeSystem,
     answerset.order || "default",
-    answerset.answers.map(({ code, languages }) => [code, Object.entries(languages != null ? languages : {}).sort()])
+    answerset.answers.map(({ code, languages }) => [code, Object.entries(languages ?? {}).sort()])
   ]);
 
   // src/fhir/questionnaire/generator/extensions.ts
@@ -6333,7 +6295,6 @@ var Exports = (() => {
   ]);
   var DURATION = /^P((-?[0-9]+Y)?(-?[0-9]+M)?(-?[0-9]+W)?(-?[0-9]+D)?(T(-?[0-9]+H)?(-?[0-9]+M)?(-?[0-9]+(\.?[0-9]+)?S)?)?)?$/;
   var generateExtensions = (q, inputType, fhirType, language, ctx) => {
-    var _a;
     const extensions = [];
     if (SPECIAL_INPUT_TYPES.has(inputType)) {
       extensions.push({
@@ -6345,12 +6306,13 @@ var Exports = (() => {
     if (q.image) {
       extensions.push({
         url: ImageExtension,
-        valueAttachment: __spreadValues({
-          url: `${ctx.staticUrl}/programs/${ctx.programName}/images/${q.image.src}`
-        }, optional("title", q.image.alt))
+        valueAttachment: {
+          url: `${ctx.staticUrl}/programs/${ctx.programName}/images/${q.image.src}`,
+          ...optional("title", q.image.alt)
+        }
       });
     }
-    const config = (_a = q.config) != null ? _a : void 0;
+    const config = q.config ?? void 0;
     if (inputType === import_research_pillars2.InputType.postal_code) {
       extensions.push(...placeholderExtensions(config), postalCodeExtension(q.linkId, config));
       return { extensions };
@@ -6365,7 +6327,7 @@ var Exports = (() => {
         if (positive(config.minLength)) {
           extensions.push({ url: MinLengthExtension, valueInteger: config.minLength });
         }
-        return __spreadValues({ extensions }, positive(config.maxLength) && { maxLength: config.maxLength });
+        return { extensions, ...positive(config.maxLength) && { maxLength: config.maxLength } };
       }
       case "integer":
       case "decimal": {
@@ -6390,14 +6352,14 @@ var Exports = (() => {
     }
   };
   var itemVariableExtensions = (q, ctx) => q.itemVariables.map((variable) => {
-    const subs = [__spreadValues({ url: ItemVariableNameUrl }, optional("valueString", variable.name))];
+    const subs = [{ url: ItemVariableNameUrl, ...optional("valueString", variable.name) }];
     if (variable.topic !== void 0) {
       subs.push(
-        __spreadValues({ url: ItemVariableTopicUrl }, optional("valueCanonical", ctx.topicUrl(variable.topic))),
+        { url: ItemVariableTopicUrl, ...optional("valueCanonical", ctx.topicUrl(variable.topic)) },
         { url: ItemVariableScopeUrl, valueCode: scopeCode(variable.scope) }
       );
     } else if (variable.question !== void 0) {
-      subs.push(__spreadValues({ url: ItemVariableQuestionUrl }, optional("valueString", variable.question)));
+      subs.push({ url: ItemVariableQuestionUrl, ...optional("valueString", variable.question) });
     }
     return { url: QuestionnaireItemVariableExtension, extension: subs };
   });
@@ -6405,23 +6367,23 @@ var Exports = (() => {
     ...q.input.map((input) => ({
       url: QuestionnaireItemInputExtension,
       extension: [
-        __spreadValues({ url: TopicInputTopicUrl }, optional("valueCanonical", ctx.topicUrl(input.topic))),
+        { url: TopicInputTopicUrl, ...optional("valueCanonical", ctx.topicUrl(input.topic)) },
         { url: TopicInputScopeUrl, valueCode: scopeCode(input.scope) }
       ]
     })),
-    ...inputType === import_research_pillars2.InputType.list ? q.prepopulate.map((prepopulate) => __spreadValues({
-      url: PrepopulateExtension
-    }, optional("valueString", prepopulate))) : [],
-    ...q.output.map((topic) => __spreadValues({
-      url: QuestionnaireItemOutputExtension
-    }, optional("valueCanonical", ctx.topicUrl(topic))))
+    ...inputType === import_research_pillars2.InputType.list ? q.prepopulate.map((prepopulate) => ({
+      url: PrepopulateExtension,
+      ...optional("valueString", prepopulate)
+    })) : [],
+    ...q.output.map((topic) => ({
+      url: QuestionnaireItemOutputExtension,
+      ...optional("valueCanonical", ctx.topicUrl(topic))
+    }))
   ];
-  var placeholderExtensions = (config) => {
-    var _a;
-    return ((_a = config == null ? void 0 : config.placeholders) != null ? _a : []).map((placeholder) => __spreadValues({
-      url: PlaceholderExtension
-    }, optional("valueString", placeholder)));
-  };
+  var placeholderExtensions = (config) => (config?.placeholders ?? []).map((placeholder) => ({
+    url: PlaceholderExtension,
+    ...optional("valueString", placeholder)
+  }));
   var scaleExtensions = (config, language) => {
     const extensions = [];
     if (config.step !== void 0) {
@@ -6437,7 +6399,7 @@ var Exports = (() => {
     ];
     for (const [label, url] of labels) {
       if (label && language in label) {
-        extensions.push(__spreadValues({ url }, optional("valueString", label[language])));
+        extensions.push({ url, ...optional("valueString", label[language]) });
       }
     }
     return extensions;
@@ -6450,8 +6412,7 @@ var Exports = (() => {
     return DURATION.test(value) ? [{ url: relativeUrl, valueString: value }] : [{ url: absoluteUrl, valueDate: value }];
   };
   var postalCodeExtension = (linkId, config) => {
-    var _a;
-    const { fromItem, fixedCountry } = (_a = config == null ? void 0 : config.countrySource) != null ? _a : {};
+    const { fromItem, fixedCountry } = config?.countrySource ?? {};
     if (!!fromItem === !!fixedCountry) {
       throw new Error(
         `Question ${linkId}: postal_code countrySource must include exactly one of fromItem or fixedCountry`
@@ -6460,7 +6421,7 @@ var Exports = (() => {
     const sub = fromItem ? { url: PostalCodeFromItemUrl, valueString: fromItem } : { url: PostalCodeFixedCountryUrl, valueCoding: fixedCountry };
     return { url: PostalCodeCountrySourceExtension, extension: [sub] };
   };
-  var scopeCode = (scope) => (0, import_research_pillars2.topicScopeToJSON)((0, import_research_pillars2.topicScopeFromJSON)(scope != null ? scope : 0));
+  var scopeCode = (scope) => (0, import_research_pillars2.topicScopeToJSON)((0, import_research_pillars2.topicScopeFromJSON)(scope ?? 0));
   var positive = (value) => value !== void 0 && value > 0;
   var optional = (key, value) => value ? { [key]: value } : {};
 
@@ -6484,7 +6445,7 @@ var Exports = (() => {
     [6, "<="],
     ["lteq", "<="]
   ]);
-  var toFhirOperator = (operator) => FHIR_OPERATORS.get(operator != null ? operator : 0);
+  var toFhirOperator = (operator) => FHIR_OPERATORS.get(operator ?? 0);
 
   // node_modules/uuid/dist/esm-browser/regex.js
   var regex_default = /^(?:[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/i;
@@ -6531,7 +6492,7 @@ var Exports = (() => {
     if (typeof namespace === "string") {
       namespace = parse_default(namespace);
     }
-    if ((namespace == null ? void 0 : namespace.length) !== 16) {
+    if (namespace?.length !== 16) {
       throw TypeError("Namespace must be array-like (16 iterable integer values, 0-255)");
     }
     let bytes = new Uint8Array(16 + valueBytes.length);
@@ -6631,10 +6592,10 @@ var Exports = (() => {
     const url = ctx.valueSetUrl(linkId);
     const system = answerset.system || ctx.questionUrl("CodeSystem", linkId);
     const sorted = answerset.order && answerset.order !== "default";
-    return __spreadProps(__spreadValues({
+    return {
       resourceType: "ValueSet",
-      language
-    }, sorted && { extension: [{ url: ValuesetSortingExtension, valueCode: answerset.order }] }), {
+      language,
+      ...sorted && { extension: [{ url: ValuesetSortingExtension, valueCode: answerset.order }] },
       name: linkId,
       url,
       status: "active",
@@ -6645,11 +6606,13 @@ var Exports = (() => {
         identifier: v5_default([url, language, ctx.timestamp].join("|"), v5_default.URL),
         timestamp: ctx.timestamp,
         parameter: [{ name: "displayLanguage", valueCode: language }],
-        contains: answerset.answers.map(({ code, languages }) => __spreadValues(__spreadValues({
-          system
-        }, optional("code", code)), optional("display", languages[language])))
+        contains: answerset.answers.map(({ code, languages }) => ({
+          system,
+          ...optional("code", code),
+          ...optional("display", languages[language])
+        }))
       }
-    });
+    };
   };
 
   // src/fhir/questionnaire/generator/questions.ts
@@ -6687,11 +6650,10 @@ var Exports = (() => {
     throw new Error(`Question ${linkId} has an unsupported input type: ${(0, import_research_pillars3.inputTypeToJSON)(inputType)}`);
   };
   var generateItem = (q, language, contained, ctx, parentValueSet) => {
-    var _a, _b, _c, _d;
     const inputType = (0, import_research_pillars3.inputTypeFromJSON)(q.inputType);
     const type = fhirTypeOf(q.linkId, inputType);
     const { extensions, maxLength } = generateExtensions(q, inputType, type, language, ctx);
-    const text = (_a = q.text) == null ? void 0 : _a[language];
+    const text = q.text?.[language];
     if (!text) {
       throw new Error(`Question ${q.linkId} is missing its ${language} translation`);
     }
@@ -6705,69 +6667,85 @@ var Exports = (() => {
     if (expression) {
       extensions.push(...itemVariableExtensions(q, ctx));
     }
-    const nativeEnableWhen = !expression && ((_b = q.enableWhen) == null ? void 0 : _b.length) > 0;
+    const nativeEnableWhen = !expression && q.enableWhen?.length > 0;
     const hasRequired = inputType !== import_research_pillars3.InputType.display && inputType !== import_research_pillars3.InputType.group;
     const repeats = inputType === import_research_pillars3.InputType.multi_select || inputType === import_research_pillars3.InputType.list;
-    return __spreadValues(__spreadValues(__spreadValues(__spreadValues(__spreadValues(__spreadValues(__spreadValues(__spreadValues(__spreadValues({
+    return {
       linkId: q.linkId,
       type,
-      text
-    }, answerValueSet && { answerValueSet }), repeats && { repeats }), ((_c = q.code) == null ? void 0 : _c.length) > 0 && {
-      code: q.code.map(({ system, code, display }) => __spreadValues(__spreadValues(__spreadValues({}, optional("system", system)), optional("code", code)), optional("display", display)))
-    }), extensions.length > 0 && { extension: extensions }), maxLength !== void 0 && { maxLength }), hasRequired && q.required && { required: true }), expression && {
-      modifierExtension: [
-        {
-          url: EnableWhenExpressionExtension,
-          valueExpression: { language: FhirPathLanguage, expression }
-        }
-      ]
-    }), nativeEnableWhen && {
-      enableBehavior: q.enableBehavior === "any" ? "any" : "all",
-      enableWhen: q.enableWhen.map((ew) => generateEnableWhen(ew, ctx))
-    }), type === "group" && {
-      item: ((_d = q.items) != null ? _d : []).map((child) => generateItem(child, language, contained, ctx, answerValueSet))
-    });
+      text,
+      ...answerValueSet && { answerValueSet },
+      ...repeats && { repeats },
+      ...q.code?.length > 0 && {
+        code: q.code.map(({ system, code, display }) => ({
+          ...optional("system", system),
+          ...optional("code", code),
+          ...optional("display", display)
+        }))
+      },
+      ...extensions.length > 0 && { extension: extensions },
+      ...maxLength !== void 0 && { maxLength },
+      ...hasRequired && q.required && { required: true },
+      ...expression && {
+        modifierExtension: [
+          {
+            url: EnableWhenExpressionExtension,
+            valueExpression: { language: FhirPathLanguage, expression }
+          }
+        ]
+      },
+      ...nativeEnableWhen && {
+        enableBehavior: q.enableBehavior === "any" ? "any" : "all",
+        enableWhen: q.enableWhen.map((ew) => generateEnableWhen(ew, ctx))
+      },
+      ...type === "group" && {
+        item: (q.items ?? []).map((child) => generateItem(child, language, contained, ctx, answerValueSet))
+      }
+    };
   };
   var containValueSet = (valueSet, contained) => {
     const index = contained.findIndex((existing) => existing.url === valueSet.url);
     if (index >= 0) {
       return index;
     }
-    contained.push(__spreadProps(__spreadValues({}, valueSet), { id: String(contained.length) }));
+    contained.push({ ...valueSet, id: String(contained.length) });
     return contained.length - 1;
   };
-  var generateEnableWhen = (ew, ctx) => {
-    var _a;
-    return __spreadValues(__spreadValues(__spreadValues({
-      question: ew.question,
-      operator: (_a = toFhirOperator(ew.operator)) != null ? _a : "="
-    }, ew.answerCoding !== void 0 && {
-      answerCoding: __spreadProps(__spreadValues({}, optional("code", ew.answerCoding)), { system: ctx.effectiveCodeSystem(ew.question) })
-    }), ew.answerDate !== void 0 && { answerDate: ew.answerDate }), ew.answerDecimal !== void 0 && { answerDecimal: ew.answerDecimal });
-  };
+  var generateEnableWhen = (ew, ctx) => ({
+    question: ew.question,
+    operator: toFhirOperator(ew.operator) ?? "=",
+    ...ew.answerCoding !== void 0 && {
+      answerCoding: { ...optional("code", ew.answerCoding), system: ctx.effectiveCodeSystem(ew.question) }
+    },
+    ...ew.answerDate !== void 0 && { answerDate: ew.answerDate },
+    ...ew.answerDecimal !== void 0 && { answerDecimal: ew.answerDecimal }
+  });
 
   // src/fhir/questionnaire/generator/questionnaire.ts
   var PUBLISHER_NAME = "D4L data4life gGmbH";
   var PUBLISHER_URL = "https://www.data4life.care";
   var generateFHIRQuestionnaire = (input, options) => {
-    var _a;
     const definition = import_research_pillars4.Questionnaire.fromJSON(input);
     const ctx = createContext(definition, options);
     const questionnaires = {};
     for (const language of options.languages) {
       const contained = [];
       const item = definition.questions.map((q) => generateItem(q, language, contained, ctx));
-      questionnaires[language] = __spreadValues(__spreadValues(__spreadProps(__spreadValues(__spreadValues(__spreadValues(__spreadProps(__spreadValues({
+      questionnaires[language] = {
         resourceType: "Questionnaire",
-        language
-      }, optional("name", definition.name)), {
+        language,
+        ...optional("name", definition.name),
         url: ctx.questionnaireUrl,
         status: "active",
         publisher: PUBLISHER_NAME,
-        contact: [{ name: PUBLISHER_NAME, telecom: [{ system: "url", value: PUBLISHER_URL }] }]
-      }), optional("version", definition.version)), optional("title", (_a = definition.title) == null ? void 0 : _a[language])), optional("date", options.date)), {
-        subjectType: ["Patient"]
-      }), item.length > 0 && { item }), contained.length > 0 && { contained });
+        contact: [{ name: PUBLISHER_NAME, telecom: [{ system: "url", value: PUBLISHER_URL }] }],
+        ...optional("version", definition.version),
+        ...optional("title", definition.title?.[language]),
+        ...optional("date", options.date),
+        subjectType: ["Patient"],
+        ...item.length > 0 && { item },
+        ...contained.length > 0 && { contained }
+      };
     }
     return questionnaires;
   };
@@ -6784,21 +6762,17 @@ var Exports = (() => {
   // src/fhir/questionnaire/parser/topics.ts
   var import_research_pillars5 = __toESM(require_types());
   var parseItemVariable = (extension) => {
-    var _a, _b, _c, _d;
-    const sub = (url) => {
-      var _a2;
-      return (_a2 = extension.extension) == null ? void 0 : _a2.find((e) => e.url === url);
-    };
-    const name = (_a = sub(ItemVariableNameUrl)) == null ? void 0 : _a.valueString;
-    const topicCanonical = (_b = sub(ItemVariableTopicUrl)) == null ? void 0 : _b.valueCanonical;
-    const question = (_c = sub(ItemVariableQuestionUrl)) == null ? void 0 : _c.valueString;
+    const sub = (url) => extension.extension?.find((e) => e.url === url);
+    const name = sub(ItemVariableNameUrl)?.valueString;
+    const topicCanonical = sub(ItemVariableTopicUrl)?.valueCanonical;
+    const question = sub(ItemVariableQuestionUrl)?.valueString;
     if (!name || topicCanonical === void 0 === (question === void 0)) {
       return void 0;
     }
     if (question !== void 0) {
       return { name, question };
     }
-    const scopeCode2 = (_d = sub(ItemVariableScopeUrl)) == null ? void 0 : _d.valueCode;
+    const scopeCode2 = sub(ItemVariableScopeUrl)?.valueCode;
     if (!topicCanonical || !isValidTopicCanonical(topicCanonical) || !scopeCode2) {
       return void 0;
     }
@@ -6809,9 +6783,8 @@ var Exports = (() => {
     return { name, topic: topicIdFromCanonical(topicCanonical), scope };
   };
   var parseTopicInput = (extension) => {
-    var _a, _b, _c, _d;
-    const topicCanonical = (_b = (_a = extension.extension) == null ? void 0 : _a.find((e) => e.url === TopicInputTopicUrl)) == null ? void 0 : _b.valueCanonical;
-    const scopeCode2 = (_d = (_c = extension.extension) == null ? void 0 : _c.find((e) => e.url === TopicInputScopeUrl)) == null ? void 0 : _d.valueCode;
+    const topicCanonical = extension.extension?.find((e) => e.url === TopicInputTopicUrl)?.valueCanonical;
+    const scopeCode2 = extension.extension?.find((e) => e.url === TopicInputScopeUrl)?.valueCode;
     if (!topicCanonical || !isValidTopicCanonical(topicCanonical) || !scopeCode2) {
       return void 0;
     }
@@ -6824,7 +6797,6 @@ var Exports = (() => {
 
   // src/fhir/questionnaire/parser/extensions.ts
   var parseExtensions = (languages, questionItems) => {
-    var _a, _b, _c, _d, _e, _f, _g, _h;
     let config = {};
     let questionInputType;
     let questionImage;
@@ -6835,14 +6807,15 @@ var Exports = (() => {
     const placeholders = [];
     const countrySources = [];
     const firstItem = questionItems[languages[0]];
-    const extensions = (firstItem == null ? void 0 : firstItem.extension) || [];
-    if (((firstItem == null ? void 0 : firstItem.type) === "string" || (firstItem == null ? void 0 : firstItem.type) === "text") && firstItem.maxLength !== void 0) {
-      config = __spreadProps(__spreadValues({}, config), { maxLength: firstItem.maxLength });
+    const extensions = firstItem?.extension || [];
+    if ((firstItem?.type === "string" || firstItem?.type === "text") && firstItem.maxLength !== void 0) {
+      config = { ...config, maxLength: firstItem.maxLength };
     }
     for (const extension of extensions) {
       switch (extension.url) {
         case MaxValueExtension:
-          config = __spreadProps(__spreadValues({}, config), {
+          config = {
+            ...config,
             max: getValueFrom([
               extension.valueDate,
               extension.valueDateTime,
@@ -6851,10 +6824,11 @@ var Exports = (() => {
               extension.valueDecimal,
               extension.valueInteger
             ])
-          });
+          };
           break;
         case MinValueExtension:
-          config = __spreadProps(__spreadValues({}, config), {
+          config = {
+            ...config,
             min: getValueFrom([
               extension.valueDate,
               extension.valueDateTime,
@@ -6863,54 +6837,60 @@ var Exports = (() => {
               extension.valueDecimal,
               extension.valueInteger
             ])
-          });
+          };
           break;
         case MinLengthExtension:
           if (extension.valueInteger !== void 0) {
-            config = __spreadProps(__spreadValues({}, config), { minLength: extension.valueInteger });
+            config = { ...config, minLength: extension.valueInteger };
           }
           break;
         case SliderMinLabelExtension:
-          config = __spreadProps(__spreadValues({}, config), {
+          config = {
+            ...config,
             minLabel: extractLocalizedString(languages, questionItems, SliderMinLabelExtension)
-          });
+          };
           break;
         case SliderMaxLabelExtension:
-          config = __spreadProps(__spreadValues({}, config), {
+          config = {
+            ...config,
             maxLabel: extractLocalizedString(languages, questionItems, SliderMaxLabelExtension)
-          });
+          };
           break;
         case SliderStepSizeExtension:
-          config = __spreadProps(__spreadValues({}, config), {
+          config = {
+            ...config,
             step: extension.valueDecimal
-          });
+          };
           break;
         case SliderInputLabel:
-          config = __spreadProps(__spreadValues({}, config), {
+          config = {
+            ...config,
             inputLabel: extractLocalizedString(languages, questionItems, SliderInputLabel)
-          });
+          };
           break;
         case SliderOrientationExtension: {
           const orientation = extension.valueCode;
           if (orientation === "horizontal" || orientation === "vertical") {
-            config = __spreadProps(__spreadValues({}, config), { orientation });
+            config = { ...config, orientation };
           } else {
             console.warn(`Unsupported slider orientation: ${orientation}. It will be ignored.`);
           }
           break;
         }
         case QItemControlDefinition:
-          questionInputType = (0, import_research_pillars6.inputTypeFromJSON)((_b = (_a = extension.valueCodeableConcept) == null ? void 0 : _a.coding) == null ? void 0 : _b[0].code);
+          questionInputType = (0, import_research_pillars6.inputTypeFromJSON)(extension.valueCodeableConcept?.coding?.[0].code);
           break;
         case RelativeMinValueExtension:
-          config = __spreadProps(__spreadValues({}, config), {
+          config = {
+            ...config,
             min: extension.valueString
-          });
+          };
           break;
         case RelativeMaxValueExtension:
-          config = __spreadProps(__spreadValues({}, config), {
+          config = {
+            ...config,
             max: extension.valueString
-          });
+          };
           break;
         // LEGACY(prepopulate) [HUB-6797]: remove this case (and the prepopulate import, accumulator, and return field) when prepopulate is retired.
         case PrepopulateExtension:
@@ -6923,7 +6903,7 @@ var Exports = (() => {
             output.add(topicIdFromCanonical(extension.valueCanonical));
           } else {
             console.warn(
-              `Ignoring malformed topic output extension on ${(_c = questionItems[languages[0]]) == null ? void 0 : _c.linkId}.`
+              `Ignoring malformed topic output extension on ${questionItems[languages[0]]?.linkId}.`
             );
           }
           break;
@@ -6932,7 +6912,7 @@ var Exports = (() => {
           if (topicInput) {
             input.push(topicInput);
           } else {
-            console.warn(`Ignoring malformed topic input extension on ${(_d = questionItems[languages[0]]) == null ? void 0 : _d.linkId}.`);
+            console.warn(`Ignoring malformed topic input extension on ${questionItems[languages[0]]?.linkId}.`);
           }
           break;
         }
@@ -6942,20 +6922,20 @@ var Exports = (() => {
             itemVariables.push(variable);
           } else {
             console.warn(
-              `Ignoring malformed item variable extension on ${(_e = questionItems[languages[0]]) == null ? void 0 : _e.linkId}.`
+              `Ignoring malformed item variable extension on ${questionItems[languages[0]]?.linkId}.`
             );
           }
           break;
         }
         case ImageExtension:
-          if ((_f = extension.valueAttachment) == null ? void 0 : _f.url) {
+          if (extension.valueAttachment?.url) {
             questionImage = {
               src: extension.valueAttachment.url.split("/").pop() || "",
               alt: extension.valueAttachment.title || "",
               data: "",
               contentType: ""
             };
-          } else if ((_g = extension.valueAttachment) == null ? void 0 : _g.data) {
+          } else if (extension.valueAttachment?.data) {
             questionImage = {
               src: "",
               alt: extension.valueAttachment.title || "",
@@ -6969,7 +6949,7 @@ var Exports = (() => {
           countrySources.push(...sources);
           if (sources.length === 0) {
             console.warn(
-              `Ignoring malformed postal code country-source extension on ${(_h = questionItems[languages[0]]) == null ? void 0 : _h.linkId}.`
+              `Ignoring malformed postal code country-source extension on ${questionItems[languages[0]]?.linkId}.`
             );
           }
           break;
@@ -6984,13 +6964,13 @@ var Exports = (() => {
       }
     }
     if (placeholders.length > 0) {
-      config = __spreadProps(__spreadValues({}, config), { placeholders });
+      config = { ...config, placeholders };
     }
     if (questionInputType === import_research_pillars6.InputType.postal_code) {
       validatePostalCodeCountrySources(languages, questionItems);
     }
     if (countrySources.length > 0) {
-      config = __spreadProps(__spreadValues({}, config), { countrySource: countrySources[0] });
+      config = { ...config, countrySource: countrySources[0] };
     }
     return {
       config,
@@ -7003,11 +6983,10 @@ var Exports = (() => {
     };
   };
   var validatePostalCodeCountrySources = (languages, questionItems) => {
-    var _a, _b, _c;
-    const linkId = (_a = questionItems[languages[0]]) == null ? void 0 : _a.linkId;
+    const linkId = questionItems[languages[0]]?.linkId;
     let first;
     for (const language of languages) {
-      const sources = ((_c = (_b = questionItems[language]) == null ? void 0 : _b.extension) != null ? _c : []).filter((extension) => extension.url === PostalCodeCountrySourceExtension).flatMap(parsePostalCodeCountrySources);
+      const sources = (questionItems[language]?.extension ?? []).filter((extension) => extension.url === PostalCodeCountrySourceExtension).flatMap(parsePostalCodeCountrySources);
       if (sources.length !== 1) {
         throw new Error(
           `Question ${linkId}: postal_code countrySource must include exactly one of fromItem or fixedCountry (language ${language})`
@@ -7022,43 +7001,31 @@ var Exports = (() => {
       }
     }
   };
-  var sameCountrySource = (a, b) => {
-    var _a, _b, _c, _d;
-    return a.fromItem === b.fromItem && ((_a = a.fixedCountry) == null ? void 0 : _a.system) === ((_b = b.fixedCountry) == null ? void 0 : _b.system) && ((_c = a.fixedCountry) == null ? void 0 : _c.code) === ((_d = b.fixedCountry) == null ? void 0 : _d.code);
-  };
-  var parsePostalCodeCountrySources = (extension) => {
-    var _a;
-    return ((_a = extension.extension) != null ? _a : []).flatMap((sub) => {
-      var _a2, _b;
-      if (sub.url === PostalCodeFromItemUrl && sub.valueString) {
-        return [{ fromItem: sub.valueString }];
-      }
-      if (sub.url === PostalCodeFixedCountryUrl && ((_a2 = sub.valueCoding) == null ? void 0 : _a2.code)) {
-        return [
-          { fixedCountry: { system: (_b = sub.valueCoding.system) != null ? _b : Iso3166CodeSystem, code: sub.valueCoding.code } }
-        ];
-      }
-      return [];
-    });
-  };
-  var parseCodes = (questionItem) => {
-    var _a;
-    return ((_a = questionItem.code) != null ? _a : []).filter((coding) => coding.system && coding.code).map(({ system, code, display }) => __spreadValues({ system, code }, display && { display }));
-  };
+  var sameCountrySource = (a, b) => a.fromItem === b.fromItem && a.fixedCountry?.system === b.fixedCountry?.system && a.fixedCountry?.code === b.fixedCountry?.code;
+  var parsePostalCodeCountrySources = (extension) => (extension.extension ?? []).flatMap((sub) => {
+    if (sub.url === PostalCodeFromItemUrl && sub.valueString) {
+      return [{ fromItem: sub.valueString }];
+    }
+    if (sub.url === PostalCodeFixedCountryUrl && sub.valueCoding?.code) {
+      return [
+        { fixedCountry: { system: sub.valueCoding.system ?? Iso3166CodeSystem, code: sub.valueCoding.code } }
+      ];
+    }
+    return [];
+  });
+  var parseCodes = (questionItem) => (questionItem.code ?? []).filter((coding) => coding.system && coding.code).map(({ system, code, display }) => ({ system, code, ...display && { display } }));
   var parseEnableWhenExpression = (questionItem) => {
-    var _a, _b;
-    const extension = (_a = questionItem.modifierExtension) == null ? void 0 : _a.find((e) => e.url === EnableWhenExpressionExtension);
-    const expression = (_b = extension == null ? void 0 : extension.valueExpression) == null ? void 0 : _b.expression;
+    const extension = questionItem.modifierExtension?.find((e) => e.url === EnableWhenExpressionExtension);
+    const expression = extension?.valueExpression?.expression;
     return expression && expression.trim() !== "" ? expression : void 0;
   };
   var extractLocalizedString = (languages, questionItems, url) => languages.reduce(
     (localisedExt, lang) => {
-      var _a, _b;
-      const extension = (_b = (_a = questionItems[lang]) == null ? void 0 : _a.extension) == null ? void 0 : _b.find((e) => e.url === url);
-      if ((extension == null ? void 0 : extension.valueString) === void 0) {
+      const extension = questionItems[lang]?.extension?.find((e) => e.url === url);
+      if (extension?.valueString === void 0) {
         return localisedExt;
       }
-      return __spreadProps(__spreadValues({}, localisedExt), { [lang]: extension.valueString });
+      return { ...localisedExt, [lang]: extension.valueString };
     },
     {}
   );
@@ -7167,7 +7134,7 @@ var Exports = (() => {
       valueType: date.length === 5 ? "year" : "date"
     };
   };
-  var convertedValueType = (conv, literalType) => conv === "toInteger" ? "integer" : conv === "toDecimal" ? "decimal" : literalType != null ? literalType : "date";
+  var convertedValueType = (conv, literalType) => conv === "toInteger" ? "integer" : conv === "toDecimal" ? "decimal" : literalType ?? "date";
   var sameVariable = (...names) => names.every((n) => n === names[0]);
   var parseCondition = (text) => {
     let m;
@@ -7311,7 +7278,6 @@ var Exports = (() => {
     return { connector, segments };
   };
   var decompileEnableWhen = (itemVariables, expression, resolveValueType) => {
-    var _a, _b, _c;
     const sources = /* @__PURE__ */ new Map();
     for (const variable of itemVariables) {
       if (variable.question !== void 0 && variable.topic === void 0) {
@@ -7320,7 +7286,7 @@ var Exports = (() => {
         sources.set(variable.name, {
           kind: "topic",
           topic: variable.topic,
-          scope: (_a = variable.scope) != null ? _a : "latest"
+          scope: variable.scope ?? "latest"
         });
       } else {
         return null;
@@ -7344,7 +7310,7 @@ var Exports = (() => {
     for (const parsed of parsedConditions) {
       const source = sources.get(parsed.variable);
       if (!source) return null;
-      const valueType = (_c = (_b = resolveValueType == null ? void 0 : resolveValueType(source)) != null ? _b : parsed.valueType) != null ? _c : "string";
+      const valueType = resolveValueType?.(source) ?? parsed.valueType ?? "string";
       if (!ENABLE_WHEN_PREDICATES_BY_VALUE_TYPE[valueType].includes(parsed.predicate.op)) return null;
       conditions.push({ source, valueType, predicate: parsed.predicate });
     }
@@ -7356,11 +7322,10 @@ var Exports = (() => {
     if (answerset.system === void 0 || answerset.system !== defaultCodeSystem) {
       return answerset;
     }
-    const _a = answerset, { system: _ } = _a, rest = __objRest(_a, ["system"]);
+    const { system: _, ...rest } = answerset;
     return rest;
   };
   var convertQuestion = (languages, answerSets, defaultCodeSystem, questionItems, isMatrixRow = false) => {
-    var _a;
     const questionItem = questionItems[languages[0]];
     let questionInputType = parseInputType(questionItem, isMatrixRow);
     const {
@@ -7380,10 +7345,10 @@ var Exports = (() => {
       return void 0;
     }
     const canBeRequired = questionInputType !== import_research_pillars7.InputType.display && questionInputType !== import_research_pillars7.InputType.group;
-    const question = __spreadProps(__spreadValues({
+    const question = {
       linkId: questionItem.linkId,
       itemVariables,
-      text: languages.reduce((acc, lang) => __spreadProps(__spreadValues({}, acc), { [lang]: questionItems[lang].text }), {}),
+      text: languages.reduce((acc, lang) => ({ ...acc, [lang]: questionItems[lang].text }), {}),
       inputType: (0, import_research_pillars7.inputTypeFromJSON)(questionInputType),
       required: canBeRequired && !!questionItem.required,
       enableWhen: [],
@@ -7394,24 +7359,26 @@ var Exports = (() => {
         defaultCodeSystem,
         questionItems,
         questionInputType === import_research_pillars7.InputType.matrix
-      ) : []
-    }, Object.keys(config).length && { config }), {
-      prepopulate: prepopulate != null ? prepopulate : [],
+      ) : [],
+      ...Object.keys(config).length && { config },
+      prepopulate: prepopulate ?? [],
       input,
       output,
       code: parseCodes(questionItem),
       image
-    });
+    };
     if (questionItem.enableWhen !== void 0) {
       question.enableWhen = questionItem.enableWhen.map((ew) => {
-        var _a2, _b;
-        const answerDecimal = (_a2 = ew.answerDecimal) != null ? _a2 : ew.answerInteger;
-        return __spreadValues(__spreadValues(__spreadValues({
+        const answerDecimal = ew.answerDecimal ?? ew.answerInteger;
+        return {
           question: ew.question,
-          operator: stringToOperator(ew.operator)
-        }, ((_b = ew.answerCoding) == null ? void 0 : _b.code) !== void 0 && { answerCoding: ew.answerCoding.code }), ew.answerDate !== void 0 && { answerDate: ew.answerDate }), answerDecimal !== void 0 && { answerDecimal });
+          operator: stringToOperator(ew.operator),
+          ...ew.answerCoding?.code !== void 0 && { answerCoding: ew.answerCoding.code },
+          ...ew.answerDate !== void 0 && { answerDate: ew.answerDate },
+          ...answerDecimal !== void 0 && { answerDecimal }
+        };
       });
-      question.enableBehavior = (_a = questionItem.enableBehavior) != null ? _a : "all";
+      question.enableBehavior = questionItem.enableBehavior ?? "all";
     }
     const enableWhenExpression = parseEnableWhenExpression(questionItem);
     if (enableWhenExpression) {
@@ -7431,25 +7398,23 @@ var Exports = (() => {
     return question;
   };
   var expressionEnableBehavior = (itemVariables, expression) => {
-    var _a, _b;
     const variables = itemVariables.map(({ name, question, topic, scope }) => ({
       name,
       question,
       topic,
       scope: scope === void 0 ? void 0 : (0, import_research_pillars7.topicScopeToJSON)(scope)
     }));
-    return (_b = (_a = decompileEnableWhen(variables, expression)) == null ? void 0 : _a.behavior) != null ? _b : "all";
+    return decompileEnableWhen(variables, expression)?.behavior ?? "all";
   };
   var convertChildQuestions = (languages, answerSets, defaultCodeSystem, questionItems, isMatrixRow) => {
-    var _a;
     const first = questionItems[languages[0]];
     if (!first.item) {
       return [];
     }
     const childItemsByLinkId = {};
     for (const language of languages) {
-      for (const child of ((_a = questionItems[language]) == null ? void 0 : _a.item) || []) {
-        childItemsByLinkId[child.linkId] = __spreadProps(__spreadValues({}, childItemsByLinkId[child.linkId]), { [language]: child });
+      for (const child of questionItems[language]?.item || []) {
+        childItemsByLinkId[child.linkId] = { ...childItemsByLinkId[child.linkId], [language]: child };
       }
     }
     const children = [];
@@ -7492,25 +7457,22 @@ var Exports = (() => {
 
   // src/fhir/questionnaire/parser/valuesets.ts
   var valueSetsToAnswerSets = (languages, valueSets) => {
-    var _a, _b, _c, _d, _e;
     const answerSets = {};
     for (const valueSet of Object.keys(valueSets)) {
       const fhirValueSet = valueSets[valueSet][languages[0]];
-      const valuesetSystem = (_b = (_a = fhirValueSet.compose) == null ? void 0 : _a.include) == null ? void 0 : _b[0].system;
-      const order = (_d = (_c = fhirValueSet.extension) == null ? void 0 : _c.find((e) => e.url === ValuesetSortingExtension)) == null ? void 0 : _d.valueCode;
+      const valuesetSystem = fhirValueSet.compose?.include?.[0].system;
+      const order = fhirValueSet.extension?.find((e) => e.url === ValuesetSortingExtension)?.valueCode;
       answerSets[valueSet] = { order: order || "default", answers: [], system: valuesetSystem };
-      const contains = (_e = fhirValueSet.expansion) == null ? void 0 : _e.contains;
+      const contains = fhirValueSet.expansion?.contains;
       if (contains) {
         for (const answer of contains) {
           answerSets[valueSet].answers.push({
             code: answer.code,
             languages: languages.reduce(
-              (acc, lang) => {
-                var _a2, _b2, _c2;
-                return __spreadProps(__spreadValues({}, acc), {
-                  [lang]: (_c2 = (_b2 = (_a2 = valueSets[valueSet][lang].expansion) == null ? void 0 : _a2.contains) == null ? void 0 : _b2.find((el) => el.code == answer.code)) == null ? void 0 : _c2.display
-                });
-              },
+              (acc, lang) => ({
+                ...acc,
+                [lang]: valueSets[valueSet][lang].expansion?.contains?.find((el) => el.code == answer.code)?.display
+              }),
               {}
             )
           });
@@ -7520,9 +7482,8 @@ var Exports = (() => {
     return answerSets;
   };
   var defaultCodeSystemFactory = (questionnaireUrl) => (linkId) => {
-    var _a;
     const marker = "/Questionnaire/";
-    const index = (_a = questionnaireUrl == null ? void 0 : questionnaireUrl.lastIndexOf(marker)) != null ? _a : -1;
+    const index = questionnaireUrl?.lastIndexOf(marker) ?? -1;
     if (!questionnaireUrl || index < 0) {
       return void 0;
     }
@@ -7539,28 +7500,27 @@ var Exports = (() => {
     return {
       name: first.name,
       title: Object.keys(fhirQuestionnaires).reduce((acc, el) => {
-        return __spreadProps(__spreadValues({}, acc), { [el]: fhirQuestionnaires[el].title });
+        return { ...acc, [el]: fhirQuestionnaires[el].title };
       }, {}),
       version: first.version,
       questions: extractQuestionsFromFHIR(fhirQuestionnaires)
     };
   };
   var extractQuestionsFromFHIR = (fhirQuestionnaires) => {
-    var _a, _b;
     const languages = Object.keys(fhirQuestionnaires);
     const valueSets = {};
     const questionItems = {};
     for (const language of languages) {
-      if ((_a = fhirQuestionnaires[language]) == null ? void 0 : _a.contained) {
+      if (fhirQuestionnaires[language]?.contained) {
         for (const valueset of fhirQuestionnaires[language].contained) {
           if (valueset.id) {
-            valueSets[valueset.id] = __spreadProps(__spreadValues({}, valueSets[valueset.id]), { [language]: valueset });
+            valueSets[valueset.id] = { ...valueSets[valueset.id], [language]: valueset };
           }
         }
       }
-      if ((_b = fhirQuestionnaires[language]) == null ? void 0 : _b.item) {
+      if (fhirQuestionnaires[language]?.item) {
         for (const item of fhirQuestionnaires[language].item) {
-          questionItems[item.linkId] = __spreadProps(__spreadValues({}, questionItems[item.linkId]), { [language]: item });
+          questionItems[item.linkId] = { ...questionItems[item.linkId], [language]: item };
         }
       }
     }

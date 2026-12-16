@@ -1,0 +1,15 @@
+{
+  "name": "night",
+  "programName": "sleep-study",
+  "frequency": { "type": "weekly", "start": "2026-01-05T20:00:00.000+01:00" },
+  "content": {
+    "default": { "title": { "en": "Night recording" } },
+    "steps": [
+      { "title": { "en": "Put on the sensor" }, "blocks": [{ "image": "dot.svg", "instructions": { "en": "Strap it on" } }] }
+    ]
+  },
+  "devices": [{ "type": "H10", "dataTypes": ["heartRate"], "outputRate": 130 }],
+  "duration": "PT8H",
+  "publishedAt": "2026-01-01T09:00:00Z",
+  "withheld": true
+}
