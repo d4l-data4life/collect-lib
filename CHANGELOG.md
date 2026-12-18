@@ -21,6 +21,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
+## [v1.68.0] - 2026-12-16
+
+### Changed
+
+- `PSMSIBIAnnotation`: IBI and status are int16 (12-byte entry), matching the compressed batches the watch sends
+
 ## [v1.67.2] - 2026-12-15
 
 ### Added
@@ -764,7 +770,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - FHIR generation module
 - Donation SDK including encryption protocols
 
-[Unreleased]: https://github.com/d4l-data4life/collect-lib/compare/v1.67.2...HEAD
+[Unreleased]: https://github.com/d4l-data4life/collect-lib/compare/v1.68.0...HEAD
+[v1.68.0]: https://github.com/d4l-data4life/collect-lib/compare/v1.67.2...v1.68.0
 [v1.67.2]: https://github.com/d4l-data4life/collect-lib/compare/v1.67.1...v1.67.2
 [v1.67.1]: https://github.com/d4l-data4life/collect-lib/compare/v1.67.0...v1.67.1
 [v1.67.0]: https://github.com/d4l-data4life/collect-lib/compare/v1.66.0...v1.67.0
