@@ -67,9 +67,9 @@ describe('DonationSDK.register errors', () => {
     throw new Error('register did not fail');
   };
 
-  const json = (status: number, errorCode: string, message: string): RegisterResponse => ({
+  const json = (status: number, errorCode: string, detail: string): RegisterResponse => ({
     status,
-    body: JSON.stringify({ error_code: errorCode, message }),
+    body: JSON.stringify({ error_code: errorCode, detail }),
     contentType: 'application/json; charset=utf-8',
   });
 

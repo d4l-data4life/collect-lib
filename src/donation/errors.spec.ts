@@ -48,9 +48,9 @@ describe('isDonationErrorCode', () => {
 });
 
 describe('parseDonationServiceErrorDetails', () => {
-  it('reads error_code and message from a JSON body', () => {
+  it('reads error_code and detail from a JSON body', () => {
     const error = new RequesterError(
-      JSON.stringify({ error_code: 'participant_code_used', message: 'participant code already used' }),
+      JSON.stringify({ error_code: 'participant_code_used', detail: 'participant code already used' }),
       400
     );
     expect(parseDonationServiceErrorDetails(error)).toEqual({
@@ -78,7 +78,7 @@ describe('parseDonationServiceErrorDetails', () => {
   });
 
   it.each([
-    ['JSON without error_code', JSON.stringify({ message: 'nope' })],
+    ['JSON without error_code', JSON.stringify({ detail: 'nope' })],
     ['JSON with non-string error_code', JSON.stringify({ error_code: 3 })],
     ['JSON array', '[1,2]'],
     ['JSON string', '"x"'],

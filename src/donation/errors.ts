@@ -64,10 +64,10 @@ export function parseDonationServiceErrorDetails(error: unknown): DonationServic
   try {
     const body: unknown = JSON.parse(error.message);
     if (body && typeof body === 'object') {
-      const { error_code: errorCode, message } = body as Record<string, unknown>;
+      const { error_code: errorCode, detail } = body as Record<string, unknown>;
       if (typeof errorCode === 'string' && errorCode) {
         details.errorCode = errorCode;
-        details.detail = typeof message === 'string' && message ? message : undefined;
+        details.detail = typeof detail === 'string' && detail ? detail : undefined;
       }
     }
   } catch {
