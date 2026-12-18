@@ -309,7 +309,7 @@ export class DonationSDK implements SDKInterface {
           code = ERROR_CODES.DONOR_REGISTRATION_FAILED;
       }
       const registrationError = new DonationServiceError(code, details);
-      console.error(new Error(`[Donation Service] register failed: ${registrationError.describe()}`));
+      console.error(new Error(`[Donation Service] register failed: ${registrationError}`));
       throw registrationError;
     }
   }

@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Registration errors carry the donation service's error code (`DonationServiceError`) (HUB-6932).
+- Registration errors carry the donation service's error code (`DonationServiceError`).
 
 ### Changed
 

@@ -29,10 +29,10 @@ describe('DonationServiceError', () => {
         httpStatus: 400,
         errorCode: 'participant_code_used',
         detail: 'participant code already used',
-      }).describe()
+      }).toString()
     ).toBe('donor_registration_failed (HTTP 400, participant_code_used): participant code already used');
-    expect(new DonationServiceError(ERROR_CODES.NOT_ONLINE).describe()).toBe('not_online');
-    expect(new DonationServiceError(ERROR_CODES.INTERNAL_SERVER_ERROR, { httpStatus: 500 }).describe()).toBe(
+    expect(new DonationServiceError(ERROR_CODES.NOT_ONLINE).toString()).toBe('not_online');
+    expect(new DonationServiceError(ERROR_CODES.INTERNAL_SERVER_ERROR, { httpStatus: 500 }).toString()).toBe(
       'internal_server_error (HTTP 500)'
     );
   });

@@ -8,7 +8,7 @@ export enum DONATION_ERROR_CODES {
   /** Participation code or donor ID missing from the request. */
   PARTICIPANT_CODE_INVALID_PARAMS = 'participant_code_invalid_params',
   /** The donor already has a different participation code. */
-  ALP_ID_ALREADY_HAS_CODE = 'alp_id_already_has_code',
+  DONOR_HAS_OTHER_PARTICIPANT_CODE = 'alp_id_already_has_code',
   PROGRAM_NAME_MISSING = 'program_name_missing',
   PROGRAM_NOT_FOUND = 'program_not_found',
   PROGRAM_ENDED = 'program_ended',
@@ -43,10 +43,9 @@ export class DonationServiceError extends Error {
     this.httpStatus = details.httpStatus;
     this.errorCode = details.errorCode;
     this.detail = details.detail;
-    Object.setPrototypeOf(this, new.target.prototype);
   }
 
-  describe(): string {
+  toString(): string {
     const context = [this.httpStatus !== undefined ? `HTTP ${this.httpStatus}` : undefined, this.errorCode]
       .filter(Boolean)
       .join(', ');
