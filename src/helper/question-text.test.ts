@@ -27,19 +27,12 @@ describe('questionTextToHTML', () => {
     });
   });
 
-  it('serializes TipTap JSON with underline, strike and inline code', () => {
+  it('converts TipTap JSON to HTML', () => {
     const text = tipTap({
       type: 'paragraph',
-      content: [
-        { type: 'text', text: 'u', marks: [{ type: 'underline' }] },
-        { type: 'text', text: 's', marks: [{ type: 'strike' }] },
-        { type: 'text', text: 'c', marks: [{ type: 'code' }] },
-      ],
+      content: [{ type: 'text', text: 'b', marks: [{ type: 'bold' }] }],
     });
-    expect(questionTextToHTML(text)).toEqual({
-      html: '<p><u>u</u><s>s</s><code>c</code></p>',
-      source: 'tiptap',
-    });
+    expect(questionTextToHTML(text)).toEqual({ html: '<p><strong>b</strong></p>', source: 'tiptap' });
   });
 
   it.each([

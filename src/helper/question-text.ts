@@ -146,7 +146,7 @@ export const QUESTION_TEXT_CONFORMANCE_CASES: readonly QuestionTextConformanceCa
           type: 'paragraph',
           content: [
             { type: 'text', text: 'Over the ' },
-            { type: 'text', text: 'last 2 weeks', marks: [{ type: 'underline' }, { type: 'bold' }] },
+            { type: 'text', text: 'last 2 weeks', marks: [{ type: 'bold' }] },
             { type: 'text', text: ' see ' },
             { type: 'text', text: 'web', marks: [{ type: 'link', attrs: { href: 'https://example.com' } }] },
             { type: 'text', text: ' or ' },
@@ -160,7 +160,6 @@ export const QUESTION_TEXT_CONFORMANCE_CASES: readonly QuestionTextConformanceCa
       ],
     }),
     visibleText: 'Over the last 2 weeks see web or script',
-    underlined: ['last 2 weeks'],
     links: [
       { text: 'web', opens: 'https://example.com' },
       { text: 'script', opens: null },

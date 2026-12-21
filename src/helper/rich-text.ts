@@ -251,15 +251,7 @@ const unstyledTextToHTML = (value: unknown): string => {
 const escapeHTML = (text: string): string =>
   text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-// Underline, strike and inline code are kept for questionnaire text (see question-text.ts).
-// The study schema still turns them into plain text.
-const MARK_TAGS: Record<string, string> = {
-  bold: 'strong',
-  italic: 'em',
-  underline: 'u',
-  strike: 's',
-  code: 'code',
-};
+const MARK_TAGS: Record<string, string> = { bold: 'strong', italic: 'em' };
 
 const BLOCK_TAGS: Record<string, string> = {
   paragraph: 'p',

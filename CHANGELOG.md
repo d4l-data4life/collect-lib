@@ -13,8 +13,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- TipTap JSON keeps underline, strike and inline code when converted to HTML
-
 ### Deprecated
 
 ### Removed
