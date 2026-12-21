@@ -7,7 +7,12 @@ import {
   binaryStringToUint8Array,
   uint8ArrayToBinaryString,
 } from '..';
-import { WORDLIST_LANGUAGES, getLanguageOfPassPhrase } from '../helper/wordlists';
+import {
+  WORDLIST_LANGUAGES,
+  extractWordsFromRecoveryPhrase,
+  getLanguageOfPassPhrase,
+  wordlists,
+} from '../helper/wordlists';
 
 class NodeCrypto implements CryptoModule {
   generateKey(size: number): Uint8Array {
@@ -51,6 +56,48 @@ describe('Recovery Phrase Functions', () => {
       expect(keyHandler.validateRecoveryKey(entropy)).toBe(true);
       expect(entropy.length).toBe(16);
       expect(mnemonicFromEntropy).toBe(mnemonic);
+    });
+  });
+
+  describe('Spanish recovery phrase', () => {
+    // Most Spanish phrases contain an accented word (about 88%); retry until one does, so the accent path is always covered.
+    const findEntropyWithAccents = (): { entropy: Uint8Array; mnemonic: string } => {
+      for (;;) {
+        const entropy = keyHandler.generateRecoveryKey();
+        const mnemonic = keyHandler.entropyToMnemonic(entropy, 'es');
+        if (/[^\x00-\x7F]/.test(mnemonic)) {
+          return { entropy, mnemonic };
+        }
+      }
+    };
+
+    it('generates a 12-word Spanish phrase that is detected as Spanish', () => {
+      const { mnemonic } = findEntropyWithAccents();
+      const words = extractWordsFromRecoveryPhrase(mnemonic);
+      expect(words.length).toBe(12);
+      expect(getLanguageOfPassPhrase(words)).toBe('es');
+    });
+
+    it.each([
+      ['composed (NFC), as typed on a keyboard', 'NFC'],
+      ['decomposed (NFD)', 'NFD'],
+    ] as const)('recovers the key from %s input', (_, form) => {
+      const { entropy, mnemonic } = findEntropyWithAccents();
+      const typed = `  ${mnemonic.normalize(form).toUpperCase()}  `;
+
+      const words = extractWordsFromRecoveryPhrase(typed);
+      const lng = getLanguageOfPassPhrase(words);
+      expect(lng).toBe('es');
+      expect(Array.from(keyHandler.mnemonicToEntropy(words.join(' '), lng!))).toEqual(Array.from(entropy));
+    });
+
+    it('detects composed (NFC) words passed directly to getLanguageOfPassPhrase', () => {
+      const { mnemonic } = findEntropyWithAccents();
+      expect(getLanguageOfPassPhrase(mnemonic.normalize('NFC').split(' '))).toBe('es');
+    });
+
+    it('keeps the Spanish wordlist free of words shared with English', () => {
+      expect(wordlists.es.filter((word) => wordlists.en.includes(word))).toEqual([]);
     });
   });
 
