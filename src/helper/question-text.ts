@@ -1,22 +1,5 @@
 import { storedRichTextToHTML } from './rich-text';
 
-/**
- * Questionnaire text: the text of questions, groups and items, shown as HTML in Research Studio
- * and the app.
- *
- * Unlike study rich text (`rich-text.ts`), it keeps the formatting it was authored with, such as
- * underline: questionnaires like EQ-5D-5L come as files whose wording must look as published.
- * Both apps follow the same limits:
- * - Tags in `QUESTION_TEXT_DROPPED_TAGS` are dropped with their content.
- * - Inline `style` has no effect.
- * - Only links matching `QUESTION_TEXT_LINK` open.
- * - Scripts never run.
- *
- * The apps enforce the limits with their own renderer and run `QUESTION_TEXT_CONFORMANCE_CASES`
- * against it.
- */
-
-/** Dropped with their content: media and embeds that load remote resources, and form controls. */
 export const QUESTION_TEXT_DROPPED_TAGS = [
   'img',
   'picture',
@@ -36,13 +19,10 @@ export const QUESTION_TEXT_DROPPED_TAGS = [
   'textarea',
 ] as const;
 
-/** The links that open: web, email and phone. Deep links into this or other apps don't. */
 export const QUESTION_TEXT_LINK = /^(?:https?|mailto|tel):/i;
 
-/** Whether a link in question text may be opened. Surrounding whitespace is ignored. */
 export const isQuestionTextLink = (href: string): boolean => QUESTION_TEXT_LINK.test(href.trim());
 
-/** How a question text was stored. */
 export type QuestionTextSource = 'tiptap' | 'html' | 'plain';
 
 export interface QuestionTextHTML {
@@ -52,13 +32,6 @@ export interface QuestionTextHTML {
 
 const HTML_TAG = /<\/?[a-z][a-z0-9]*(?:\s[^>]*)?\/?>/i;
 
-/**
- * Turns a stored question text into HTML. The HTML is not sanitized: the apps' renderers apply
- * the limits.
- * - TipTap JSON (questionnaires saved before Research Studio v1.10.0) is serialized.
- * - HTML is returned unchanged. Text like `I feel <answer>` counts as HTML.
- * - Plain text is escaped and its line breaks become `<br>`.
- */
 export const questionTextToHTML = (text: string): QuestionTextHTML => {
   if (isTipTapDocument(text)) {
     return { html: storedRichTextToHTML(text), source: 'tiptap' };
@@ -69,21 +42,11 @@ export const questionTextToHTML = (text: string): QuestionTextHTML => {
   return { html: escapeHTML(text).replace(/\r\n|\r|\n/g, '<br>'), source: 'plain' };
 };
 
-/**
- * Adds inline HTML at the end of the last line of a question text, inside its last block, so it
- * doesn't start a new line after `</p>`. `trailing` is always added. `requiredMark` follows it,
- * unless the text was authored as HTML: those authors add their own mark.
- */
 export const appendToLastLine = (
   { html, source }: QuestionTextHTML,
   { trailing = '', requiredMark = '' }: { trailing?: string; requiredMark?: string } = {}
 ): string => appendInline(html, trailing + (source === 'html' ? '' : requiredMark));
 
-/**
- * Question texts and what a participant sees for them. Each app renders `text` with its real
- * question text component and checks every field. For every case it also checks that no inline
- * style and no element of `QUESTION_TEXT_DROPPED_TAGS` reaches the screen.
- */
 export const QUESTION_TEXT_CONFORMANCE_CASES: readonly QuestionTextConformanceCase[] = [
   {
     name: 'shows formatted text',
@@ -174,13 +137,9 @@ export const QUESTION_TEXT_CONFORMANCE_CASES: readonly QuestionTextConformanceCa
 
 export interface QuestionTextConformanceCase {
   name: string;
-  /** The stored question text. */
   text: string;
-  /** All text the participant sees, in order, with each run of whitespace as one space. */
   visibleText: string;
-  /** Texts that are underlined, apart from links. */
   underlined?: string[];
-  /** Links by their text, and the URL a tap opens, or `null` if a tap opens nothing. */
   links?: { text: string; opens: string | null }[];
 }
 
@@ -199,10 +158,6 @@ const escapeHTML = (text: string): string =>
 const BLOCK_CLOSE = /<\/(?:p|h[1-6]|li|div)>/gi;
 const ONLY_CLOSING_TAGS = /^(?:\s|<\/[a-z0-9]+>)*$/i;
 
-/**
- * Inserts `inline` before the closing tag of the innermost block that holds the last text: the
- * first block closing tag of the trailing run of closing tags (`</p></li></ul>`).
- */
 const appendInline = (html: string, inline: string): string => {
   let insertAt = html.length;
   for (const match of [...html.matchAll(BLOCK_CLOSE)].reverse()) {
