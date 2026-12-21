@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Spanish (`es`) BIP39 wordlist for recovery phrases
+
 ### Changed
 
 ### Deprecated
@@ -16,6 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Removed
 
 ### Fixed
+
+- Recovery phrase words are normalized to NFKD before wordlist lookup, so accented words typed or pasted in composed form (e.g. `tiburón`) are recognized
 
 ### Security
 
