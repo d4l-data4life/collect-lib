@@ -1,4 +1,5 @@
-import { wordlist } from '@scure/bip39/wordlists/english';
+import { wordlist as englishWordList } from '@scure/bip39/wordlists/english';
+import { wordlist as spanishWordList } from '@scure/bip39/wordlists/spanish';
 
 const german = [
   'abbau',
@@ -2051,12 +2052,18 @@ const german = [
   'zyklus',
 ];
 
-export type WordListLanguage = 'de' | 'en';
-export const WORDLIST_LANGUAGES: WordListLanguage[] = ['de', 'en'];
+export type WordListLanguage = 'de' | 'en' | 'es';
+export const WORDLIST_LANGUAGES: WordListLanguage[] = ['de', 'en', 'es'];
+
+// BIP39 wordlists are stored in NFKD (the Spanish list's accents are decomposed: 'a' + U+0301), while
+// keyboards and clipboards usually produce composed NFC characters ('á'). Both look identical but do not
+// compare equal, so every word has to be normalized before it is looked up in a wordlist.
+const normalizeWord = (word: string): string => word.normalize('NFKD').toLowerCase();
 
 export const getLanguageOfPassPhrase = (words: string[]): WordListLanguage | undefined => {
+  const normalizedWords = words.map(normalizeWord);
   for (const lng of WORDLIST_LANGUAGES) {
-    if (words.every((word) => wordlists[lng].includes(word))) {
+    if (normalizedWords.every((word) => wordlists[lng].includes(word))) {
       return lng;
     }
   }
@@ -2068,9 +2075,10 @@ export const extractWordsFromRecoveryPhrase = (phrase: string): string[] =>
     ?.trim()
     .split(/\s/g)
     .filter((word) => word.length > 2)
-    .map((word) => word.toLowerCase()) ?? [];
+    .map(normalizeWord) ?? [];
 
 export const wordlists = {
-  en: wordlist,
+  en: englishWordList,
   de: german,
+  es: spanishWordList,
 };
