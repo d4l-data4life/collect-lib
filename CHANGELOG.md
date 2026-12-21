@@ -9,7 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Questionnaire text helpers shared by clients: HTML conversion, required mark, limits and conformance cases
+
 ### Changed
+
+- TipTap JSON keeps underline, strike and inline code when converted to HTML
 
 ### Deprecated
 

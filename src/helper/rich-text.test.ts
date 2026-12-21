@@ -53,7 +53,7 @@ describe('storedRichTextToHTML', () => {
       ],
     });
     expect(storedRichTextToHTML(legacy)).toBe(
-      '<p><strong>under</strong><em> &lt;i&gt;</em><a href="https://x.org/?a=&quot;b&quot;">link</a><br></p>' +
+      '<p><strong><u>under</u></strong><em> &lt;i&gt;</em><a href="https://x.org/?a=&quot;b&quot;">link</a><br></p>' +
         '<pre>a<br>b</pre><h6>h</h6><ul><li><p>item</p></li></ul><ol start="3"><li></li></ol><ol></ol><p>---</p><div>kept</div>'
     );
   });
