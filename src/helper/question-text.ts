@@ -1,5 +1,7 @@
 import { escapeHTML, isTipTapJSONNode, parseJSON, storedRichTextToHTML } from './rich-text';
 
+// Don't add 'script': both renderers already drop it with its content, but listing it makes
+// @native-html/render (phoenix) show the script's code as text.
 export const QUESTION_TEXT_DROPPED_TAGS = [
   'img',
   'picture',
@@ -17,7 +19,6 @@ export const QUESTION_TEXT_DROPPED_TAGS = [
   'button',
   'select',
   'textarea',
-  'script',
   'link',
 ] as const;
 
