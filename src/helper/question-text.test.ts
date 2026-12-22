@@ -40,6 +40,7 @@ describe('questionTextToHTML', () => {
     ['a JSON number', '42'],
     ['a JSON list', '[{"type":"doc"}]'],
     ['a JSON object without a type', '{"content":[]}'],
+    ['a JSON object whose type is not a string', '{"type":5}'],
   ])('treats %s as plain text', (_, text) => {
     expect(questionTextToHTML(text).source).toBe('plain');
   });

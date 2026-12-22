@@ -1,4 +1,4 @@
-import { storedRichTextToHTML } from './rich-text';
+import { escapeHTML, isTipTapJSONNode, parseJSON, storedRichTextToHTML } from './rich-text';
 
 export const QUESTION_TEXT_DROPPED_TAGS = [
   'img',
@@ -17,6 +17,8 @@ export const QUESTION_TEXT_DROPPED_TAGS = [
   'button',
   'select',
   'textarea',
+  'script',
+  'link',
 ] as const;
 
 export const QUESTION_TEXT_LINK = /^(?:https?|mailto|tel):/i;
@@ -33,7 +35,7 @@ export interface QuestionTextHTML {
 const HTML_TAG = /<\/?[a-z][a-z0-9]*(?:\s[^>]*)?\/?>/i;
 
 export const questionTextToHTML = (text: string): QuestionTextHTML => {
-  if (isTipTapDocument(text)) {
+  if (isTipTapJSONNode(parseJSON(text))) {
     return { html: storedRichTextToHTML(text), source: 'tiptap' };
   }
   if (HTML_TAG.test(text)) {
@@ -71,6 +73,11 @@ export const QUESTION_TEXT_CONFORMANCE_CASES: readonly QuestionTextConformanceCa
     name: 'drops form controls with their content',
     text: '<p>Pick one</p><form><button>Send</button><select><option>x</option></select></form>',
     visibleText: 'Pick one',
+  },
+  {
+    name: 'drops script and link tags with their content',
+    text: '<p>Before<script>alert(1)</script> after</p><link rel="stylesheet" href="https://x.example/a.css">',
+    visibleText: 'Before after',
   },
   {
     name: 'shows text with inline style unstyled',
@@ -142,18 +149,6 @@ export interface QuestionTextConformanceCase {
   underlined?: string[];
   links?: { text: string; opens: string | null }[];
 }
-
-const isTipTapDocument = (text: string): boolean => {
-  try {
-    const parsed: unknown = JSON.parse(text);
-    return typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed) && 'type' in parsed;
-  } catch {
-    return false;
-  }
-};
-
-const escapeHTML = (text: string): string =>
-  text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 const BLOCK_CLOSE = /<\/(?:p|h[1-6]|li|div)>/gi;
 const ONLY_CLOSING_TAGS = /^(?:\s|<\/[a-z0-9]+>)*$/i;
