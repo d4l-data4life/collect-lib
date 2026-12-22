@@ -19,6 +19,7 @@ export * from './helper/datetime';
 export * from './helper/eligibility';
 export * from './helper/guard';
 export * from './helper/question';
+export * from './helper/question-text';
 export * from './helper/requester';
 export * from './helper/rich-text';
 export * from './helper/ulid';

@@ -183,12 +183,12 @@ export interface RichTextConformanceCase {
   expected: string;
 }
 
-interface TipTapJSONMark {
+export interface TipTapJSONMark {
   type: string;
   attrs?: Record<string, unknown>;
 }
 
-interface TipTapJSONNode {
+export interface TipTapJSONNode {
   type: string;
   text?: string;
   attrs?: Record<string, unknown>;
@@ -198,7 +198,7 @@ interface TipTapJSONNode {
 
 const newlinesToBreaks = (html: string): string => html.replace(/(\r\n|\r|\n)/g, '<br>');
 
-const parseJSON = (value: string): unknown => {
+export const parseJSON = (value: string): unknown => {
   try {
     return JSON.parse(value);
   } catch {
@@ -206,7 +206,7 @@ const parseJSON = (value: string): unknown => {
   }
 };
 
-const isTipTapJSONNode = (value: unknown): value is TipTapJSONNode =>
+export const isTipTapJSONNode = (value: unknown): value is TipTapJSONNode =>
   typeof value === 'object' &&
   value !== null &&
   !Array.isArray(value) &&
@@ -248,7 +248,7 @@ const unstyledTextToHTML = (value: unknown): string => {
   return paragraphs.map((text) => `<p>${newlinesToBreaks(escapeHTML(text))}</p>`).join('');
 };
 
-const escapeHTML = (text: string): string =>
+export const escapeHTML = (text: string): string =>
   text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 const MARK_TAGS: Record<string, string> = { bold: 'strong', italic: 'em' };
